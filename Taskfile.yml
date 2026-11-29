@@ -2,9 +2,34 @@ version: '3'
 
 tasks:
   docs:
-    desc: Build the public documentation and check its sidebar and links.
+    desc: Verify generated documentation and build the public site into website/build.
     cmds:
-      - sh website/build.sh
+      - task: check:docs
+      - task: site
+
+  docs:generate:
+    desc: Regenerate the public reference pages and the documentation sidebar.
+    cmds:
+      - cargo run --quiet --locked -p orgspec-docs --
+
+  check:docs:
+    desc: Check that the generated reference pages and sidebar match their sources.
+    cmds:
+      - cargo run --quiet --locked -p orgspec-docs -- --check
+
+  site:
+    desc: Build the Docusaurus site into website/build.
+    dir: website
+    cmds:
+      - npm ci
+      - npm run build
+      - |
+        set -eu
+        test -f build/index.html
+        if grep -rIl -e '/home/' -e '/Users/' build; then
+          echo "website/build holds a machine path" >&2
+          exit 1
+        fi
 
   check:
     desc: Run the repository gate.
@@ -12,6 +37,7 @@ tasks:
       - task: check:public
       - task: check:blocks
       - task: check:scripts
+      - task: check:docs
       - task: check:rust
       - task: test
       - task: check:types
@@ -68,7 +94,7 @@ tasks:
     desc: Format and lint the Rust workspace.
     cmds:
       - cargo fmt --all --check
-      - cargo clippy --locked --all-targets -- -D warnings
+      - cargo clippy --workspace --locked --all-targets -- -D warnings
 
   test:
     desc: Run the Rust tests under cargo-nextest. A test is killed at 60 s and the step fails over 120 s (.config/nextest.toml). Prints the ten slowest tests.

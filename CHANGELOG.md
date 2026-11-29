@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The public site uses the same Docusaurus product page, theme and documentation
+  sidebar as agenticspec. Links shipped in the 0.1.0 downloads still reach their pages.
+
 ## [0.1.0] - 2026-11-29
 
 - The public documentation site includes a binary installation guide and a sidebar for

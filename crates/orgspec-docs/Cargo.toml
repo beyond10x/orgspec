@@ -1,0 +1,13 @@
+[package]
+name = "orgspec-docs"
+description = "Generate the public OrgSpec reference pages from the specification"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true

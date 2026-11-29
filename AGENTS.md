@@ -72,9 +72,12 @@ This repository is public. That decides most of the rules below.
   `b10x-gates bot -- commit -F <file>`, push with `b10x-gates bot -- push`, open a pull request
   with `b10x-gates gh -- pr create`.
 - `.github/workflows/shared-gates.yml` runs the organization's source gates, pinned by commit.
-- `task docs` builds the Pages site into `target/site/` and checks the generated sidebar and links.
-  It uses mdBook 0.5.4, mikefarah yq v4, jq and xmllint. The site build and Pages deployment
-  run separately from the checker gate.
+- The public site uses the same Docusaurus setup as agenticspec. The shared
+  `@beyond10x/docs-system` package owns the product page and documentation theme.
+  Keep the user guides and generated reference in the documentation sidebar.
+- `task docs:generate` updates the reference pages and sidebar data from the public YAML.
+  `task check:docs` verifies the generated files. `task docs` builds the Pages site into
+  `website/build/`. The Pages publisher deploys that build artifact.
 - `.github/workflows/release.yml` builds the prebuilt checker for each supported target and
   checks the archives. For an approved release, tag the checked commit on `main` with the
   workspace version. Download `orgspec-<version>-release` from the successful tag run, verify

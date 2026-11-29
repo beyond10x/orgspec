@@ -18,7 +18,7 @@ agentic software development.
 Download the binary archive for your platform and `SHA256SUMS` from the same
 [release](https://github.com/beyond10x/orgspec/releases/latest). The archive contains the
 checker, public types, and invented designs you can check immediately. The
-[getting started guide](https://beyond10x.github.io/orgspec/docs/getting-started.html) lists the
+[getting started guide](https://beyond10x.github.io/orgspec/docs/getting-started) lists the
 Linux, macOS, and Windows archives.
 
 This example downloads release 0.1.0 for Linux x86_64 with musl into a fresh directory:
@@ -51,18 +51,18 @@ The first two commands exit 0. The last exits 1 and names the rule
 
 - **Blocks** (`blocks/`): 30 ESS domains in 13 layers, from `party` and `organization` up to
   `responsibility`, `design` and `kpi`. Dependencies point down only.
-  [Building blocks](https://github.com/beyond10x/orgspec/blob/main/design/building-blocks.md)
+  [Building blocks](https://beyond10x.github.io/orgspec/docs/design/building-blocks)
 - **Organization types** (`types/`): what holds for every organization of one kind. A type adds
   words, kinds of units and roles, rules and defaults. Combining `[agent-operated, product-company]`
   applies the rules of both.
-  [Organization types](https://github.com/beyond10x/orgspec/blob/main/design/organization-types.md)
+  [Organization types](https://beyond10x.github.io/orgspec/docs/design/organization-types)
 - **Example designs** (`organizations/`): a studio, a cooperative bakery, a clinic, an
   open-source project, a product company, a shop run mostly by agents, a design agency and a
   town office. All invented.
-  [Example designs](https://github.com/beyond10x/orgspec/tree/main/organizations)
+  [Example designs](https://beyond10x.github.io/orgspec/docs/organizations)
 - **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`.
 - **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
-  [KPI catalogue](https://github.com/beyond10x/orgspec/blob/main/kpis/README.md)
+  [KPI catalogue](https://beyond10x.github.io/orgspec/docs/kpis-catalogue)
 
 ## Three statements the blocks hold
 
@@ -77,10 +77,10 @@ The first two commands exit 0. The last exits 1 and names the rule
 Use a public type, combine public types, or extend them with a type in your own repository.
 Keep your type, your design, and who holds which position in your repository. The guide
 shows how to pass type directories to the checker and run the release binary in CI.
-[Getting started](https://beyond10x.github.io/orgspec/docs/getting-started.html)
+[Getting started](https://beyond10x.github.io/orgspec/docs/getting-started)
 
 The type design explains how to keep designs, assignments, and records in their intended
-repositories. [What stays private](https://github.com/beyond10x/orgspec/blob/main/design/organization-types.md#what-stays-private)
+repositories. [What stays private](https://beyond10x.github.io/orgspec/docs/design/organization-types#what-stays-private)
 
 ## Status
 

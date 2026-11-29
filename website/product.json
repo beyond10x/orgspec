@@ -1,0 +1,43 @@
+{
+  "format": "b10x-product-landing/1",
+  "product": {
+    "name": "orgspec",
+    "mark": "O",
+    "eyebrow": "Organization design · local checker",
+    "promise": ["Who decides?", "Who is accountable?"],
+    "lede": "Describe an organization in YAML. Check whether each decision class has a decider, each subject that requires accountability has an accountable position, and reporting lines are free of cycles.",
+    "description": "Specify an organization, compose its types, and check its design against named structural rules.",
+    "actions": [
+      {"label": "Get started", "href": "/docs/getting-started", "kind": "primary"},
+      {"label": "Example designs", "href": "/docs/organizations"},
+      {"label": "Building blocks", "href": "/docs/blocks"},
+      {"label": "Organization types", "href": "/docs/types"}
+    ],
+    "meta": "YAML designs · runs locally · Apache-2.0"
+  },
+  "sections": [
+    {
+      "kind": "flow",
+      "eyebrow": "How it works",
+      "title": "Check an organization design.",
+      "lede": "Start with an invented example or describe your own organization in a local file.",
+      "steps": [
+        {"label": "select", "title": "Choose a type", "description": "Use the base rules or add the constraints of a cooperative, a regulated organization or another public type."},
+        {"label": "describe", "title": "Name the parts", "description": "Record the units, roles, positions and decision classes that make up the organization."},
+        {"label": "connect", "title": "Connect the positions", "description": "Specify reporting lines, decision rights, accountability and where work crosses a boundary."},
+        {"label": "check", "title": "Read the result", "description": "Run orgspec check. Each refusal names the rule and the parts or links involved."}
+      ]
+    },
+    {
+      "kind": "features",
+      "eyebrow": "Reference",
+      "title": "Explore the specification.",
+      "items": [
+        {"title": "Building blocks", "description": "Look up the entities, commands, events and views in each ESS domain.", "href": "/docs/blocks"},
+        {"title": "Organization types", "description": "See the vocabulary and rules a type adds to the base organization.", "href": "/docs/types"},
+        {"title": "Example designs", "description": "Follow the parts and links of an invented bakery cooperative, clinic or design studio.", "href": "/docs/organizations"},
+        {"title": "KPI catalogue", "description": "Read what each measure counts, which events it reads, and whether a tool computes it today.", "href": "/docs/kpis-catalogue"}
+      ]
+    }
+  ]
+}

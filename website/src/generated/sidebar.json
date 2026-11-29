@@ -1,0 +1,195 @@
+{
+  "blocks": [
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/0-foundation/shared"
+      ],
+      "label": "Layer 0 · foundation",
+      "link": {
+        "id": "docs/blocks/0-foundation/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/1-party/organization",
+        "docs/blocks/1-party/party"
+      ],
+      "label": "Layer 1 · party",
+      "link": {
+        "id": "docs/blocks/1-party/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/2-structure/position",
+        "docs/blocks/2-structure/role",
+        "docs/blocks/2-structure/unit"
+      ],
+      "label": "Layer 2 · structure",
+      "link": {
+        "id": "docs/blocks/2-structure/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/3-people/assignment",
+        "docs/blocks/3-people/competence",
+        "docs/blocks/3-people/membership"
+      ],
+      "label": "Layer 3 · people",
+      "link": {
+        "id": "docs/blocks/3-people/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/4-authority/decision",
+        "docs/blocks/4-authority/delegation",
+        "docs/blocks/4-authority/policy"
+      ],
+      "label": "Layer 4 · authority",
+      "link": {
+        "id": "docs/blocks/4-authority/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/5-value/offering",
+        "docs/blocks/5-value/relationship"
+      ],
+      "label": "Layer 5 · value",
+      "link": {
+        "id": "docs/blocks/5-value/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/6-direction/goal"
+      ],
+      "label": "Layer 6 · direction",
+      "link": {
+        "id": "docs/blocks/6-direction/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/7-resources/asset",
+        "docs/blocks/7-resources/budget"
+      ],
+      "label": "Layer 7 · resources",
+      "link": {
+        "id": "docs/blocks/7-resources/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/8-work/agreement",
+        "docs/blocks/8-work/process",
+        "docs/blocks/8-work/work"
+      ],
+      "label": "Layer 8 · work",
+      "link": {
+        "id": "docs/blocks/8-work/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/9-coordination/channel",
+        "docs/blocks/9-coordination/escalation",
+        "docs/blocks/9-coordination/forum"
+      ],
+      "label": "Layer 9 · coordination",
+      "link": {
+        "id": "docs/blocks/9-coordination/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/10-control/obligation",
+        "docs/blocks/10-control/responsibility",
+        "docs/blocks/10-control/risk"
+      ],
+      "label": "Layer 10 · control",
+      "link": {
+        "id": "docs/blocks/10-control/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/11-composition/design",
+        "docs/blocks/11-composition/type"
+      ],
+      "label": "Layer 11 · composition",
+      "link": {
+        "id": "docs/blocks/11-composition/index",
+        "type": "doc"
+      },
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        "docs/blocks/12-evaluation/experiment",
+        "docs/blocks/12-evaluation/kpi"
+      ],
+      "label": "Layer 12 · evaluation",
+      "link": {
+        "id": "docs/blocks/12-evaluation/index",
+        "type": "doc"
+      },
+      "type": "category"
+    }
+  ],
+  "organizations": [
+    "docs/organizations/agent-shop",
+    "docs/organizations/bakery-cooperative",
+    "docs/organizations/clinic",
+    "docs/organizations/design-agency",
+    "docs/organizations/library-project",
+    "docs/organizations/notes-company",
+    "docs/organizations/studio",
+    "docs/organizations/town-office"
+  ],
+  "types": [
+    "docs/types/agent-operated",
+    "docs/types/cooperative",
+    "docs/types/open-source-project",
+    "docs/types/product-company",
+    "docs/types/professional-services",
+    "docs/types/regulated"
+  ]
+}

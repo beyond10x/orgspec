@@ -10,44 +10,89 @@ permissions:
   contents: read
 
 concurrency:
-  group: orgspec-docs-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: Build documentation
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@9983c65e42da123ff25d1f78505eb6de315aa172
-        with:
-          tool: mdbook@0.5.4
-      - name: Install the HTML checker
-        run: |
-          if ! command -v xmllint >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends libxml2-utils
-          fi
-          jq --version
-          yq --version
-      - name: Build the book and verify its sidebar and links
-        run: timeout 120s sh website/build.sh
-      - name: Identify the built site
-        if: github.event_name == 'push'
+          fetch-depth: 2
+      - name: Classify the changed files
+        id: changes
         env:
-          SOURCE_COMMIT: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          mkdir -p target/site/.well-known
-          jq -n --arg commit "$SOURCE_COMMIT" '{schema:"b10x-project-site/v1", repository:"orgspec", commit:$commit, baseUrl:"/orgspec/"}' > target/site/.well-known/b10x-site.json
-      - name: Upload the verified site
-        if: github.event_name == 'push'
+          set -euo pipefail
+          paths="$RUNNER_TEMP/changed-files"
+          : > "$paths"
+          case "$EVENT" in
+            pull_request) git diff --no-renames --name-only HEAD^1 HEAD > "$paths" ;;
+            push)
+              if [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] \
+                && git fetch --no-tags --depth=1 origin "$BEFORE" \
+                && git diff --no-renames --name-only "$BEFORE" HEAD > "$paths"; then :; else : > "$paths"; fi
+              ;;
+          esac
+          class=$(sh scripts/planning-only.sh --class < "$paths")
+          echo "class=$class" >> "$GITHUB_OUTPUT"
+          echo "change class: $class"
+      - name: Install the pinned Rust toolchain
+        if: steps.changes.outputs.class != 'planning'
+        run: |
+          set -euo pipefail
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal
+          rustc --version
+      - name: Check generated documentation
+        if: steps.changes.outputs.class != 'planning'
+        run: cargo run --quiet --locked -p orgspec-docs -- --check
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        if: steps.changes.outputs.class != 'planning'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Build the Docusaurus site
+        if: steps.changes.outputs.class != 'planning'
+        run: npm --prefix website ci && npm --prefix website run build
+      - name: Refuse a site that holds a machine path
+        if: steps.changes.outputs.class != 'planning'
+        run: |
+          set -euo pipefail
+          if grep -rIl -e '/home/' -e '/Users/' website/build; then
+            echo "website/build holds a machine path" >&2
+            exit 1
+          fi
+      - name: Declare what was built
+        if: steps.changes.outputs.class != 'planning'
+        env:
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          case "$COMMIT" in *[!0-9a-f]*|'') exit 1 ;; esac
+          test "${#COMMIT}" -eq 40
+          test -f website/build/index.html
+          mkdir -p website/build/.well-known
+          jq -n --arg commit "$COMMIT" \
+            '{schema: "b10x-project-site/v1", repository: "orgspec", commit: $commit, baseUrl: "/orgspec/"}' \
+            > website/build/.well-known/b10x-site.json
+          cat website/build/.well-known/b10x-site.json
+      - name: Upload the exact built site
+        if: steps.changes.outputs.class != 'planning' && github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: b10x-project-site
-          path: target/site
+          path: website/build
           include-hidden-files: true
           retention-days: 30
           if-no-files-found: error
