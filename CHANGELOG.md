@@ -24,6 +24,9 @@
   backlog, lead time (median and p90) and escalation rate per design, unit and role. New flags
   `--items-per-day` (default 24; 0 runs no work and prints the decision table alone) and
   `--step-minutes` (default 30). The decision readings are unchanged.
+
+## [0.5.0] - 2026-11-29
+
 - `org.membership`: an invitation may go to an address before its party is registered
   (`InviteAddress`, event `AddressInvited`; `org.membership.Address`, an opaque string). The
   party is bound when the invitation is accepted (`RedeemInvitation`, events
