@@ -427,6 +427,21 @@ impl Comparison<'_> {
             "orgspec simulate: {} requests/day, {} min handling, {} days, seed {}",
             load.requests_per_day, load.handling_minutes, load.days, load.seed
         )];
+        table(&self.decision_rows(), self.designs.len(), &mut lines);
+        if let Some(work) = self.work_load {
+            lines.push(String::new());
+            lines.push(format!(
+                "work: {} items/day per process, {} min a step, {} days, seed {}",
+                work.items_per_day, work.step_minutes, work.days, work.seed
+            ));
+            table(&self.work_rows(), self.designs.len(), &mut lines);
+        }
+        lines
+    }
+
+    /// The rows of the decision table: the files of the designs, then one row per route field
+    /// and KPI, one cell per design.
+    pub fn decision_rows(&self) -> Vec<(String, Vec<String>)> {
         let mut rows: Vec<(&str, Vec<String>)> = vec![(
             "design",
             self.designs.iter().map(|d| d.file.clone()).collect(),
@@ -459,24 +474,14 @@ impl Comparison<'_> {
                     .map_or_else(|| "-".into(), |s| s.to_string())
             }),
         ));
-        let rows: Vec<(String, Vec<String>)> = rows
-            .into_iter()
+        rows.into_iter()
             .map(|(name, cells)| (name.to_string(), cells))
-            .collect();
-        table(&rows, self.designs.len(), &mut lines);
-        if let Some(work) = self.work_load {
-            lines.push(String::new());
-            lines.push(format!(
-                "work: {} items/day per process, {} min a step, {} days, seed {}",
-                work.items_per_day, work.step_minutes, work.days, work.seed
-            ));
-            table(&self.work_rows(), self.designs.len(), &mut lines);
-        }
-        lines
+            .collect()
     }
 
-    /// The rows of the work table: the organization, then each unit, then each role.
-    fn work_rows(&self) -> Vec<(String, Vec<String>)> {
+    /// The rows of the work table: the files of the designs, then the organization, each unit
+    /// and each role, one cell per design.
+    pub fn work_rows(&self) -> Vec<(String, Vec<String>)> {
         let works: Vec<Option<&WorkReading>> =
             self.designs.iter().map(|d| d.work.as_ref()).collect();
         let row = |f: &dyn Fn(&WorkReading) -> String| -> Vec<String> {

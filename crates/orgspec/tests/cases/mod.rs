@@ -8,6 +8,7 @@ mod holders;
 mod kpis;
 mod narrowing;
 mod refusals;
+mod render;
 mod rules;
 mod scope;
 mod service;

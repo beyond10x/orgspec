@@ -177,6 +177,103 @@ impl Move {
         out
     }
 
+    /// Reads a move as [`Move::json`] writes it. Fails, naming the key, when the value is no
+    /// such move.
+    pub fn from_json(value: &Value) -> Result<Move, String> {
+        let operation = value
+            .get("move")
+            .and_then(Value::as_str)
+            .ok_or("a move has no operation `move`")?;
+        let text = |key: &str| -> Result<String, String> {
+            value
+                .get(key)
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .ok_or_else(|| format!("{operation}: missing `{key}`"))
+        };
+        let node = |key: &str| -> Result<Node, String> {
+            value
+                .get(key)
+                .map(Node::from_json)
+                .ok_or_else(|| format!("{operation}: missing `{key}`"))
+        };
+        let optional = |key: &str| match value.get(key) {
+            None | Some(Value::Null) => None,
+            Some(v) => Some(Node::from_json(v)),
+        };
+        Ok(match operation {
+            "add_part" => Move::AddPart {
+                part: text("part")?,
+                fields: node("fields")?,
+            },
+            "remove_part" => Move::RemovePart {
+                part: text("part")?,
+                fields: node("fields")?,
+            },
+            "rehome_part" => Move::RehomePart {
+                part: text("part")?,
+                from: optional("from"),
+                to: optional("to"),
+            },
+            "change_holder" => Move::ChangeHolder {
+                part: text("part")?,
+                from: optional("from"),
+                to: optional("to"),
+            },
+            "set_field" => Move::SetField {
+                part: text("part")?,
+                field: text("field")?,
+                from: optional("from"),
+                to: optional("to"),
+            },
+            "add_link" => Move::AddLink {
+                link: node("link")?,
+            },
+            "remove_link" => Move::RemoveLink {
+                link: node("link")?,
+            },
+            "relink_link" => Move::RelinkLink {
+                link: node("link")?,
+                to: node("new_to")?,
+            },
+            "put_on_border" => Move::PutOnBorder {
+                part: text("part")?,
+            },
+            "take_off_border" => Move::TakeOffBorder {
+                part: text("part")?,
+            },
+            other => return Err(format!("unknown move `{other}`")),
+        })
+    }
+
+    /// The parts and links the move touches: a part by its name, a link as
+    /// `<from>-><to>:<carries>`; a re-linked link before and after.
+    pub fn touches(&self) -> Vec<String> {
+        let name = |link: &Node| {
+            let end = |key: &str| {
+                link.get(key)
+                    .and_then(Node::scalar_text)
+                    .unwrap_or_else(|| "?".to_string())
+            };
+            format!("{}->{}:{}", end("from"), end("to"), end("carries"))
+        };
+        match self {
+            Move::AddPart { part, .. }
+            | Move::RemovePart { part, .. }
+            | Move::RehomePart { part, .. }
+            | Move::ChangeHolder { part, .. }
+            | Move::SetField { part, .. }
+            | Move::PutOnBorder { part }
+            | Move::TakeOffBorder { part } => vec![part.clone()],
+            Move::AddLink { link } | Move::RemoveLink { link } => vec![name(link)],
+            Move::RelinkLink { link, to } => {
+                let mut after = link.clone();
+                set_key(&mut after, "to", to.clone());
+                vec![name(link), name(&after)]
+            }
+        }
+    }
+
     /// The place of the operation in the order the search tries steps in: parts are added
     /// first and removed last, a link is added before a link is removed.
     fn rank(&self) -> u8 {

@@ -707,6 +707,54 @@ two middle values. Not read yet: the time a decision step waits for a forum or a
 answer delay, `agent_share`, a review that sends an item back to an earlier step, and the seats
 a position spends on decisions (the two models do not share seat time).
 
+## Rendering a design
+
+`orgspec render <design.yaml>... --out <dir>` draws any design into a static site, wherever the
+design and its types are kept: the type path is the checker's (`--type-path`,
+`ORGSPEC_TYPE_PATH`, `./types`, `types` beside the design's directory). It writes:
+
+- `index.html`: one row per design with its types, counts and the verdict of the check.
+- `design-<n>-<file>.html` per design: the design as a graph of its parts and links, the
+  findings of `orgspec check` on the day `--today` (default: today in UTC), and the KPI
+  catalogue of its types (every KPI of each type, the extended types first, with the positions
+  its `owner` picks).
+- With `--simulate`, `simulate.html`: the decision table and the work table of
+  `orgspec simulate` under its default load, one column per design.
+- With `--transition <change.json>` (what `orgspec change --json` printed),
+  `step-0.html` to `step-<n>.html`: the first design, then the design after each step of the
+  change. The moves of the step are highlighted in the graph and in the list of moves; a part or
+  link the step took away is drawn faint. A slider and links lead from step to step. The moves
+  are applied to the first design given; a move that does not fit it ends the command with
+  exit 2.
+- `--assignments` is read as `orgspec check` reads it, for the design of its organization. The
+  site shows how many holders a position has, never a holder.
+
+The graph has a fixed layout, so one design gives one picture:
+
+| Column | Parts | Order |
+| --- | --- | --- |
+| 1 | organization, unit | the unit tree: each organization, the units `in` it depth first, indented, by name |
+| 2 | position | beside the unit it is `in`, by name; each unit with positions on a band of its rows |
+| 3 | role | by name |
+| 4 | decision class, forum, process, policy | by block, then by name |
+| 5 | offering, relationship, channel, agreement | by block, then by name |
+| 6 | every other part | by block, then by name |
+
+An empty column is left out. A link is a curve with an arrow head at `to`; `reports_to` is dark,
+`decides` and `delegates` violet, a link a default added dashed. A field that names another part
+(a position's `role`, a forum's `convenes`, a budget's `for`, the role of a process step) is a
+dotted line. A position is filled by its `held_by`: humans blue, agents violet, mixed amber, a
+service teal. A part or link that a violation names has a red outline and a badge with the
+count; one whose violation an exception valid on the day takes out of the gate has a dashed
+amber outline. A violation of the organization or of a name that is no part is listed only.
+
+The site holds only what its inputs hold, and no path: a file is named by its file name. Every
+page carries its style inline and the graph as inline SVG; the step pages carry the slider's
+script inline. Each page's content security policy forbids every fetch (`default-src 'none'`),
+and a text with `://` is written with the colon as `&#58;`, so no file names a URL. The command
+writes the files into `--out` and publishes nothing. The same inputs on the same day give the
+same bytes.
+
 ## KPIs per block
 
 Every block has KPIs of three kinds, as in agenticspec:

@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- `orgspec render <design.yaml>... --out <dir>` draws designs kept anywhere into a static site
+  (G46): one page per design with its parts and links as an inline SVG graph in a fixed layout
+  (unit tree, positions beside their unit, then roles, decisions, offerings, other parts),
+  positions coloured by `held_by` (human, agent, mixed, service), the findings of the check and
+  the exceptions valid on `--today` marked on the parts and links they name, and the KPI
+  catalogue of the design's types. `--transition <change.json>` (the output of
+  `orgspec change --json`) adds one page per step with the moves of the step highlighted and a
+  step slider; `--simulate` adds the decision and work readings of `orgspec simulate` side by
+  side; `--type-path` and `--assignments` are read as `orgspec check` reads them. The pages load
+  nothing from elsewhere, name no URL and no path, and the same inputs give the same bytes.
+  `orgspec simulate` output is unchanged.
 - `orgspec simulate` runs a work load beside the decision route (`orgspec_sim::work`): work
   items arrive at each process, seeded and the same for a process of one name in every design,
   and take its steps at the positions that play each step's role, with their seats and the
