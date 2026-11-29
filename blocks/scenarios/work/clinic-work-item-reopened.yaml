@@ -1,0 +1,102 @@
+# The invented clinic's lab completes a test report, and the ward finds a value missing. The lab
+# reopens the finished work item: it is Open again at the lab, with no closing time, and the
+# event says why. The lab starts it again and completes it a second time. A dropped work item is
+# given up and is not reopened.
+#
+#   0f11 work item (the report), 0f12 work item (a dropped sample), 0f31 position lab
+type: ess-scenario/7
+domain: org.work
+scenario: clinic-work-item-reopened
+summary: A Done work item is reopened with its event, is Open again at its position and is completed again; a Dropped one is not reopened.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.work.OpenWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f11
+      at_position: 00000000-0000-4000-8000-000000000f31
+      at: 2026-11-27T09:00:00Z
+    outcome: opened
+  - at: 2026-11-27T09:10:00Z
+    command: org.work.StartWorkItem
+    input: {work_item_id: 00000000-0000-4000-8000-000000000f11, at: 2026-11-27T09:10:00Z}
+    outcome: started
+  - at: 2026-11-27T11:00:00Z
+    command: org.work.CompleteWorkItem
+    input: {work_item_id: 00000000-0000-4000-8000-000000000f11, at: 2026-11-27T11:00:00Z}
+    outcome: completed
+
+  # the ward finds a value missing; the lab reopens the report
+  - at: 2026-11-27T14:00:00Z
+    command: org.work.ReopenWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f11
+      reason: The report lacks the potassium value.
+      at: 2026-11-27T14:00:00Z
+    outcome: reopened
+    events:
+      - event: org.work.WorkItemReopened
+        payload:
+          work_item_id: 00000000-0000-4000-8000-000000000f11
+          at_position: 00000000-0000-4000-8000-000000000f31
+          reason: The report lacks the potassium value.
+          at: 2026-11-27T14:00:00Z
+  - at: 2026-11-27T14:00:01Z
+    command: org.work.ReopenWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f11
+      reason: Asked twice.
+      at: 2026-11-27T14:00:01Z
+    outcome: wrong-state
+    error:
+      name: org.work.WorkItemStateConflict
+      fields: {work_item_id: 00000000-0000-4000-8000-000000000f11, state: Open}
+    no_events: [org.work.WorkItemReopened]
+  - at: 2026-11-27T14:05:00Z
+    command: org.work.StartWorkItem
+    input: {work_item_id: 00000000-0000-4000-8000-000000000f11, at: 2026-11-27T14:05:00Z}
+    outcome: started
+  - at: 2026-11-27T15:00:00Z
+    command: org.work.CompleteWorkItem
+    input: {work_item_id: 00000000-0000-4000-8000-000000000f11, at: 2026-11-27T15:00:00Z}
+    outcome: completed
+
+  # a dropped item stays given up
+  - at: 2026-11-27T15:10:00Z
+    command: org.work.OpenWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f12
+      at_position: 00000000-0000-4000-8000-000000000f31
+      at: 2026-11-27T15:10:00Z
+    outcome: opened
+  - at: 2026-11-27T15:20:00Z
+    command: org.work.DropWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f12
+      reason: The sample was spoiled.
+      at: 2026-11-27T15:20:00Z
+    outcome: dropped
+  - at: 2026-11-27T15:30:00Z
+    command: org.work.ReopenWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f12
+      reason: A new sample came.
+      at: 2026-11-27T15:30:00Z
+    outcome: wrong-state
+    error:
+      name: org.work.WorkItemStateConflict
+      fields: {work_item_id: 00000000-0000-4000-8000-000000000f12, state: Dropped}
+    no_events: [org.work.WorkItemReopened]
+
+assert:
+  - view: org.work.WorkItems
+    contains:
+      work_item_id: 00000000-0000-4000-8000-000000000f11
+      at_position: 00000000-0000-4000-8000-000000000f31
+      reopened_at: 2026-11-27T14:00:00Z
+      closed_at: 2026-11-27T15:00:00Z
+      state: Done
+  - view: org.work.WorkItems
+    contains:
+      work_item_id: 00000000-0000-4000-8000-000000000f12
+      state: Dropped

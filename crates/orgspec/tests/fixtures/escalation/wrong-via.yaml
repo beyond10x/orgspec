@@ -1,0 +1,18 @@
+format: orgspec-organization/1
+organization: workshop
+type: base
+origin: invented
+summary: "An escalation names an offering as the channel it runs through."
+parts:
+  workshop:  { block: organization, form: company }
+  bench:     { block: unit, nature: line, basis: function, in: workshop }
+  lead:      { block: position, in: bench }
+  hand:      { block: position, in: bench, seats: 3 }
+  goods:     { block: offering, audience: external }
+  plan:      { block: decision_class }
+links:
+  - { from: hand,   to: lead,    carries: reports_to }
+  - { from: lead,   to: goods,   carries: accountable }
+  - { from: lead,   to: plan,    carries: decides, mode: sole }
+  - { from: hand,   to: lead,    carries: escalates, via: goods, after: 1h }
+border: [lead]

@@ -202,7 +202,12 @@ Each line: the block and what it is from first principles.
   is doing, deciding, reviewing or waiting.
 - `work`: demand and its fulfilment. A request from a relationship or a unit, a work item at a
   position, a hand-off between positions, a commitment with a due date that is kept, broken or
-  renegotiated.
+  renegotiated. A finished work item may be reopened (`ReopenWorkItem`, event
+  `WorkItemReopened`): it is Open again at its position. An output of a work item (a quote, a
+  report) leaves the organization only when a position approved it as it stands: sending a
+  Drafted output is refused (`OutputNotApproved`), and a change of an Approved output voids
+  the approval (event `OutputApprovalVoided`), so the changed output is approved again before
+  it is sent.
 - `agreement`: what one unit provides to another unit or to a relationship, with terms: a
   measure and a target. An agreement is the contract at a seam.
 
@@ -215,7 +220,12 @@ Each line: the block and what it is from first principles.
   internal, external).
 - `escalation`: what happens when a work item or a decision is stuck: a path of levels, each a
   position or a party outside the organization (by its relationship: an arbiter, a regulator),
-  each with a time limit, and the record of one escalation moving along it.
+  each with a time limit, and the record of one escalation moving along it. A level may ask
+  whoever holds the stuck subject at that moment (`asks: {kind: Holder, value: Current}`) and
+  may name the channel it is reached through (`via`); one seat may be asked again at a later
+  level, through another channel. An escalation may be raised at the request of a party
+  outside the organization (`requested_by`, its relationship), and a resolved one is reopened
+  at the level that resolved it (`Reopen`, event `EscalationReopened`).
 
 ### 10 control
 
@@ -402,6 +412,11 @@ border: [lead]
   limited to), `class` (the
   decision class a delegation passes), `limit` (an amount), `mode` (`sole`, `advice`, `consent`,
   `majority`, `unanimous`), `after` (a duration) and `via` (the channel part it runs through).
+  On an `escalates` link `after` is the wait before that level is asked and `via` the channel
+  it is asked through. One part may escalate to the same seat more than once, each link with
+  its own `after` and `via`:
+  `{ from: maker, to: lead, carries: escalates, via: chat, after: 1h }` and later
+  `{ from: maker, to: lead, carries: escalates, via: phone, after: 1d }`.
 - `reports_to` ends at a position or at a unit: a lead reports to a board.
 - `border` lists the parts a party outside the organization reaches: a position, an external
   channel, an offering.
@@ -747,7 +762,8 @@ file, with the code ESS printed and what was taken instead.
 - No element of a list at a stored index, no time plus duration, no order on durations
   (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level, the cadence of a forum and
   the review interval of a grant are stored and not held, and neither are the length of a turn
-  of a rotation and which member of its pool is next.
+  of a rotation and which member of its pool is next. The channel of an escalation level is
+  stored as given: a guard reads no element of the list of levels.
 - Some rules validate and get no synthesized scenario (`ESS-SYNTH-001`, `-003`, `-004`, `-008`):
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under

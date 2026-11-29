@@ -1,0 +1,122 @@
+# An invented workshop sets an escalation path for stuck orders in which one seat is asked twice:
+# first its lead through the team chat, then the owner, then the lead again by phone. Each level
+# names the channel the one asked is reached through. An order gets stuck, nobody takes it at
+# the first two levels, and the lead takes it at the third and resolves it.
+#
+#   0f21 organization, 0f22 unit `bench`, 0f23 position `lead`, 0f24 position `owner` (both named
+#   only), 0f25 channel `chat`, 0f26 channel `phone` (named only), 0f27 work item (named only),
+#   0f28 path, 0f29 escalation
+type: ess-scenario/7
+domain: org.escalation
+scenario: workshop-escalation-level-channel
+summary: A level of an escalation path names the channel it is reached through, and one seat is asked again at a later level through another channel.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000f20
+      kind: Organization
+      name: workshop
+      at: 2026-11-29T09:00:00Z
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000f21
+      party_id: 00000000-0000-4000-8000-000000000f20
+      name: workshop
+      purpose: Builds furniture to order.
+      form: Company
+      at: 2026-11-29T09:00:01Z
+    outcome: founded
+  - at: 2026-11-29T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000f22
+      organization_id: 00000000-0000-4000-8000-000000000f21
+      name: bench
+      nature: Line
+      basis: Function
+      at: 2026-11-29T09:00:02Z
+    outcome: formed
+
+  # the lead through the chat, the owner, the lead again by phone
+  - at: 2026-11-29T09:00:03Z
+    command: org.escalation.SetPath
+    input:
+      path_id: 00000000-0000-4000-8000-000000000f28
+      organization_id: 00000000-0000-4000-8000-000000000f21
+      scope: 00000000-0000-4000-8000-000000000f22
+      levels:
+        - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f23}
+          via: 00000000-0000-4000-8000-000000000f25
+          wait: PT1H
+        - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f24}
+          wait: PT4H
+        - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f23}
+          via: 00000000-0000-4000-8000-000000000f26
+          wait: P1D
+      at: 2026-11-29T09:00:03Z
+    outcome: set
+    events:
+      - event: org.escalation.PathSet
+        payload:
+          path_id: 00000000-0000-4000-8000-000000000f28
+          organization_id: 00000000-0000-4000-8000-000000000f21
+          scope: 00000000-0000-4000-8000-000000000f22
+          levels:
+            - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f23}
+              via: 00000000-0000-4000-8000-000000000f25
+              wait: PT1H
+            - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f24}
+              wait: PT4H
+            - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f23}
+              via: 00000000-0000-4000-8000-000000000f26
+              wait: P1D
+          at: 2026-11-29T09:00:03Z
+
+  - at: 2026-11-29T10:00:00Z
+    command: org.escalation.Raise
+    input:
+      escalation_id: 00000000-0000-4000-8000-000000000f29
+      path_id: 00000000-0000-4000-8000-000000000f28
+      subject: {kind: WorkItem, value: 00000000-0000-4000-8000-000000000f27}
+      level_count: 3
+      at: 2026-11-29T10:00:00Z
+    outcome: raised
+  - at: 2026-11-29T11:00:00Z
+    command: org.escalation.EscalateFurther
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f29, at: 2026-11-29T11:00:00Z}
+    outcome: moved-up
+  - at: 2026-11-29T15:00:00Z
+    command: org.escalation.EscalateFurther
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f29, at: 2026-11-29T15:00:00Z}
+    outcome: moved-up
+    events:
+      - event: org.escalation.EscalationMovedUp
+        payload:
+          escalation_id: 00000000-0000-4000-8000-000000000f29
+          path_id: 00000000-0000-4000-8000-000000000f28
+          from_level: 2
+          level: 3
+          at: 2026-11-29T15:00:00Z
+
+  # the lead, asked again by phone, takes it
+  - at: 2026-11-29T15:20:00Z
+    command: org.escalation.Acknowledge
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f29, at: 2026-11-29T15:20:00Z}
+    outcome: acknowledged
+  - at: 2026-11-29T17:00:00Z
+    command: org.escalation.Resolve
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f29, at: 2026-11-29T17:00:00Z}
+    outcome: resolved
+
+assert:
+  - view: org.escalation.Escalations
+    contains:
+      escalation_id: 00000000-0000-4000-8000-000000000f29
+      level: 3
+      last_level: 3
+      closed_at: 2026-11-29T17:00:00Z
+      state: Resolved

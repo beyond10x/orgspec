@@ -62,6 +62,7 @@ types:
   - {name: org.shared.RequestId, kind: newtype, of: Uuid}
   - {name: org.shared.WorkItemId, kind: newtype, of: Uuid}
   - {name: org.shared.HandoffId, kind: newtype, of: Uuid}
+  - {name: org.shared.OutputId, kind: newtype, of: Uuid}
   - {name: org.shared.CommitmentId, kind: newtype, of: Uuid}
   - {name: org.shared.AgreementId, kind: newtype, of: Uuid}
   - {name: org.shared.TermId, kind: newtype, of: Uuid}

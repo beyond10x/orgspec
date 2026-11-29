@@ -2,8 +2,8 @@
 title: "org.work"
 sidebar_label: "org.work"
 slug: "/blocks/8-work/work"
-description: "Demand and its fulfilment. A request comes from a relationship or a unit and asks for an offering. A work item sits at one position at a time. A hand-off carries a work item across the seam between two positions, and the receiving position accepts or refuses it. A commitment is a promise of one position to a beneficiary with a due date: it is met, it slips, it is renegotiated or released."
-lede: "Demand and its fulfilment. A request comes from a relationship or a unit and asks for an offering. A work item sits at one position at a time. A hand-off carries a work item across the seam between two positions, and the receiving position accepts or refuses it. A commitment is a promise of one position to a beneficiary with a due date: it is met, it slips, it is renegotiated or released."
+description: "Demand and its fulfilment. A request comes from a relationship or a unit and asks for an offering. A work item sits at one position at a time. A hand-off carries a work item across the seam between two positions, and the receiving position accepts or refuses it. A finished work item may be reopened. An output of a work item leaves the organization only when it is approved, and a change after the approval voids it. A commitment is a promise of one position to a beneficiary with a due date: it is met, it slips, it is renegotiated or released."
+lede: "Demand and its fulfilment. A request comes from a relationship or a unit and asks for an offering. A work item sits at one position at a time. A hand-off carries a work item across the seam between two positions, and the receiving position accepts or refuses it. A finished work item may be reopened. An output of a work item leaves the organization only when it is approved, and a change after the approval voids it. A commitment is a promise of one position to a beneficiary with a due date: it is met, it slips, it is renegotiated or released."
 source: "blocks/8-work/work.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/8-work/work.yaml"
 mdx:
@@ -19,6 +19,7 @@ mdx:
 - `org.work.Request` — Demand for one offering, in the requester's words. Received, then accepted or declined; an accepted request is fulfilled or cancelled.
 - `org.work.WorkItem` — One piece of work at one position. It may serve a request, follow a step of a process and move a goal. It moves to another position only through an accepted hand-off.
 - `org.work.Handoff` — One crossing of a seam: the position a work item is at offers it to another position, and that position accepts or refuses. Only an accepted hand-off moves the work item. The time between offer and answer is the wait at the seam.
+- `org.work.Output` — What a work item delivers to a party outside the organization: a quote, a report, a reply. It is Drafted, Approved by a position and then Sent; only an Approved output is sent. A change voids an approval: the output is Drafted again and is approved anew before it leaves.
 - `org.work.Commitment` — A promise of one position to a beneficiary: what, and by when. The position that promises is `by`; the seat promises, not the person on it. Open until it is met or released; Slipped when the due date passed without either, and it still can be met or released from there.
 
 ## Types
@@ -39,9 +40,14 @@ mdx:
 - `org.work.UnblockWorkItem`
 - `org.work.CompleteWorkItem`
 - `org.work.DropWorkItem`
+- `org.work.ReopenWorkItem` — A Done work item turns out not to be finished. It is Open again at the position it is at, its closing time is cleared, and the event says why.
 - `org.work.OfferHandoff` — The position a work item is at offers it to another position. Nothing moves yet: the receiving position answers with AcceptHandoff or RefuseHandoff.
 - `org.work.AcceptHandoff` — The receiving position takes the work item. The hand-off is Accepted and the work item is at the receiving position, in one decision.
 - `org.work.RefuseHandoff` — The receiving position does not take the work item and says why. The work item stays at the offering position.
+- `org.work.DraftOutput`
+- `org.work.ChangeOutput` — The output gets new content. A change of an Approved output voids the approval: the output is Drafted again and is approved anew before it is sent.
+- `org.work.ApproveOutput`
+- `org.work.SendOutput`
 - `org.work.MakeCommitment`
 - `org.work.SlipCommitment`
 - `org.work.RenegotiateCommitment`
@@ -61,9 +67,15 @@ mdx:
 - `org.work.WorkItemUnblocked`
 - `org.work.WorkItemCompleted`
 - `org.work.WorkItemDropped`
+- `org.work.WorkItemReopened`
 - `org.work.HandoffOffered`
 - `org.work.HandoffAccepted`
 - `org.work.HandoffRefused`
+- `org.work.OutputDrafted`
+- `org.work.OutputChanged`
+- `org.work.OutputApprovalVoided`
+- `org.work.OutputApproved`
+- `org.work.OutputSent`
 - `org.work.CommitmentMade`
 - `org.work.CommitmentSlipped`
 - `org.work.CommitmentRenegotiated`
@@ -77,6 +89,7 @@ mdx:
 - `org.work.WorkAtPosition`
 - `org.work.Handoffs`
 - `org.work.HandoffsAwaiting`
+- `org.work.Outputs`
 - `org.work.Commitments`
 
 ## Errors
@@ -101,6 +114,9 @@ mdx:
 - `org.work.HandoffStateConflict` — The hand-off was answered before, and nothing changed.
 - `org.work.NotTheOfferingPosition` — The acceptance named another offering position than the hand-off holds, and nothing changed.
 - `org.work.NotTheReceivingPosition` — Only the position a hand-off is offered to accepts or refuses it; another position answered, and nothing changed.
+- `org.work.OutputNotFound` — No output of this identity exists, and nothing changed.
+- `org.work.OutputStateConflict` — The output is not in a state this command acts from, and nothing changed.
+- `org.work.OutputNotApproved` — An output leaves the organization only when it is approved as it stands; this one is not, and nothing was sent.
 - `org.work.CommitmentNotFound` — No commitment of this identity exists, and nothing changed.
 - `org.work.CommitmentStateConflict` — The commitment is not in a state this command acts from, and nothing changed.
 - `org.work.CommitmentNotYetDue` — A commitment slips only once its due date passed; it is not due yet, and nothing changed.
