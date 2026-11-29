@@ -1,16 +1,17 @@
 import {useId, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import type {DailyResult} from './engine';
+import {unitFor, type TimeUnit} from './duration';
 import styles from './simulation.module.css';
 
 const indicators = [
   {key: 'pending', label: 'End-of-day backlog', unit: 'pending', color: 'var(--ifm-color-primary)'},
   {key: 'completions', label: 'Daily throughput', unit: 'decisions/day', color: 'var(--trend-throughput)'},
-  {key: 'decision_latency_seconds', label: 'Decision latency', unit: 's', color: 'var(--trend-latency)'},
+  {key: 'decision_latency_seconds', label: 'Decision latency', unit: '', color: 'var(--trend-latency)'},
 ] as const;
 
 const axisFormat = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
-const valueFormat = new Intl.NumberFormat('en');
+const valueFormat = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
 
 function axisMaximum(peak: number): number {
   if (peak <= 1) return 1;
@@ -26,10 +27,15 @@ function Trend({daily, days, indicator}: {
   indicator: typeof indicators[number];
 }): ReactNode {
   const id = useId();
+  // Waits are shown in one unit scaled to the largest of them (days, hours, minutes or seconds), the same in the
+  // tile, the axis and the points.
+  const time: TimeUnit | null = indicator.key === 'decision_latency_seconds' ? unitFor(daily.map(row => row[indicator.key])) : null;
+  const scaled = (value: number) => time ? value / time.seconds : value;
+  const unit = time ? time.name : indicator.unit;
   const points: Observation[] = [];
   for (const row of daily) {
     const value = row[indicator.key];
-    if (value !== null) points.push({day: row.day, value});
+    if (value !== null) points.push({day: row.day, value: scaled(value)});
   }
   const ceiling = axisMaximum(Math.max(0, ...points.map(p => p.value)));
   const x = (day: number) => 100 * (day - 0.5) / days;
@@ -40,7 +46,8 @@ function Trend({daily, days, indicator}: {
   }).join(' ');
   const current = daily[daily.length - 1];
   const lastDay = current?.day ?? 0;
-  const currentValue = current?.[indicator.key] ?? null;
+  const raw = current?.[indicator.key] ?? null;
+  const currentValue = raw === null ? null : scaled(raw);
   const ticks = days >= 6 ? [1, Math.round((days + 1) / 2), days] : days > 1 ? [1, days] : [1];
   const latest = points[points.length - 1];
   return (
@@ -48,7 +55,7 @@ function Trend({daily, days, indicator}: {
       <figcaption>
         <strong id={id}>{indicator.label}</strong>
         <span>{indicator.key === 'decision_latency_seconds' && 'Median '}
-          <b>{currentValue === null ? '—' : valueFormat.format(currentValue)}</b> {indicator.unit}</span>
+          <b>{currentValue === null ? '—' : valueFormat.format(currentValue)}</b> {unit}</span>
       </figcaption>
       <div className={styles.chart} aria-hidden="true">
         <div className={styles.scale}>
@@ -64,7 +71,7 @@ function Trend({daily, days, indicator}: {
             </svg>
             {points.map(({day, value}) => (
               <circle key={day} cx={x(day) + '%'} cy={y(value) + '%'} r={day === lastDay ? 3 : 1.75} fill={indicator.color}>
-                <title>Day {day} · {valueFormat.format(value)} {indicator.unit}</title>
+                <title>Day {day} · {valueFormat.format(value)} {unit}</title>
               </circle>
             ))}
           </svg>
@@ -79,7 +86,7 @@ function Trend({daily, days, indicator}: {
         </div>
       </div>
       <span className={styles.srOnly}>
-        {latest ? `Last observation on day ${latest.day}: ${valueFormat.format(latest.value)} ${indicator.unit}.`
+        {latest ? `Last observation on day ${latest.day}: ${valueFormat.format(latest.value)} ${unit}.`
           : 'No observations yet.'} Exact observations are in Daily values.
       </span>
     </figure>

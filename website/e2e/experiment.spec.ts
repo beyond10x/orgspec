@@ -16,9 +16,11 @@ test('run the studio’s declared experiment and inspect the same day across var
   const baseline = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Every 7d (baseline)'})});
   const daily = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Every 1d', exact: true})});
   const fortnightly = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Every 14d'})});
-  await expect(baseline.getByRole('cell')).toHaveText(['354,060', 'Baseline', '20', '8', '2']);
-  await expect(daily.getByRole('cell')).toHaveText(['73,440', '280,620 s shorter', '27', '1', '1']);
-  await expect(fortnightly.getByRole('cell')).toHaveText(['620,280', '266,220 s longer', '14', '14', '3']);
+  // Latencies in days, the unit of the largest (354,060 s, 73,440 s, 620,280 s; differences 280,620 s and 266,220 s).
+  await expect(table.getByRole('columnheader', {name: 'Median latency (days)'})).toBeVisible();
+  await expect(baseline.getByRole('cell')).toHaveText(['4.1', 'Baseline', '20', '8', '2']);
+  await expect(daily.getByRole('cell')).toHaveText(['0.9', '3.2 days shorter', '27', '1', '1']);
+  await expect(fortnightly.getByRole('cell')).toHaveText(['7.2', '3.1 days longer', '14', '14', '3']);
 
   const chart = experiment.getByRole('figure', {name: 'Daily KPI comparison'});
   await chart.getByLabel('Chart metric').selectOption({label: 'End-of-day backlog'});

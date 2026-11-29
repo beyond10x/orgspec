@@ -85,3 +85,56 @@ for (const vp of adapter.viewports.gating) {
     expect(missing, `domains without a link in view on /orgspec/docs/blocks at ${vp.name}`).toEqual([]);
   });
 }
+
+/** Digits before the decimal point of the first number in a text ("1,108,620" has 7, "12.8 days" has 2). */
+const intDigits = (text: string): number => (/(\d[\d,]*)/.exec(text)?.[1] ?? '').replace(/,/g, '').length;
+/** The unit a column header names in parentheses: "Mean wait (days)" names "days". */
+const unitOf = (header: string): string => /\(([^)]+)\)\s*$/.exec(header)?.[1] ?? `(no unit in "${header}")`;
+
+/** The text of every cell of the columns whose header matches, with each header, of the table with that caption. */
+async function columns(page: Page, table: string, header: RegExp): Promise<Array<{header: string; cells: string[]}>> {
+  // By its caption: the daily table sits in a closed disclosure, out of the accessibility tree until it is opened.
+  return page.locator('table', {has: page.locator('caption', {hasText: table})}).evaluate((t, [src, flags]) => {
+    const re = new RegExp(src, flags);
+    const heads = Array.from((t as HTMLTableElement).tHead!.rows[0].cells);
+    return heads.map((h, i) => ({h, i})).filter(({h}) => re.test(h.textContent ?? '')).map(({h, i}) => ({
+      header: (h.textContent ?? '').trim(),
+      cells: Array.from((t as HTMLTableElement).tBodies[0].rows).map(r => (r.cells[i].textContent ?? '').trim()),
+    }));
+  }, [header.source, header.flags]);
+}
+
+test('UXF-003: the studio simulation states waits in one unit per table, at most 4 digits before the decimal point', async ({page}) => {
+  await open(page, '/orgspec/docs/organizations/studio');
+  const sim = page.getByRole('region', {name: 'Decision simulation'});
+  await sim.getByRole('button', {name: 'Run simulation'}).click();
+  await sim.getByRole('button', {name: 'Finish run'}).click();
+  await expect(sim.getByRole('status').filter({hasText: 'Run complete.'})).toBeVisible();
+
+  const tile = (await sim.getByRole('figure', {name: 'Decision latency'}).locator('figcaption span').textContent()) ?? '';
+  expect.soft(intDigits(tile), `latency tile "${tile}"`).toBeLessThanOrEqual(4);
+  const simAxis = (await sim.getByRole('figure', {name: 'Decision latency'}).evaluate(f => Array.from(f.querySelectorAll('[aria-hidden="true"] span')).map(x => x.textContent ?? ''))).filter(t => /\d/.test(t) && !/^Day /.test(t));
+  for (const t of simAxis) expect.soft(t, 'latency axis label: a plain number of at most 4 digits').toMatch(/^\d{1,4}(\.\d)?$/);
+  const meanWait = (await sim.locator('dt').filter({hasText: /^Mean wait$/}).locator('+ dd').textContent()) ?? '';
+  expect.soft(intDigits(meanWait), `mean wait tile "${meanWait}"`).toBeLessThanOrEqual(4);
+
+  const daily = await columns(page, 'Requests per day', /latency|wait/i);
+  expect(daily.length).toBe(2);
+  expect.soft(new Set(daily.map(c => unitOf(c.header))).size, daily.map(c => c.header).join(' | ')).toBe(1);
+  for (const c of daily) for (const cell of c.cells) expect.soft(intDigits(cell), `${c.header}: "${cell}"`).toBeLessThanOrEqual(4);
+
+  const exp = page.getByRole('region', {name: 'Design experiment'});
+  await exp.getByRole('button', {name: 'Run experiment'}).click();
+  await expect(exp.getByRole('status').filter({hasText: 'Experiment complete.'})).toBeVisible();
+  const variants = await columns(page, 'Variant results', /latency|change/i);
+  expect(variants.length).toBe(2);
+  const unit = unitOf(variants.find(c => /latency/i.test(c.header))!.header);
+  for (const c of variants) {
+    for (const cell of c.cells) {
+      expect.soft(intDigits(cell), `${c.header}: "${cell}"`).toBeLessThanOrEqual(4);
+      if (/shorter|longer/.test(cell)) expect.soft(cell, `${c.header} in the unit of the table, ${unit}`).toContain(` ${unit} `);
+    }
+  }
+  const axis = (await exp.locator('figure').first().evaluate(f => Array.from(f.querySelectorAll('[aria-hidden="true"] span')).map(s => s.textContent ?? ''))).filter(t => /\d/.test(t) && !/^Day /.test(t));
+  for (const t of axis) expect.soft(t, 'axis label: a plain number of at most 4 digits').toMatch(/^\d{1,4}(\.\d)?$/);
+});
