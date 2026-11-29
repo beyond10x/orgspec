@@ -1,0 +1,151 @@
+# An invented workshop is founded at the request of its first joiner, starts to operate and is
+# ended. Dissolving it while it still operates is refused: an organization is wound down first.
+# Once winding down it is dissolved, and a second dissolve is refused for the same reason. A
+# founding that names a founder who is no party is refused, and nothing is founded.
+#
+#   0601 party workshop, 0602 organization, 0603 party joiner (the founder),
+#   0698 an organization never founded, 0699 a party nobody registered
+type: ess-scenario/7
+domain: org.organization
+scenario: workshop-organization-wound-down
+summary: Dissolve is refused while the organization operates (NotWindingDown) and accepted once it winds down; the founder is recorded, an unknown founder is refused.
+
+timeline:
+  - at: 2026-11-28T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000601
+      kind: Organization
+      name: workshop
+      at: 2026-11-28T09:00:00Z
+    outcome: registered
+  - at: 2026-11-28T09:00:01Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000603
+      kind: Human
+      name: joiner
+      at: 2026-11-28T09:00:01Z
+    outcome: registered
+
+  # default deny: a founder nobody registered
+  - at: 2026-11-28T09:00:02Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      party_id: 00000000-0000-4000-8000-000000000601
+      name: workshop
+      purpose: Repairs furniture for the people of a town.
+      form: Company
+      founded_by: 00000000-0000-4000-8000-000000000699
+      at: 2026-11-28T09:00:02Z
+    outcome: no-such-founder
+    error:
+      name: org.organization.FounderNotFound
+      fields: {party_id: 00000000-0000-4000-8000-000000000699}
+    no_events: [org.organization.OrganizationFounded]
+
+  - at: 2026-11-28T09:00:03Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      party_id: 00000000-0000-4000-8000-000000000601
+      name: workshop
+      purpose: Repairs furniture for the people of a town.
+      form: Company
+      founded_by: 00000000-0000-4000-8000-000000000603
+      at: 2026-11-28T09:00:03Z
+    outcome: founded
+    events:
+      - event: org.organization.OrganizationFounded
+        payload:
+          organization_id: 00000000-0000-4000-8000-000000000602
+          party_id: 00000000-0000-4000-8000-000000000601
+          founded_by: 00000000-0000-4000-8000-000000000603
+  - at: 2026-11-28T09:00:04Z
+    command: org.organization.StartOperating
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      at: 2026-11-28T09:00:04Z
+    outcome: started
+
+  # an operating organization is not dissolved: it winds down first
+  - at: 2026-11-28T09:00:05Z
+    command: org.organization.DissolveOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      at: 2026-11-28T09:00:05Z
+    outcome: not-winding-down
+    error:
+      name: org.organization.NotWindingDown
+      fields: {state: Operating}
+    no_events: [org.organization.OrganizationDissolved]
+
+  # default deny: an organization never founded does not wind down
+  - at: 2026-11-28T09:00:06Z
+    command: org.organization.WindDownOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000698
+      at: 2026-11-28T09:00:06Z
+    outcome: no-such-organization
+    error:
+      name: org.organization.OrganizationNotFound
+      fields: {organization_id: 00000000-0000-4000-8000-000000000698}
+    no_events: [org.organization.OrganizationWindingDown]
+
+  - at: 2026-11-28T09:00:07Z
+    command: org.organization.WindDownOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      at: 2026-11-28T09:00:07Z
+    outcome: winding-down
+    events:
+      - event: org.organization.OrganizationWindingDown
+        payload:
+          organization_id: 00000000-0000-4000-8000-000000000602
+          at: 2026-11-28T09:00:07Z
+
+  # a second wind-down is refused by the state
+  - at: 2026-11-28T09:00:08Z
+    command: org.organization.WindDownOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      at: 2026-11-28T09:00:08Z
+    outcome: wrong-state
+    error:
+      name: org.organization.OrganizationStateConflict
+      fields: {state: WindingDown}
+    no_events: [org.organization.OrganizationWindingDown]
+
+  - at: 2026-11-28T09:01:00Z
+    command: org.organization.DissolveOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      at: 2026-11-28T09:01:00Z
+    outcome: dissolved
+    events:
+      - event: org.organization.OrganizationDissolved
+        payload:
+          organization_id: 00000000-0000-4000-8000-000000000602
+          at: 2026-11-28T09:01:00Z
+
+  # a dissolved organization is not winding down either
+  - at: 2026-11-28T09:01:01Z
+    command: org.organization.DissolveOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      at: 2026-11-28T09:01:01Z
+    outcome: not-winding-down
+    error:
+      name: org.organization.NotWindingDown
+      fields: {state: Dissolved}
+    no_events: [org.organization.OrganizationDissolved]
+
+assert:
+  - view: org.organization.Organizations
+    contains:
+      organization_id: 00000000-0000-4000-8000-000000000602
+      founded_by: 00000000-0000-4000-8000-000000000603
+      winding_down_at: 2026-11-28T09:00:07Z
+      dissolved_at: 2026-11-28T09:01:00Z
+      state: Dissolved

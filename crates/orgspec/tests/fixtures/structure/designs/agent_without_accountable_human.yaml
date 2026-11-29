@@ -9,8 +9,10 @@ parts:
   head:    { block: position, in: kitchen, role: baker }
   mixer:   { block: position, in: kitchen, role: baker, held_by: agent }
   packer:  { block: position, in: kitchen, role: baker, held_by: mixed }
+  scale:   { block: position, in: kitchen, role: baker, held_by: service }
 links:
   - { from: head, to: board, carries: reports_to }
   - { from: mixer, to: head, carries: reports_to }
   - { from: packer, to: mixer, carries: answers_to }
   - { from: mixer, to: packer, carries: answers_to }
+  - { from: scale, to: head, carries: reports_to }

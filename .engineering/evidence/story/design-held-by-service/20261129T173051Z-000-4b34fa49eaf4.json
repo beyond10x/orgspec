@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T17:30:51Z",
+  "actor": "human:operator",
+  "artifact": "story:design-held-by-service",
+  "kind": "story",
+  "revision": 3,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on feat/gaps-batch5: 143 tests, 1071 scenarios, 1046 passed, 25 known failing"
+  }
+}

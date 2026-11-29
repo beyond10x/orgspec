@@ -399,7 +399,8 @@ impl<'a> Model<'a> {
             .unwrap_or(1)
     }
 
-    /// The seats of a position that agents hold.
+    /// The seats of a position that agents hold. A service holds none: its seats count neither
+    /// as agent seats nor as human ones.
     pub fn agent_seats(&self, part: &Part) -> f64 {
         let seats = self.seats(part) as f64;
         match self.text(part, "held_by").as_deref() {

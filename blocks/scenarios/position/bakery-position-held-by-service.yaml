@@ -1,0 +1,138 @@
+# An invented bakery weighs its dough with a scale that a service runs: the position of the
+# scale is held by a service, not by a person and not by an agent. A position that names no
+# holder kind is held by humans. The scale is later handed to a person; a closed position keeps
+# the holder kind it had.
+#
+#   0701 party bakery, 0702 organization, 0703 unit kitchen, 0704 role weigher,
+#   0705 position scale (service), 0706 position head (no holder kind),
+#   0799 a position never established
+type: ess-scenario/7
+domain: org.position
+scenario: bakery-position-held-by-service
+summary: A position is established as held by a service and handed to humans (HeldBySet); an unknown or closed position is refused.
+
+timeline:
+  - at: 2026-11-28T10:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000701
+      kind: Organization
+      name: bakery
+      at: 2026-11-28T10:00:00Z
+    outcome: registered
+  - at: 2026-11-28T10:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000702
+      party_id: 00000000-0000-4000-8000-000000000701
+      name: bakery
+      purpose: Bread for the street.
+      form: Company
+      at: 2026-11-28T10:00:01Z
+    outcome: founded
+  - at: 2026-11-28T10:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000703
+      organization_id: 00000000-0000-4000-8000-000000000702
+      name: kitchen
+      nature: Line
+      basis: Function
+      at: 2026-11-28T10:00:02Z
+    outcome: formed
+  - at: 2026-11-28T10:00:03Z
+    command: org.role.DraftRole
+    input:
+      role_id: 00000000-0000-4000-8000-000000000704
+      organization_id: 00000000-0000-4000-8000-000000000702
+      name: weigher
+      purpose: Weighs the dough.
+      expectations: [weighs every batch]
+      at: 2026-11-28T10:00:03Z
+    outcome: drafted
+  - at: 2026-11-28T10:00:04Z
+    command: org.role.ActivateRole
+    input:
+      role_id: 00000000-0000-4000-8000-000000000704
+      at: 2026-11-28T10:00:04Z
+    outcome: activated
+
+  - at: 2026-11-28T10:00:05Z
+    command: org.position.EstablishPosition
+    input:
+      position_id: 00000000-0000-4000-8000-000000000705
+      unit_id: 00000000-0000-4000-8000-000000000703
+      role_id: 00000000-0000-4000-8000-000000000704
+      name: scale
+      seats: 1
+      held_by: Service
+      at: 2026-11-28T10:00:05Z
+    outcome: established
+    events:
+      - event: org.position.PositionEstablished
+        payload:
+          position_id: 00000000-0000-4000-8000-000000000705
+          held_by: Service
+  - at: 2026-11-28T10:00:06Z
+    command: org.position.EstablishPosition
+    input:
+      position_id: 00000000-0000-4000-8000-000000000706
+      unit_id: 00000000-0000-4000-8000-000000000703
+      role_id: 00000000-0000-4000-8000-000000000704
+      name: head
+      seats: 1
+      at: 2026-11-28T10:00:06Z
+    outcome: established
+
+  # default deny: a position never established
+  - at: 2026-11-28T10:00:07Z
+    command: org.position.SetHeldBy
+    input:
+      position_id: 00000000-0000-4000-8000-000000000799
+      held_by: Human
+      at: 2026-11-28T10:00:07Z
+    outcome: no-such-position
+    error:
+      name: org.position.PositionNotFound
+      fields: {position_id: 00000000-0000-4000-8000-000000000799}
+    no_events: [org.position.HeldBySet]
+
+  - at: 2026-11-28T10:00:08Z
+    command: org.position.SetHeldBy
+    input:
+      position_id: 00000000-0000-4000-8000-000000000705
+      held_by: Human
+      at: 2026-11-28T10:00:08Z
+    outcome: set
+    events:
+      - event: org.position.HeldBySet
+        payload:
+          position_id: 00000000-0000-4000-8000-000000000705
+          previous_held_by: Service
+          held_by: Human
+          at: 2026-11-28T10:00:08Z
+
+  - at: 2026-11-28T10:00:09Z
+    command: org.position.ClosePosition
+    input:
+      position_id: 00000000-0000-4000-8000-000000000706
+      at: 2026-11-28T10:00:09Z
+    outcome: closed
+  - at: 2026-11-28T10:00:10Z
+    command: org.position.SetHeldBy
+    input:
+      position_id: 00000000-0000-4000-8000-000000000706
+      held_by: Service
+      at: 2026-11-28T10:00:10Z
+    outcome: closed
+    error:
+      name: org.position.PositionNotEstablished
+      fields: {position_id: 00000000-0000-4000-8000-000000000706}
+    no_events: [org.position.HeldBySet]
+
+assert:
+  - view: org.position.Positions
+    contains:
+      position_id: 00000000-0000-4000-8000-000000000705
+      held_by: Human
+      state: Established

@@ -172,7 +172,9 @@ role part); `border` (`true`: the design's `border` lists the part; `false`: it 
 that is no kind of a unit is refused, `unknown_kind`); `where`, a map of field or attribute
 values; and any other key, read as one more field of the
 part (`held_by: agent` is `where: { held_by: agent }`). All given keys must match. A value may
-be a list, meaning any of them. An empty selector matches every part.
+be a list, meaning any of them: `held_by: [agent, mixed]` picks no position held by a service
+(`held_by: service`). An empty selector matches every part. `design/building-blocks.md` §
+"What reads `held_by`" says how every rule reads it.
 
 - `parts`: the number of parts matching `match` lies in `min`..`max`. With `per`, the count is
   taken inside each part matching `per`: positions `in` that unit, units `in` that unit or
@@ -436,10 +438,10 @@ The line is between a kind of organization and one organization.
 | internal | one organization's type, its design (units, positions, roles, rules), its extension domains | a private repository of that organization |
 | restricted | who holds which position, proficiencies, observed runs, bindings to record systems | the same private repository, or a narrower one |
 
-- **A design names no party.** `held_by` says human, agent or mixed. Who holds a seat is an
-  assignment, a separate document (`orgspec-assignments/1`) in the restricted tier. So a design
-  can be read by everyone inside the organization, and the assignments by fewer. A party outside
-  the organization (a supplier a forum convenes, an arbiter an escalation ends at) is a
+- **A design names no party.** `held_by` says human, agent, mixed or service. Who holds a seat
+  is an assignment, a separate document (`orgspec-assignments/1`) in the restricted tier. So a
+  design can be read by everyone inside the organization, and the assignments by fewer. A party
+  outside the organization (a supplier a forum convenes, an arbiter an escalation ends at) is a
   `relationship` part: the kind of its tie, never who it is.
 - **References point one way.** A private type extends public types by name. A public file
   never names a private type, a private path, a host or a person.

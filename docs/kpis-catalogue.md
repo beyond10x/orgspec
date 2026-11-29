@@ -2,8 +2,8 @@
 title: "KPI catalogue"
 sidebar_label: "KPI catalogue"
 slug: "/kpis-catalogue"
-description: "123 measures across the building blocks of an organization."
-lede: "123 measures across the building blocks of an organization."
+description: "126 measures across the building blocks of an organization."
+lede: "126 measures across the building blocks of an organization."
 source: "kpis/catalogue.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/kpis/catalogue.yaml"
 mdx:
@@ -813,6 +813,26 @@ MembershipEnded events in the window with ended_from Active or Suspended, divide
 - Direction: lower. Status: planned. Gate: false.
 - Reads `org.membership.MemberJoined`, `org.membership.MembershipEnded`.
 
+### membership_open_twice
+
+Parties that hold two memberships of one organization, neither ended.
+
+Pairs of memberships of the organization with no MembershipEnded whose party is the same, the party read from MemberInvited or InvitationAccepted. InviteMember refuses the second one; RedeemInvitation does not (see the UNMAPPED note in blocks/3-people/membership.yaml). Must be 0.
+
+- Measures correctness over `organization`, in count.
+- Direction: lower. Status: planned. Gate: true.
+- Reads `org.membership.MemberInvited`, `org.membership.InvitationAccepted`, `org.membership.MembershipEnded`.
+
+### member_without_party
+
+Memberships joined while no party was bound to them.
+
+MemberJoined events with no party_id. An invitation to an address is redeemed, which binds its party; JoinOrganization of one is not refused (see the UNMAPPED note in blocks/3-people/membership.yaml). Must be 0.
+
+- Measures correctness over `organization`, in count.
+- Direction: lower. Status: planned. Gate: true.
+- Reads `org.membership.MemberJoined`.
+
 ## obligation
 
 [Building block](blocks/10-control/obligation.md).
@@ -1245,6 +1265,16 @@ RoleRevised events of the role in the window. A role that keeps changing tells i
 - Direction: lower. Status: planned. Gate: false.
 - Per posture: explore — ignore, operate — lower, scale — lower.
 - Reads `org.role.RoleRevised`.
+
+### role_name_taken_twice
+
+Names that two roles of one organization, neither retired, carry at once.
+
+Pairs of roles of the organization with no RoleRetired whose name in the last of RoleDrafted and RoleRenamed is the same. Neither DraftRole nor RenameRole refuses a taken name (see the UNMAPPED notes in blocks/2-structure/role.yaml). Must be 0.
+
+- Measures correctness over `organization`, in count.
+- Direction: lower. Status: planned. Gate: true.
+- Reads `org.role.RoleDrafted`, `org.role.RoleRenamed`, `org.role.RoleRetired`.
 
 ## type
 

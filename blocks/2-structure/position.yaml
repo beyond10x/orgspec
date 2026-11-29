@@ -4,7 +4,8 @@ summary: >-
   A seat in a unit that plays a role, with a number of seats and the position it reports to. A
   seat is not a person: a position exists while nobody holds it, and vacancy is not a state.
   Reporting lines, decision rights and responsibilities attach to positions, so they survive a
-  change of holder. Who holds a position is an assignment, a block above this one.
+  change of holder. A position says what holds its seats (humans, agents, both or a service);
+  who holds them is an assignment, a block above this one.
 
 naming:
   wire: position
@@ -32,6 +33,10 @@ entities:
       # The position this one reports to. A position at the top of its line names none.
       - name: reports_to
         type: Optional<org.shared.PositionId>
+      # What holds its seats, never who: humans, agents, both or a service. None reads as Human,
+      # as in a design. Who holds a seat is an assignment.
+      - name: held_by
+        type: Optional<org.shared.HeldBy>
       - name: established_at
         type: Timestamp
       - name: closed_at
@@ -104,6 +109,7 @@ events:
       - {name: name, type: org.shared.Name}
       - {name: seats, type: Integer}
       - {name: reports_to, type: Optional<org.shared.PositionId>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: at, type: Timestamp}
 
   - name: org.position.SeatsSet
@@ -111,6 +117,13 @@ events:
       - {name: position_id, type: org.shared.PositionId}
       - {name: previous_seats, type: Integer}
       - {name: seats, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: org.position.HeldBySet
+    fields:
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: previous_held_by, type: Optional<org.shared.HeldBy>}
+      - {name: held_by, type: org.shared.HeldBy}
       - {name: at, type: Timestamp}
 
   - name: org.position.ReportsToSet
@@ -161,6 +174,7 @@ commands:
       - {name: name, type: org.shared.Name}
       - {name: seats, type: Integer}
       - {name: reports_to, type: Optional<org.shared.PositionId>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: at, type: Timestamp}
     outcomes:
       - name: invalid-seats
@@ -206,6 +220,7 @@ commands:
           name: input.name
           seats: input.seats
           reports_to: input.reports_to
+          held_by: input.held_by
           established_at: input.at
         emits: [org.position.PositionEstablished]
         payload:
@@ -216,6 +231,7 @@ commands:
             name: input.name
             seats: input.seats
             reports_to: input.reports_to
+            held_by: input.held_by
             at: input.at
         summary: The position exists, vacant, and is Established.
 
@@ -259,6 +275,46 @@ commands:
         payload:
           org.position.PositionNotEstablished: {position_id: input.position_id}
         summary: A closed position keeps the seats it had.
+
+  # Say what holds the seats: humans, agents, both or a service. A design's `change_holder` move
+  # is carried out here.
+  # UNMAPPED: a holder kind that the position's current holders do not have is not refused.
+  # Holders are assignments, a block above this one, and a position does not name them. Taken:
+  # accepted here; whether an assignment's `holder_kind` must fit the position's `held_by` is the
+  # assignment block's rule. Open question for the owner.
+  - name: org.position.SetHeldBy
+    naming:
+      wire: set-held-by
+      display: Set what holds the seats
+    input:
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: held_by, type: org.shared.HeldBy}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-position
+        unknown_instance: true
+        error: org.position.PositionNotFound
+        payload:
+          org.position.PositionNotFound: {position_id: input.position_id}
+      - name: set
+        when_subject_state: Established
+        updates: org.position.Position
+        instance: position_id
+        sets:
+          held_by: input.held_by
+        emits: [org.position.HeldBySet]
+        payload:
+          org.position.HeldBySet:
+            position_id: input.position_id
+            previous_held_by: {subject: held_by}
+            held_by: input.held_by
+            at: input.at
+        summary: The seats of the position are held by the kind of holder named.
+      - name: closed
+        error: org.position.PositionNotEstablished
+        payload:
+          org.position.PositionNotEstablished: {position_id: input.position_id}
+        summary: A closed position keeps the holder kind it had.
 
   # Name the position this one reports to. ClearReportsTo puts it at the top of its line again.
   # UNMAPPED: reporting lines that close a cycle (A reports to B, B reports to A) are not refused
@@ -436,6 +492,7 @@ views:
       - {name: name, type: org.shared.Name}
       - {name: seats, type: Integer}
       - {name: reports_to, type: Optional<org.shared.PositionId>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: established_at, type: Timestamp}
       - {name: closed_at, type: Optional<Timestamp>}
       - {name: state, type: org.position.Position.State}
@@ -460,6 +517,7 @@ views:
       - {name: name, type: org.shared.Name}
       - {name: seats, type: Integer}
       - {name: reports_to, type: Optional<org.shared.PositionId>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: state, type: org.position.Position.State}
     naming:
       wire: positions-of-unit

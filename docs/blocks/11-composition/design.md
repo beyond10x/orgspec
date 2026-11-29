@@ -2,8 +2,8 @@
 title: "org.design"
 sidebar_label: "org.design"
 slug: "/blocks/11-composition/design"
-description: "A design composes building blocks into one concrete organization: parts (named instances of a block), links (what one part is to another: reports to, accountable for, decides, hands off to), a border (the parts a party outside reaches) and revisions. A revision is edited while it is a draft and frozen when it is committed; a commit is refused while a structural rule is broken. A design names no party: a part says whether humans, agents or both hold it, never who."
-lede: "A design composes building blocks into one concrete organization: parts (named instances of a block), links (what one part is to another: reports to, accountable for, decides, hands off to), a border (the parts a party outside reaches) and revisions. A revision is edited while it is a draft and frozen when it is committed; a commit is refused while a structural rule is broken. A design names no party: a part says whether humans, agents or both hold it, never who."
+description: "A design composes building blocks into one concrete organization: parts (named instances of a block), links (what one part is to another: reports to, accountable for, decides, hands off to), a border (the parts a party outside reaches) and revisions. A revision is edited while it is a draft and frozen when it is committed; a commit is refused while a structural rule is broken. A design names no party: a part says whether humans, agents, both or a service hold it, never who."
+lede: "A design composes building blocks into one concrete organization: parts (named instances of a block), links (what one part is to another: reports to, accountable for, decides, hands off to), a border (the parts a party outside reaches) and revisions. A revision is edited while it is a draft and frozen when it is committed; a commit is refused while a structural rule is broken. A design names no party: a part says whether humans, agents, both or a service hold it, never who."
 source: "blocks/11-composition/design.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/11-composition/design.yaml"
 mdx:
@@ -23,7 +23,6 @@ mdx:
 
 ## Types
 
-- `org.design.HeldBy` — Whether the seats of a position part are held by humans, by agents or by both. Never who.
 - `org.design.DecisionMode` — How the part a `decides` link starts at takes the decision.
 - `org.design.Dimension`
 
@@ -82,7 +81,7 @@ mdx:
 - `org.design.SubjectWithoutAccountable` — `subject_without_accountable`: an offering, asset, goal, process, policy, budget or agreement part has no incoming accountable link, so the revision was not committed.
 - `org.design.SubjectWithTwoAccountables` — `subject_with_two_accountables`: the part already has an incoming accountable link, and no second one was added.
 - `org.design.AccountableNotPosition` — `accountable_not_position`: an accountable link starts at a position part, and the part named is not one; nothing was added.
-- `org.design.AgentWithoutAccountableHuman` — `agent_without_accountable_human`: a position held by agents, alone or mixed, has no answers_to link, so the revision was not committed.
+- `org.design.AgentWithoutAccountableHuman` — `agent_without_accountable_human`: a position held by agents (alone or mixed) or by a service has no answers_to link, so the revision was not committed.
 - `org.design.ClassWithoutDecider` — `class_without_decider`: a decision class part has no incoming decides link, so the revision was not committed.
 - `org.design.ClassWithTwoDeciders` — `class_with_two_deciders`: the class already has a decides link of the same scope, and no second one was added.
 - `org.design.DeciderNotAllowed` — `decider_not_allowed`: a decides link starts at a position part or a unit part, and the part named is neither; nothing was added.

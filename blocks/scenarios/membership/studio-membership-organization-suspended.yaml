@@ -1,0 +1,131 @@
+# An invented pottery studio starts and is suspended over the winter. While it is suspended it
+# invites nobody, neither a party nor an address. Resumed, it invites a thrower. Wound down and
+# dissolved, it invites nobody again.
+#
+#   0d51 party studio, 0d52 organization, 0d53 party thrower, 0d61 membership of the thrower,
+#   0d62 membership refused
+type: ess-scenario/7
+domain: org.membership
+scenario: studio-membership-organization-suspended
+summary: A suspended organization invites no member (OrganizationSuspended), by party or by address; resumed it does; a dissolved one does not (OrganizationDissolved).
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d51
+      kind: Organization
+      name: studio
+      at: 2026-11-30T09:00:00Z
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      party_id: 00000000-0000-4000-8000-000000000d51
+      name: studio
+      purpose: Throws and fires tableware for the cafes of a town.
+      form: Company
+      at: 2026-11-30T09:00:01Z
+    outcome: founded
+  - at: 2026-11-30T09:00:02Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d53
+      kind: Human
+      name: thrower
+      at: 2026-11-30T09:00:02Z
+    outcome: registered
+  - at: 2026-11-30T09:00:03Z
+    command: org.organization.StartOperating
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      at: 2026-11-30T09:00:03Z
+    outcome: started
+  - at: 2026-12-20T18:00:00Z
+    command: org.organization.SuspendOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      at: 2026-12-20T18:00:00Z
+    outcome: suspended
+
+  # suspended: no invitation, by party or by address
+  - at: 2027-01-10T09:00:00Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d61
+      party_id: 00000000-0000-4000-8000-000000000d53
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      basis: Employed
+      at: 2027-01-10T09:00:00Z
+    outcome: organization-suspended
+    error:
+      name: org.membership.OrganizationSuspended
+      fields: {organization_id: 00000000-0000-4000-8000-000000000d52}
+    no_events: [org.membership.MemberInvited]
+  - at: 2027-01-10T09:00:01Z
+    command: org.membership.InviteAddress
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d61
+      address: thrower@example.org
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      basis: Employed
+      at: 2027-01-10T09:00:01Z
+    outcome: organization-suspended
+    error:
+      name: org.membership.OrganizationSuspended
+      fields: {organization_id: 00000000-0000-4000-8000-000000000d52}
+    no_events: [org.membership.AddressInvited]
+
+  # resumed: the invitation goes out
+  - at: 2027-02-01T09:00:00Z
+    command: org.organization.ResumeOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      at: 2027-02-01T09:00:00Z
+    outcome: resumed
+  - at: 2027-02-01T09:00:01Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d61
+      party_id: 00000000-0000-4000-8000-000000000d53
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      basis: Employed
+      at: 2027-02-01T09:00:01Z
+    outcome: invited
+
+  # wound down and dissolved: no invitation
+  - at: 2027-12-01T09:00:00Z
+    command: org.organization.WindDownOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      at: 2027-12-01T09:00:00Z
+    outcome: winding-down
+  - at: 2027-12-31T17:00:00Z
+    command: org.organization.DissolveOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      at: 2027-12-31T17:00:00Z
+    outcome: dissolved
+  - at: 2028-01-02T09:00:00Z
+    command: org.membership.InviteAddress
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d62
+      address: apprentice@example.org
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      basis: Volunteer
+      at: 2028-01-02T09:00:00Z
+    outcome: organization-dissolved
+    error:
+      name: org.membership.OrganizationDissolved
+      fields: {organization_id: 00000000-0000-4000-8000-000000000d52}
+    no_events: [org.membership.AddressInvited]
+
+assert:
+  - view: org.membership.Memberships
+    contains:
+      membership_id: 00000000-0000-4000-8000-000000000d61
+      party_id: 00000000-0000-4000-8000-000000000d53
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      invited_at: 2027-02-01T09:00:01Z
+      state: Invited

@@ -16,7 +16,7 @@ mdx:
 
 ## Entities
 
-- `org.organization.Organization` — One organization. Forming until it starts to operate, Operating while it pursues its purpose, Suspended while it does not, Dissolved for good. A dissolved organization stays on record, because past decisions and relationships name it.
+- `org.organization.Organization` — One organization. Forming until it starts to operate, Operating while it pursues its purpose, Suspended while it does not, WindingDown while it is being ended, Dissolved for good. It is dissolved only after it was wound down. A dissolved organization stays on record, because past decisions and relationships name it.
 
 ## Types
 
@@ -31,6 +31,7 @@ mdx:
 - `org.organization.ClearParent`
 - `org.organization.SuspendOrganization`
 - `org.organization.ResumeOrganization`
+- `org.organization.WindDownOrganization`
 - `org.organization.DissolveOrganization`
 
 ## Events
@@ -42,6 +43,7 @@ mdx:
 - `org.organization.ParentCleared`
 - `org.organization.OrganizationSuspended`
 - `org.organization.OrganizationResumed`
+- `org.organization.OrganizationWindingDown`
 - `org.organization.OrganizationDissolved`
 
 ## Views
@@ -53,7 +55,9 @@ mdx:
 
 - `org.organization.OrganizationNotFound` — No organization of this identity exists, and nothing changed.
 - `org.organization.OrganizationStateConflict` — The organization is not in a state this command acts from, and nothing changed.
+- `org.organization.NotWindingDown` — The organization is not winding down. It is wound down before it is dissolved, and a dissolved one stays dissolved; nothing changed.
 - `org.organization.PartyNotFound` — The party the organization would be does not exist, and nothing was founded.
+- `org.organization.FounderNotFound` — The party named as the founder does not exist, and nothing was founded.
 - `org.organization.PartyNotAnOrganization` — The party named is not of kind Organization or is retired, and nothing was founded.
 - `org.organization.OwnParent` — An organization cannot be its own parent, and nothing changed.
 - `org.organization.ParentNotFound` — The parent organization named does not exist, and nothing changed.

@@ -1,7 +1,7 @@
 //! `orgspec simulate`: the decision-queue model on several designs under one load.
 
 use super::common::fixtures;
-use orgspec_sim::{HeldBy, Inputs, Staffing, measure_staffed};
+use orgspec_sim::{HeldBy, Inputs, Profile, Staffing, measure_staffed};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -257,6 +257,37 @@ fn moving_the_deciders_seat_from_human_to_agent_changes_the_readings() {
 }
 
 #[test]
+fn a_decider_held_by_a_service_takes_the_service_profile() {
+    let read = designs(&desks(
+        &["desk-agent.yaml", "desk-service.yaml"],
+        &["--json"],
+    ));
+    assert_eq!(read[1]["held_by"], "service");
+    let profile = HeldBy::Service.profile();
+    assert_eq!(profile, Profile::SERVICE);
+    assert_eq!(
+        read[1]["profile"],
+        serde_json::to_value(profile).expect("the profile as JSON")
+    );
+    let expected = measure_staffed(
+        Inputs {
+            requests_per_day: 12,
+            handling_minutes: 90,
+            days: 14,
+            seed: 7,
+            forum_minutes: 0,
+        },
+        Staffing { seats: 1, profile },
+    )
+    .unwrap();
+    assert_eq!(read[1]["completed"], expected.completed);
+    assert_eq!(read[1]["reworked"], expected.reworked);
+    let number = |design: &Value, kpi: &str| design[kpi].as_u64().expect(kpi);
+    assert_eq!(read[0]["arrived"], read[1]["arrived"]);
+    assert!(number(&read[1], "reworked") < number(&read[0], "reworked"));
+}
+
+#[test]
 fn seats_of_the_decider_serve_in_parallel() {
     let read = designs(&desks(
         &["desk-human.yaml", "desk-three-seats.yaml"],
@@ -300,7 +331,7 @@ fn a_holder_kind_without_a_profile_is_refused_by_name() {
     let error = stderr(&out);
     assert!(
         error.contains(
-            "desk-unknown-holder.yaml: the decider reviewer is held by robot; the model has profiles for human, agent, mixed"
+            "desk-unknown-holder.yaml: the decider reviewer is held by robot; the model has profiles for human, agent, mixed, service"
         ),
         "{error}"
     );
