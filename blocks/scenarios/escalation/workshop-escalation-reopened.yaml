@@ -1,0 +1,137 @@
+# A customer of an invented workshop asks why an order is late, and the request raises an
+# escalation. Its path asks first whoever holds the order now, then the lead. The holder takes
+# it and resolves it, but the order stays late and the customer asks again: the escalation is
+# reopened at the level that resolved it. Nobody takes it there this time, so it moves to the
+# lead, who resolves it.
+#
+#   0f40 party, 0f41 organization, 0f42 unit `bench`, 0f43 position `lead` (named only),
+#   0f44 relationship `customer` (named only), 0f45 work item (named only), 0f46 path,
+#   0f47 escalation
+type: ess-scenario/7
+domain: org.escalation
+scenario: workshop-escalation-reopened
+summary: An escalation raised by an outside party's request asks whoever holds the item first, is resolved, is reopened at the level that resolved it, and moves on from there.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000f40
+      kind: Organization
+      name: workshop
+      at: 2026-11-29T09:00:00Z
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000f41
+      party_id: 00000000-0000-4000-8000-000000000f40
+      name: workshop
+      purpose: Builds furniture to order.
+      form: Company
+      at: 2026-11-29T09:00:01Z
+    outcome: founded
+  - at: 2026-11-29T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000f42
+      organization_id: 00000000-0000-4000-8000-000000000f41
+      name: bench
+      nature: Line
+      basis: Function
+      at: 2026-11-29T09:00:02Z
+    outcome: formed
+
+  # level 1 whoever holds the order now, level 2 the lead
+  - at: 2026-11-29T09:00:03Z
+    command: org.escalation.SetPath
+    input:
+      path_id: 00000000-0000-4000-8000-000000000f46
+      organization_id: 00000000-0000-4000-8000-000000000f41
+      scope: 00000000-0000-4000-8000-000000000f42
+      levels:
+        - asks: {kind: Holder, value: Current}
+          wait: PT2H
+        - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000f43}
+          wait: P1D
+      at: 2026-11-29T09:00:03Z
+    outcome: set
+
+  # the customer's request raises it
+  - at: 2026-11-29T10:00:00Z
+    command: org.escalation.Raise
+    input:
+      escalation_id: 00000000-0000-4000-8000-000000000f47
+      path_id: 00000000-0000-4000-8000-000000000f46
+      subject: {kind: WorkItem, value: 00000000-0000-4000-8000-000000000f45}
+      requested_by: 00000000-0000-4000-8000-000000000f44
+      level_count: 2
+      at: 2026-11-29T10:00:00Z
+    outcome: raised
+    events:
+      - event: org.escalation.EscalationRaised
+        payload:
+          escalation_id: 00000000-0000-4000-8000-000000000f47
+          path_id: 00000000-0000-4000-8000-000000000f46
+          subject: {kind: WorkItem, value: 00000000-0000-4000-8000-000000000f45}
+          requested_by: 00000000-0000-4000-8000-000000000f44
+          level: 1
+          last_level: 2
+          at: 2026-11-29T10:00:00Z
+  - at: 2026-11-29T10:30:00Z
+    command: org.escalation.Acknowledge
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f47, at: 2026-11-29T10:30:00Z}
+    outcome: acknowledged
+  - at: 2026-11-29T11:00:00Z
+    command: org.escalation.Resolve
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f47, at: 2026-11-29T11:00:00Z}
+    outcome: resolved
+
+  # the order is still late; the customer asks again
+  - at: 2026-11-30T09:00:00Z
+    command: org.escalation.Reopen
+    input:
+      escalation_id: 00000000-0000-4000-8000-000000000f47
+      reason: The customer asked again; the order is still late.
+      at: 2026-11-30T09:00:00Z
+    outcome: reopened
+    events:
+      - event: org.escalation.EscalationReopened
+        payload:
+          escalation_id: 00000000-0000-4000-8000-000000000f47
+          level: 1
+          reason: The customer asked again; the order is still late.
+          at: 2026-11-30T09:00:00Z
+  - at: 2026-11-30T09:00:01Z
+    command: org.escalation.Reopen
+    input:
+      escalation_id: 00000000-0000-4000-8000-000000000f47
+      reason: Asked twice.
+      at: 2026-11-30T09:00:01Z
+    outcome: wrong-state
+    error:
+      name: org.escalation.EscalationStateConflict
+      fields: {state: Raised}
+    no_events: [org.escalation.EscalationReopened]
+  - at: 2026-11-30T11:00:00Z
+    command: org.escalation.EscalateFurther
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f47, at: 2026-11-30T11:00:00Z}
+    outcome: moved-up
+  - at: 2026-11-30T12:00:00Z
+    command: org.escalation.Acknowledge
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f47, at: 2026-11-30T12:00:00Z}
+    outcome: acknowledged
+  - at: 2026-11-30T15:00:00Z
+    command: org.escalation.Resolve
+    input: {escalation_id: 00000000-0000-4000-8000-000000000f47, at: 2026-11-30T15:00:00Z}
+    outcome: resolved
+
+assert:
+  - view: org.escalation.Escalations
+    contains:
+      escalation_id: 00000000-0000-4000-8000-000000000f47
+      requested_by: 00000000-0000-4000-8000-000000000f44
+      level: 2
+      reopened_at: 2026-11-30T09:00:00Z
+      closed_at: 2026-11-30T15:00:00Z
+      state: Resolved

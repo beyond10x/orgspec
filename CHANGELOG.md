@@ -53,6 +53,23 @@
   with a service-held position that answers to nobody. `org.position` holds `held_by` (on
   `EstablishPosition`, `PositionEstablished` and its views; none reads as Human) and changes it
   with `SetHeldBy` (event `HeldBySet`).
+- `org.work`: an output of a work item (`Output`, `org.shared.OutputId`) goes to a party
+  outside the organization (`to`, a relationship). It is drafted (`DraftOutput`), approved by a
+  position (`ApproveOutput`) and sent (`SendOutput`); sending a Drafted output is refused
+  (`OutputNotApproved`). A change of an Approved output (`ChangeOutput`, outcome
+  `approval-voided`) clears the approval and emits `OutputApprovalVoided` beside
+  `OutputChanged`; a Sent output is not changed. View `Outputs`.
+- `org.work`: a Done work item is reopened (`ReopenWorkItem`, event `WorkItemReopened`, field
+  `reopened_at`): it is Open again at its position and its `closed_at` is cleared. Done is no
+  longer a terminal state; a Dropped item is not reopened.
+- `org.escalation`: a level names the channel it is reached through (`PathLevel.via`, optional),
+  and one seat may be asked again at a later level. In a design, `via` on an `escalates` link
+  names a channel part, and one part may escalate to the same seat on several links.
+- `org.escalation`: a level may ask whoever holds the stuck subject at that moment (`Asked`
+  variant `Holder`, value `Current`). An escalation may be raised at the request of a party
+  outside the organization (`requested_by` on `Raise`, `EscalationRaised`, the entity and its
+  views). A Resolved escalation is reopened at the level that resolved it (`Reopen`, event
+  `EscalationReopened`, field `reopened_at`); Resolved is no longer a terminal state.
 
 ## [0.4.0] - 2026-11-29
 

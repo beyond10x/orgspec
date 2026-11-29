@@ -2,26 +2,40 @@ domain: org.escalation
 
 summary: >-
   What happens when a work item or a decision is stuck. An escalation path is an ordered list of
-  levels, each a position or a party outside the organization (by its relationship: an arbiter,
-  a regulator, a parent body), each with a wait before the next one is asked. An escalation is
-  one stuck subject on a path: raised at the first level, acknowledged and resolved there, or
-  moved to the next level, and Exhausted when no level is left. A path with no level is refused.
+  levels, each a position, a party outside the organization (by its relationship: an arbiter,
+  a regulator, a parent body) or whoever holds the stuck subject at that moment, each with a
+  wait before the next one is asked and optionally the channel it is reached through. One seat
+  may be asked again at a later level. An escalation is one stuck subject on a path, raised
+  inside the organization or at the request of a party outside it: raised at the first level,
+  acknowledged and resolved there, or moved to the next level, and Exhausted when no level is
+  left. A resolved escalation may be reopened. A path with no level is refused.
 
 naming:
   wire: escalation
   display: Escalation
 
 types:
+  # A union variant carries a value; this enum is the value of the variant `Holder`.
+  - name: org.escalation.Holder
+    kind: enum
+    variants: [Current]
+    naming:
+      summary: >-
+        Whoever holds the stuck subject when the level is reached: the position a work item is
+        at, or the one that takes the decision.
+
   - name: org.escalation.Asked
     kind: union
     tag: kind
     variants:
       Position: org.shared.PositionId
       Relationship: org.shared.RelationshipId
+      Holder: org.escalation.Holder
     naming:
       summary: >-
-        Who is asked at a level: a position of the organization, or a party outside it, which is
-        a relationship. Exactly one, by construction.
+        Who is asked at a level: a position of the organization, a party outside it, which is a
+        relationship, or whoever holds the stuck subject at that moment (`Holder`, value
+        `Current`). Exactly one, by construction.
 
   # Named PathLevel, not Level: `org.shared.Level` is the Low to Critical scale.
   - name: org.escalation.PathLevel
@@ -29,17 +43,26 @@ types:
     fields:
       - name: asks
         type: org.escalation.Asked
-        summary: The position or the party outside the organization asked at this level.
+        summary: >-
+          The position, the party outside the organization or the current holder asked at this
+          level. A seat asked at one level may be asked again at a later one.
       # UNMAPPED: an escalation moves up only after the wait of its current level, and only the
       # one asked at its current level acknowledges it. A guard cannot read the list element at
       # a stored index (ESS-SPEC-012, `levels[level].wait` "invalid fact path identifier") and
       # has no arithmetic over a Timestamp and a Duration (ESS-SPEC-012,
-      # `level_since + 1h > input.at`). Taken: the wait and who is asked are data for whoever
-      # drives the escalation (a clock, the simulator); the commands check neither, and the
-      # views publish `level` and `level_since` so that a reader can.
+      # `level_since + 1h > input.at`). Taken: the wait, who is asked and the channel are data
+      # for whoever drives the escalation (a clock, the simulator); the commands check none of
+      # them, and the views publish `level` and `level_since` so that a reader can.
       - name: wait
         type: Duration
         summary: How long the one asked has before the escalation moves to the next level.
+      # UNMAPPED: that the channel is on record and open is not checked: a guard reads no
+      # element of a list (ESS-SPEC-012, as above). Taken: stored as given.
+      - name: via
+        type: Optional<org.shared.ChannelId>
+        summary: >-
+          The channel the one asked is reached through at this level. Absent, the level names
+          none.
     naming:
       summary: One level of an escalation path. The order of the list is the order of the levels.
 
@@ -104,9 +127,10 @@ entities:
   - name: org.escalation.Escalation
     naming:
       summary: >-
-        One stuck subject on one path. Raised at level 1. The one asked at its level acknowledges
-        and then resolves it; while it stays Raised it moves to the next level, and it is
-        Exhausted when the path has no next level.
+        One stuck subject on one path. Raised at level 1, inside the organization or at the
+        request of a party outside it. The one asked at its level acknowledges and then resolves
+        it; while it stays Raised it moves to the next level, and it is Exhausted when the path
+        has no next level. A Resolved escalation whose subject is stuck again is reopened.
     identity:
       name: escalation_id
       type: org.shared.EscalationId
@@ -115,6 +139,11 @@ entities:
         type: org.shared.EscalationPathId
       - name: subject
         type: org.escalation.Subject
+      - name: requested_by
+        type: Optional<org.shared.RelationshipId>
+        summary: >-
+          The party outside the organization whose request raised it, by its relationship.
+          Absent when it was raised inside the organization.
       - name: level
         type: Integer
         summary: The level it is at, counted from 1.
@@ -140,23 +169,34 @@ entities:
         type: Optional<Timestamp>
       - name: closed_at
         type: Optional<Timestamp>
-        summary: When it was resolved or exhausted.
+        summary: When it was resolved or exhausted; cleared when it is reopened.
+      - name: reopened_at
+        type: Optional<Timestamp>
+        summary: When it was reopened last.
     relations:
       - name: path
         kind: references
         target: org.escalation.EscalationPath
         cardinality: one
         via: path_id
+      - name: requester
+        kind: references
+        target: org.relationship.Relationship
+        cardinality: one
+        via: requested_by
     invariants:
       - level >= 1
     # UNMAPPED: how an escalation ends when its subject stops being stuck before anybody
     # acknowledged it, and whether an Exhausted escalation can still be taken, is not stated.
     # Taken: neither is modelled. Only an Acknowledged escalation is resolved, and Exhausted is
     # final.
+    # UNMAPPED: at which level a reopened escalation starts is not stated. Taken: Raised again
+    # at the level that resolved it, with the wait of that level running from the reopening;
+    # only a Resolved escalation is reopened.
     lifecycle:
       initial: Raised
       states: [Raised, Acknowledged, Resolved, Exhausted]
-      terminal: [Resolved, Exhausted]
+      terminal: [Exhausted]
       transitions:
         - name: escalate
           from: [Raised]
@@ -170,6 +210,9 @@ entities:
         - name: exhaust
           from: [Raised]
           to: Exhausted
+        - name: reopen
+          from: [Resolved]
+          to: Raised
 
 errors:
   - name: org.escalation.OrganizationNotFound
@@ -257,6 +300,7 @@ events:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: path_id, type: org.shared.EscalationPathId}
       - {name: subject, type: org.escalation.Subject}
+      - {name: requested_by, type: Optional<org.shared.RelationshipId>}
       - {name: level, type: Integer}
       - {name: last_level, type: Integer}
       - {name: at, type: Timestamp}
@@ -286,6 +330,13 @@ events:
     fields:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: level, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: org.escalation.EscalationReopened
+    fields:
+      - {name: escalation_id, type: org.shared.EscalationId}
+      - {name: level, type: Integer}
+      - {name: reason, type: String}
       - {name: at, type: Timestamp}
 
 commands:
@@ -415,17 +466,24 @@ commands:
   # decision class, are facts of the work and decision blocks (layers 8 and 4), which this block
   # names by identifier only. Whether one subject may have two escalations open at once is not
   # stated. Taken: neither is checked; whoever raises picks the path.
+  # UNMAPPED: that the relationship in `requested_by` is on record is not checked, as the
+  # relationship a level asks is not. Taken: stored as given; the relation `requester` declares
+  # what it names.
   - name: org.escalation.Raise
     naming:
       wire: raise
       display: Raise an escalation
       summary: >-
-        A stuck work item or decision enters a path at its first level. The command gives the
-        number of levels of the path.
+        A stuck work item or decision enters a path at its first level, raised inside the
+        organization or at the request of a party outside it. The command gives the number of
+        levels of the path.
     input:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: path_id, type: org.shared.EscalationPathId}
       - {name: subject, type: org.escalation.Subject}
+      - name: requested_by
+        type: Optional<org.shared.RelationshipId>
+        summary: The party outside the organization whose request raises it; absent inside.
       - name: level_count
         type: Integer
         example: 2
@@ -458,6 +516,7 @@ commands:
         sets:
           path_id: input.path_id
           subject: input.subject
+          requested_by: input.requested_by
           level: 1
           last_level: input.level_count
           raised_at: input.at
@@ -468,6 +527,7 @@ commands:
             escalation_id: input.escalation_id
             path_id: input.path_id
             subject: input.subject
+            requested_by: input.requested_by
             level: 1
             last_level: input.level_count
             at: input.at
@@ -587,6 +647,44 @@ commands:
         payload:
           org.escalation.EscalationStateConflict: {state: {subject: state}}
 
+  - name: org.escalation.Reopen
+    naming:
+      wire: reopen
+      display: Reopen a resolved escalation
+      summary: >-
+        The subject of a Resolved escalation is stuck again. The escalation is Raised again at
+        the level that resolved it, the wait of that level runs from now, and the event says why.
+    input:
+      - {name: escalation_id, type: org.shared.EscalationId}
+      - {name: reason, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-escalation
+        unknown_instance: true
+        error: org.escalation.EscalationNotFound
+        payload:
+          org.escalation.EscalationNotFound: {escalation_id: input.escalation_id}
+      - name: reopened
+        moves: org.escalation.Escalation.reopen
+        instance: escalation_id
+        sets:
+          level_since: input.at
+          reopened_at: input.at
+          closed_at: {cleared: true}
+          acknowledged_at: {cleared: true}
+        emits: [org.escalation.EscalationReopened]
+        payload:
+          org.escalation.EscalationReopened:
+            escalation_id: input.escalation_id
+            level: {subject: level}
+            reason: input.reason
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.escalation.EscalationStateConflict
+        payload:
+          org.escalation.EscalationStateConflict: {state: {subject: state}}
+
 views:
   - name: org.escalation.EscalationPaths
     source: org.escalation.EscalationPath
@@ -611,12 +709,14 @@ views:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: path_id, type: org.shared.EscalationPathId}
       - {name: subject, type: org.escalation.Subject}
+      - {name: requested_by, type: Optional<org.shared.RelationshipId>}
       - {name: level, type: Integer}
       - {name: last_level, type: Integer}
       - {name: raised_at, type: Timestamp}
       - {name: level_since, type: Timestamp}
       - {name: acknowledged_at, type: Optional<Timestamp>}
       - {name: closed_at, type: Optional<Timestamp>}
+      - {name: reopened_at, type: Optional<Timestamp>}
       - {name: state, type: org.escalation.Escalation.State}
     naming:
       wire: escalations
@@ -631,6 +731,7 @@ views:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: path_id, type: org.shared.EscalationPathId}
       - {name: subject, type: org.escalation.Subject}
+      - {name: requested_by, type: Optional<org.shared.RelationshipId>}
       - {name: level, type: Integer}
       - {name: last_level, type: Integer}
       - {name: level_since, type: Timestamp}

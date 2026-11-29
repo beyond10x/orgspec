@@ -52,6 +52,7 @@ mdx:
 - `org.shared.RequestId`
 - `org.shared.WorkItemId`
 - `org.shared.HandoffId`
+- `org.shared.OutputId`
 - `org.shared.CommitmentId`
 - `org.shared.AgreementId`
 - `org.shared.TermId`

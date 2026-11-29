@@ -72,11 +72,15 @@ scenarios:
   - scenarios/work/clinic-handoff-accepted.yaml
   - scenarios/work/clinic-handoff-work-item-closed.yaml
   - scenarios/work/clinic-handoff-work-item-moved.yaml
+  - scenarios/work/clinic-work-item-reopened.yaml
+  - scenarios/work/studio-output-approved-before-sent.yaml
   - scenarios/kpi/library-objective-ratchet.yaml
   - scenarios/initiative/bakery-initiative-delivered.yaml
   - scenarios/capacity/bakery-capacity-allocated.yaml
   - scenarios/forum/workshop-forum-convenes-several.yaml
   - scenarios/escalation/workshop-escalation-outside-level.yaml
+  - scenarios/escalation/workshop-escalation-level-channel.yaml
+  - scenarios/escalation/workshop-escalation-reopened.yaml
   - scenarios/organization/workshop-organization-wound-down.yaml
   - scenarios/position/bakery-position-held-by-service.yaml
   - scenarios/design/bakery-service-without-answers-to.yaml
