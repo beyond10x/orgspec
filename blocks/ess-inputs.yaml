@@ -44,6 +44,7 @@ scenarios:
   - scenarios/decision/bakery-decision-signed-off.yaml
   - scenarios/decision/bakery-decision-class-waits.yaml
   - scenarios/decision/bakery-decision-any-of.yaml
+  - scenarios/decision/bakery-decision-consults-outside.yaml
   - scenarios/change/bakery-change-ordered.yaml
   - scenarios/change/bakery-change-carried.yaml
   - scenarios/design/bakery-agent-without-answers-to.yaml

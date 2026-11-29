@@ -124,6 +124,7 @@ pub const BLOCKS: &[Block] = &[
             field("held_by", Ty::Enum(HELD_BY)),
             field("agent_share", Ty::Share),
             field("answer_delay", Ty::Duration),
+            field("outside", Ty::Ref(&["relationship"])),
         ],
     },
     Block {

@@ -1,5 +1,6 @@
-//! Decision rights and classes: a right held by any one of several positions (G21) and a
-//! default wait per class (G23).
+//! Decision rights and classes: a right held by any one of several positions (G21), a
+//! default wait per class (G23), a seat held by an outside organization and an outside party
+//! consulted on a decision class (G24).
 
 use super::common::{design, violated};
 
@@ -66,5 +67,27 @@ fn any_of_beside_another_decider_in_another_mode_or_off_a_decision_right_is_refu
             "2 deciders for the whole organization: head; any one of day, night",
             "2 deciders for the whole organization: any one of night (consent); any one of day (sole)",
         ]
+    );
+}
+
+#[test]
+fn a_seat_held_by_an_outside_organization_and_an_outside_party_consulted_on_a_class() {
+    let report = design("decision/designs/outside-holds.yaml");
+    assert!(report.valid, "{:#?}", report.violations);
+    assert!(report.violations.is_empty(), "{:#?}", report.violations);
+}
+
+#[test]
+fn a_seat_marked_outside_names_a_relationship_part() {
+    let report = design("decision/designs/outside-breaks.yaml");
+    assert_eq!(
+        violated(&report),
+        [("unknown_reference", "bookkeeper")],
+        "{:#?}",
+        report.violations
+    );
+    assert_eq!(
+        messages(&report),
+        ["`outside` names `board`, which is no relationship part"]
     );
 }

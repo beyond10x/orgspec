@@ -2,11 +2,11 @@ domain: org.decision
 
 summary: >-
   Who may decide what, and what was decided. A decision class names a kind of decision: spend,
-  hire, price, release. A decision right gives one class, in one unit's scope, to a position or
-  to a body, in a mode. A decision is the record of one question: its options, the one chosen,
-  who decided, the right it was taken under and the decision it supersedes. Default deny: without
-  a right in force there is no decision. A taken decision is never edited; a new one supersedes
-  it.
+  hire, price, release. A decision right gives one class, in one unit's scope, to a position,
+  to a body or to any one of several positions, in a mode. A decision is the record of one
+  question: its options, the one chosen, who decided, the right it was taken under, the advice
+  asked on it and the decision it supersedes. Default deny: without a right in force there is
+  no decision. A taken decision is never edited; a new one supersedes it.
 
 naming:
   wire: decision
@@ -315,6 +315,53 @@ entities:
         - {name: approve, from: [Pending], to: Approved}
         - {name: decline, from: [Pending], to: Declined}
 
+  # UNMAPPED: a party outside the organization is a relationship (org.relationship), a block of
+  # a higher layer that this one may not name. Taken: the party is consulted through the seat
+  # it holds, a position; a design marks such a seat with `outside`, the relationship part of
+  # the organization that holds it. That the seat is one the right names under `consulted` is
+  # not held: the right is read through the decision, a chain of rows no guard follows.
+  - name: org.decision.Consultation
+    naming:
+      summary: >-
+        One party asked for its advice on one open decision, through the seat it holds: a
+        position of the organization, or a seat an outside organization holds, which is how a
+        decision consults a party outside it. Asked until the advice is given. The decider is
+        not bound by the advice; the decision stays as its decider takes it.
+    identity:
+      name: consultation_id
+      type: org.shared.ConsultationId
+    fields:
+      - name: decision_id
+        type: org.shared.DecisionId
+      - name: position_id
+        type: org.shared.PositionId
+        summary: The seat asked, held inside the organization or by an outside one.
+      - name: asked_at
+        type: Timestamp
+      - name: advice
+        type: Optional<String>
+      - name: answered_at
+        type: Optional<Timestamp>
+    relations:
+      - name: decision
+        kind: references
+        target: org.decision.Decision
+        cardinality: one
+        via: decision_id
+      - name: consulted_position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: position_id
+    lifecycle:
+      initial: Asked
+      states:
+        - {name: Asked, summary: "The party was asked and has not answered."}
+        - {name: Answered, summary: "The party gave its advice."}
+      terminal: [Answered]
+      transitions:
+        - {name: answer, from: [Asked], to: Answered}
+
 errors:
   - name: org.decision.OrganizationNotFound
     summary: No organization of this identity is on record, and no decision class was declared.
@@ -478,6 +525,29 @@ errors:
       - {name: sign_off_id, type: org.shared.SignOffId}
       - {name: state, type: org.decision.SignOff.State}
 
+  - name: org.decision.ConsultationExists
+    summary: A consultation of this identity exists, and nobody was asked.
+    fields:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+
+  - name: org.decision.DecisionNotOpen
+    summary: >-
+      Advice is asked on an open decision, and this one is taken, withdrawn or superseded.
+      Nobody was asked.
+    fields:
+      - {name: decision_id, type: org.shared.DecisionId}
+
+  - name: org.decision.ConsultationNotFound
+    summary: No consultation of this identity was asked, and nothing changed.
+    fields:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+
+  - name: org.decision.ConsultationStateConflict
+    summary: The consulted party already gave its advice, and nothing changed.
+    fields:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+      - {name: state, type: org.decision.Consultation.State}
+
 events:
   - name: org.decision.DecisionClassDeclared
     fields:
@@ -583,6 +653,20 @@ events:
       - {name: sign_off_id, type: org.shared.SignOffId}
       - {name: decision_id, type: org.shared.DecisionId}
       - {name: declined_by, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+
+  - name: org.decision.DecisionConsulted
+    fields:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+
+  - name: org.decision.AdviceGiven
+    fields:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: advice, type: String}
       - {name: at, type: Timestamp}
 
 commands:
@@ -1440,6 +1524,91 @@ commands:
             state: {subject: state}
         summary: A sign-off is given or refused once.
 
+  - name: org.decision.ConsultOnDecision
+    naming:
+      wire: consult-on-decision
+      display: Ask for advice on a decision
+      summary: >-
+        Asks the party that holds one seat for its advice on an open decision. A seat an
+        outside organization holds is how a party outside the organization is asked.
+    input:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: already-asked
+        existing_instance: true
+        error: org.decision.ConsultationExists
+        payload:
+          org.decision.ConsultationExists: {consultation_id: input.consultation_id}
+      - name: no-such-decision
+        when_related: {via: input.decision_id, exists: false}
+        error: org.decision.DecisionNotFound
+        payload:
+          org.decision.DecisionNotFound: {decision_id: input.decision_id}
+      - name: decision-not-open
+        when_related: {via: input.decision_id, predicate: state != Open}
+        error: org.decision.DecisionNotOpen
+        payload:
+          org.decision.DecisionNotOpen: {decision_id: input.decision_id}
+        summary: Advice comes before the answer; a taken or dropped question asks nobody.
+      - name: asked
+        creates: org.decision.Consultation
+        instance: consultation_id
+        sets:
+          decision_id: input.decision_id
+          position_id: input.position_id
+          asked_at: input.at
+        emits: [org.decision.DecisionConsulted]
+        payload:
+          org.decision.DecisionConsulted:
+            consultation_id: input.consultation_id
+            decision_id: input.decision_id
+            position_id: input.position_id
+            at: input.at
+        summary: The consultation is Asked.
+
+  # Advice given after the decision was taken is recorded as well: the command reads no
+  # decision, and late advice stays on record beside the decision it came too late for.
+  - name: org.decision.GiveAdvice
+    naming:
+      wire: give-advice
+      display: Give advice on a decision
+      summary: The consulted party answers. Its advice is recorded; the decider is not bound by it.
+    input:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+      - {name: advice, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-consultation
+        unknown_instance: true
+        error: org.decision.ConsultationNotFound
+        payload:
+          org.decision.ConsultationNotFound: {consultation_id: input.consultation_id}
+      - name: answered
+        moves: org.decision.Consultation.answer
+        instance: consultation_id
+        sets:
+          advice: input.advice
+          answered_at: input.at
+        emits: [org.decision.AdviceGiven]
+        payload:
+          org.decision.AdviceGiven:
+            consultation_id: input.consultation_id
+            decision_id: {subject: decision_id}
+            advice: input.advice
+            at: input.at
+        summary: The consultation is Answered.
+      - name: wrong-state
+        wrong_state: true
+        error: org.decision.ConsultationStateConflict
+        payload:
+          org.decision.ConsultationStateConflict:
+            consultation_id: input.consultation_id
+            state: {subject: state}
+        summary: A party answers once.
+
 views:
   - name: org.decision.DecisionClasses
     source: org.decision.DecisionClass
@@ -1531,3 +1700,18 @@ views:
     naming:
       wire: sign-offs-awaiting
       display: Sign-offs awaiting the approver
+
+  - name: org.decision.Consultations
+    source: org.decision.Consultation
+    consistency: read_your_writes
+    fields:
+      - {name: consultation_id, type: org.shared.ConsultationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: asked_at, type: Timestamp}
+      - {name: advice, type: Optional<String>}
+      - {name: answered_at, type: Optional<Timestamp>}
+      - {name: state, type: org.decision.Consultation.State}
+    naming:
+      wire: consultations
+      display: Consultations

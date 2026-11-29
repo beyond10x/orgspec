@@ -73,6 +73,16 @@
   marked `any_of: true` to one class in one scope and of one mode count as one decider for
   `class_with_two_deciders`; `any_of` on another link is `bad_value`. `org.design` holds
   `any_of` on a link and adds a second such link of the scope.
+- A decision asks for advice, and a seat may be held by an outside organization.
+  `org.decision`: a consultation (`ConsultOnDecision`, event `DecisionConsulted`; id
+  `org.shared.ConsultationId`) asks the holder of one seat for advice on an open decision
+  (`DecisionNotOpen` otherwise), and `GiveAdvice` (event `AdviceGiven`) records the answer
+  once (`ConsultationStateConflict`); view `Consultations`. A party outside the organization is
+  asked through the seat it holds. In a design, a position takes `outside`, the relationship
+  part of the organization that holds the seat, and a `consulted` link may run from a
+  relationship part to a decision class. One more synthesized scenario fails for the known
+  cause of `DecideDecision` (`ESS-CF-OUTCOME` beside `ESS-SYNTH-008`) and is listed; the
+  authored scenario reaches the outcome.
 
 ## [0.4.0] - 2026-11-29
 

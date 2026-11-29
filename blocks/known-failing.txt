@@ -21,6 +21,7 @@
 # then answered by a refusal where the scenario expects the accepting branch (ESS-CF-OUTCOME).
 
 # root: ESS-CF-OUTCOME beside ESS-SYNTH-008: org.decision.DecideDecision is sent a `chosen` that is none of the stored `options`, and `chosen-not-an-option` answers where the scenario expects `decided` or `not-the-decider`.
+org.decision.ConsultOnDecision/outcome/decision-not-open
 org.decision.DecideDecision/outcome/not-the-decider
 org.decision.Decision/invariant/after/org.decision.DecideDecision/decided
 org.decision.Decision/invariant/after/org.decision.OpenSupersedingDecision/opened

@@ -2,8 +2,8 @@
 title: "org.decision"
 sidebar_label: "org.decision"
 slug: "/blocks/4-authority/decision"
-description: "Who may decide what, and what was decided. A decision class names a kind of decision: spend, hire, price, release. A decision right gives one class, in one unit's scope, to a position or to a body, in a mode. A decision is the record of one question: its options, the one chosen, who decided, the right it was taken under and the decision it supersedes. Default deny: without a right in force there is no decision. A taken decision is never edited; a new one supersedes it."
-lede: "Who may decide what, and what was decided. A decision class names a kind of decision: spend, hire, price, release. A decision right gives one class, in one unit's scope, to a position or to a body, in a mode. A decision is the record of one question: its options, the one chosen, who decided, the right it was taken under and the decision it supersedes. Default deny: without a right in force there is no decision. A taken decision is never edited; a new one supersedes it."
+description: "Who may decide what, and what was decided. A decision class names a kind of decision: spend, hire, price, release. A decision right gives one class, in one unit's scope, to a position, to a body or to any one of several positions, in a mode. A decision is the record of one question: its options, the one chosen, who decided, the right it was taken under, the advice asked on it and the decision it supersedes. Default deny: without a right in force there is no decision. A taken decision is never edited; a new one supersedes it."
+lede: "Who may decide what, and what was decided. A decision class names a kind of decision: spend, hire, price, release. A decision right gives one class, in one unit's scope, to a position, to a body or to any one of several positions, in a mode. A decision is the record of one question: its options, the one chosen, who decided, the right it was taken under, the advice asked on it and the decision it supersedes. Default deny: without a right in force there is no decision. A taken decision is never edited; a new one supersedes it."
 source: "blocks/4-authority/decision.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/4-authority/decision.yaml"
 mdx:
@@ -20,6 +20,7 @@ mdx:
 - `org.decision.DecisionRight` — One class of decisions, in one unit's scope, belongs to one decider in one mode. The decider is a position, a body or any one of several positions, never a party, so the right survives a change of holder. `consulted` and `informed` are the positions asked before and told after. `approver` is the position that signs off each decision taken under the right; a right without one asks for no sign-off. Proposed until it enters force, InForce until revoked.
 - `org.decision.Decision` — One question and its answer. Open until it is decided, taken on its default or withdrawn. Decided and TakenOnDefault are the two ways a decision is taken; a taken decision keeps every field for good and becomes Superseded when a decision that names it is taken. A taken decision under a right with an approver waits for its sign-off, a SignOff of its own.
 - `org.decision.SignOff` — The approval a taken decision waits for. `approver` is the position its right names; only that position approves or declines it. Pending until it is approved or declined. The decision itself stays as it was taken: a declined decision is superseded by a new one, as any taken decision is.
+- `org.decision.Consultation` — One party asked for its advice on one open decision, through the seat it holds: a position of the organization, or a seat an outside organization holds, which is how a decision consults a party outside it. Asked until the advice is given. The decider is not bound by the advice; the decision stays as its decider takes it.
 
 ## Types
 
@@ -41,6 +42,8 @@ mdx:
 - `org.decision.RequestSignOff` — A taken decision under a right that names an approver waits for that approver. The decision must be on record and taken (Decided or TakenOnDefault).
 - `org.decision.ApproveDecision` — The approver the decision's right names signs the taken decision off.
 - `org.decision.DeclineDecision` — The approver refuses the sign-off. The decision stays as it was taken; a new decision that supersedes it answers the question again.
+- `org.decision.ConsultOnDecision` — Asks the party that holds one seat for its advice on an open decision. A seat an outside organization holds is how a party outside the organization is asked.
+- `org.decision.GiveAdvice` — The consulted party answers. Its advice is recorded; the decider is not bound by it.
 
 ## Events
 
@@ -57,6 +60,8 @@ mdx:
 - `org.decision.SignOffRequested`
 - `org.decision.DecisionApproved`
 - `org.decision.DecisionDeclined`
+- `org.decision.DecisionConsulted`
+- `org.decision.AdviceGiven`
 
 ## Views
 
@@ -65,6 +70,7 @@ mdx:
 - `org.decision.Decisions`
 - `org.decision.SignOffs`
 - `org.decision.SignOffsAwaiting`
+- `org.decision.Consultations`
 
 ## Errors
 
@@ -96,6 +102,10 @@ mdx:
 - `org.decision.SignOffNotFound` — No sign-off of this identity was asked, and nothing changed.
 - `org.decision.NotTheApprover` — The position that tried to sign the decision off is not the approver its right names. Nothing changed.
 - `org.decision.SignOffStateConflict` — The sign-off was already approved or declined, and nothing changed.
+- `org.decision.ConsultationExists` — A consultation of this identity exists, and nobody was asked.
+- `org.decision.DecisionNotOpen` — Advice is asked on an open decision, and this one is taken, withdrawn or superseded. Nobody was asked.
+- `org.decision.ConsultationNotFound` — No consultation of this identity was asked, and nothing changed.
+- `org.decision.ConsultationStateConflict` — The consulted party already gave its advice, and nothing changed.
 
 ## KPIs
 

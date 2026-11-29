@@ -160,7 +160,10 @@ Each line: the block and what it is from first principles.
   (`NotTheApprover`). A reversible class may name a default wait: how long a decision of the
   class waits for its decider before its default option is taken. Whether a default may be
   taken still needs a reversible class; the wait says when. An irreversible class with a wait
-  is refused (`DefaultWaitOnIrreversibleClass`).
+  is refused (`DefaultWaitOnIrreversibleClass`). A decision asks for advice before it is
+  taken: a consultation names the seat asked and records its answer once. A party outside the
+  organization is asked through the seat it holds; the relationship lies in a higher layer,
+  so a design, not this block, names it.
 - `delegation`: a position passes a decision class to another position, with a limit and an
   end. A delegation never exceeds what the delegating position holds.
 - `policy`: a statement that binds a scope: a rule, a principle or a standard. Adopted by a
@@ -398,7 +401,10 @@ border: [lead]
   assignment, a separate document.
   A party outside the organization is a `relationship` part, written by the kind of its tie
   (`tie: regulator`), never by who it is. A forum's `outside` and the end of an escalation name
-  such a part.
+  such a part. A position's `outside` names the relationship part of the organization that
+  holds the seat (a bookkeeper's seat an accounting firm holds): the seat is ours, its holder
+  is not. A `consulted` link from a relationship part to a decision class says that a
+  decision of the class asks that party for advice.
 - What a link carries: `reports_to`, `answers_to`, `accountable`, `responsible`, `consulted`,
   `informed`, `decides`, `delegates`, `settles`, `demand`, `serves`, `hands_off`, `escalates`,
   `funds`, and the links the design's type adds.
@@ -425,7 +431,8 @@ brackets is a reference to another part of that block.
 - `unit`: `in` [organization, unit], `nature` (line, governing, community, temporary), `basis`
   (function, offering, market, region, process, project), `purpose`
 - `role`: `purpose`, `expects`
-- `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`
+- `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`,
+  `outside` [relationship]
 - `decision_class`: `reversible`, `impact` (low, medium, high, critical), `default_wait` (a
   duration: how long a decision of the class waits for its decider before its default option
   is taken; only on a reversible class, else `bad_value`)
@@ -765,11 +772,11 @@ file, with the code ESS printed and what was taken instead.
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under
   `blocks/scenarios/`.
-- Synthesis writes 25 scenarios that the interpreter refuses (`ESS-CF-OUTCOME`). A command that
+- Synthesis writes 26 scenarios that the interpreter refuses (`ESS-CF-OUTCOME`). A command that
   reads a related row through a stored field is arranged with the compared inputs left at their
   defaults: the chosen option is no member of the stored options, the instant is before the due
   instant, the position is not the one the work item is at. The three guards stay.
-  `blocks/known-failing.txt` names the 25 scenarios under their cause, seven hand-written
+  `blocks/known-failing.txt` names the 26 scenarios under their cause, eight hand-written
   scenarios under `blocks/scenarios/` reach the same outcomes, and
   `scripts/check-blocks-conform.sh` fails on a failure that is not listed and on a listed
   scenario that passes. Not held yet: a floor for the number of scenarios.
