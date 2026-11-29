@@ -1284,6 +1284,43 @@ kpis:
     reads: [org.design.RevisionOpened, org.design.RevisionPutUnderType, org.design.RevisionCommitted]
     status: planned
 
+  - id: change_ordered_share
+    block: change
+    measures: completeness
+    over: design
+    unit: share
+    summary: Share of the changes between revisions of a design for which an order of valid steps was found.
+    how: ChangeOrdered events divided by the sum of ChangeOrdered and ChangeBlocked events, over the changes drafted between revisions of the design (ChangeDrafted, RevisionOpened).
+    direction: higher
+    gate: false
+    reads: [org.change.ChangeDrafted, org.change.ChangeOrdered, org.change.ChangeBlocked, org.design.RevisionOpened]
+    status: planned
+
+  - id: revision_reached_by_ordered_change_share
+    block: change
+    measures: completeness
+    over: design
+    unit: share
+    summary: Share of a design's committed revisions after the first that an ordered change leads to.
+    how: RevisionCommitted events of the design, but the first, whose revision is the to_revision_id of a ChangeDrafted with a ChangeOrdered, divided by the RevisionCommitted events of the design but the first.
+    direction: higher
+    gate: false
+    reads: [org.design.RevisionCommitted, org.change.ChangeDrafted, org.change.ChangeOrdered]
+    status: planned
+
+  - id: moves_per_change
+    block: change
+    measures: quality
+    over: design
+    unit: count
+    summary: Moves of an ordered change between two revisions of a design.
+    how: MoveListed events of each change with a ChangeOrdered, the largest over the changes drafted between revisions of the design. A large change is many places where people and agents learn a new seat at once.
+    direction: lower
+    postures: { explore: ignore, scale: lower, operate: lower }
+    gate: false
+    reads: [org.change.ChangeDrafted, org.change.MoveListed, org.change.ChangeOrdered]
+    status: planned
+
   - id: measurement_of_retired_kpi
     block: kpi
     measures: correctness

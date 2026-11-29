@@ -2,8 +2,8 @@
 title: "KPI catalogue"
 sidebar_label: "KPI catalogue"
 slug: "/kpis-catalogue"
-description: "113 measures across the building blocks of an organization."
-lede: "113 measures across the building blocks of an organization."
+description: "116 measures across the building blocks of an organization."
+lede: "116 measures across the building blocks of an organization."
 source: "kpis/catalogue.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/kpis/catalogue.yaml"
 mdx:
@@ -207,6 +207,41 @@ The amount of BudgetProposed minus the spent of BudgetClosed, not below 0, divid
 - Direction: lower. Status: planned. Gate: false.
 - Per posture: explore — ignore, operate — lower, scale — lower.
 - Reads `org.budget.BudgetProposed`, `org.budget.BudgetClosed`.
+
+## change
+
+[Building block](blocks/11-composition/change.md).
+
+### change_ordered_share
+
+Share of the changes between revisions of a design for which an order of valid steps was found.
+
+ChangeOrdered events divided by the sum of ChangeOrdered and ChangeBlocked events, over the changes drafted between revisions of the design (ChangeDrafted, RevisionOpened).
+
+- Measures completeness over `design`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Reads `org.change.ChangeDrafted`, `org.change.ChangeOrdered`, `org.change.ChangeBlocked`, `org.design.RevisionOpened`.
+
+### revision_reached_by_ordered_change_share
+
+Share of a design's committed revisions after the first that an ordered change leads to.
+
+RevisionCommitted events of the design, but the first, whose revision is the to_revision_id of a ChangeDrafted with a ChangeOrdered, divided by the RevisionCommitted events of the design but the first.
+
+- Measures completeness over `design`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Reads `org.design.RevisionCommitted`, `org.change.ChangeDrafted`, `org.change.ChangeOrdered`.
+
+### moves_per_change
+
+Moves of an ordered change between two revisions of a design.
+
+MoveListed events of each change with a ChangeOrdered, the largest over the changes drafted between revisions of the design. A large change is many places where people and agents learn a new seat at once.
+
+- Measures quality over `design`, in count.
+- Direction: lower. Status: planned. Gate: false.
+- Per posture: explore — ignore, operate — lower, scale — lower.
+- Reads `org.change.ChangeDrafted`, `org.change.MoveListed`, `org.change.ChangeOrdered`.
 
 ## channel
 

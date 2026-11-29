@@ -40,5 +40,6 @@ domains:
   - org.obligation
   - org.type
   - org.design
+  - org.change
   - org.kpi
   - org.experiment

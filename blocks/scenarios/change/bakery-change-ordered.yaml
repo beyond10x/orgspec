@@ -1,0 +1,259 @@
+# An invented bakery opens a second revision of its design: the counter position is held by an
+# agent and answers to the head baker. The change between the two revisions is drafted, its moves
+# are listed with the step each takes, and the change is ordered. A second change, listed without
+# steps, is refused an order and is blocked by the rule that no step passes.
+#
+#   0701 change ordered, 0702 change blocked, 0711-0714 moves, 0799 a change nobody drafted
+type: ess-scenario/7
+domain: org.change
+scenario: bakery-change-ordered
+summary: A change lists its moves and is ordered; incomplete or late moves and an order without steps are refused; a change with no order is blocked by a rule.
+
+arrange:
+  - instance: bakery
+    entity: org.design.Design
+  - instance: first
+    entity: org.design.DesignRevision
+  - instance: second
+    entity: org.design.DesignRevision
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.design.CreateDesign
+    input: {name: bakery, at: 2026-11-29T09:00:00Z}
+    outcome: created
+    capture: {instance: bakery, event: org.design.DesignCreated, field: design_id}
+  - at: 2026-11-29T09:00:01Z
+    command: org.design.OpenRevision
+    input: {design_id: {$instance: bakery}, at: 2026-11-29T09:00:01Z}
+    outcome: opened
+    capture: {instance: first, event: org.design.RevisionOpened, field: revision_id}
+  - at: 2026-11-29T09:00:02Z
+    command: org.design.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000721
+      revision_id: {$instance: first}
+      name: bakery
+      block: Organization
+      dimensions: []
+      at: 2026-11-29T09:00:02Z
+    outcome: added
+  - at: 2026-11-29T09:00:03Z
+    command: org.design.CommitRevision
+    input: {revision_id: {$instance: first}, at: 2026-11-29T09:00:03Z}
+    outcome: committed
+  - at: 2026-11-29T09:00:04Z
+    command: org.design.OpenRevision
+    input: {design_id: {$instance: bakery}, at: 2026-11-29T09:00:04Z}
+    outcome: opened
+    capture: {instance: second, event: org.design.RevisionOpened, field: revision_id}
+
+  # a change runs between two revisions
+  - at: 2026-11-29T09:01:00Z
+    command: org.change.DraftChange
+    input:
+      change_id: 00000000-0000-4000-8000-000000000701
+      from_revision_id: {$instance: first}
+      to_revision_id: {$instance: first}
+      at: 2026-11-29T09:01:00Z
+    outcome: same-revision
+    error:
+      name: org.change.SameRevision
+    no_events: [org.change.ChangeDrafted]
+  - at: 2026-11-29T09:01:01Z
+    command: org.change.DraftChange
+    input:
+      change_id: 00000000-0000-4000-8000-000000000701
+      from_revision_id: {$instance: first}
+      to_revision_id: {$instance: second}
+      at: 2026-11-29T09:01:01Z
+    outcome: drafted
+
+  # a change nobody drafted takes no move
+  - at: 2026-11-29T09:01:02Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000711
+      change_id: 00000000-0000-4000-8000-000000000799
+      number: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      dimensions: []
+      at: 2026-11-29T09:01:02Z
+    outcome: no-such-change
+    error:
+      name: org.change.NoSuchChange
+    no_events: [org.change.MoveListed]
+
+  # an empty change has no order
+  - at: 2026-11-29T09:01:03Z
+    command: org.change.OrderChange
+    input: {change_id: 00000000-0000-4000-8000-000000000701, at: 2026-11-29T09:01:03Z}
+    outcome: empty
+    error:
+      name: org.change.EmptyChange
+    no_events: [org.change.ChangeOrdered]
+
+  # a holder change names its part and the new holder
+  - at: 2026-11-29T09:01:04Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000711
+      change_id: 00000000-0000-4000-8000-000000000701
+      number: 1
+      operation: ChangeHolder
+      part: counter
+      dimensions: []
+      at: 2026-11-29T09:01:04Z
+    outcome: holder-incomplete
+    error:
+      name: org.change.MoveIncomplete
+    no_events: [org.change.MoveListed]
+  - at: 2026-11-29T09:01:05Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000711
+      change_id: 00000000-0000-4000-8000-000000000701
+      number: 1
+      operation: AddLink
+      from_part: counter
+      carries: answers_to
+      dimensions: []
+      at: 2026-11-29T09:01:05Z
+    outcome: link-incomplete
+    error:
+      name: org.change.MoveIncomplete
+    no_events: [org.change.MoveListed]
+  - at: 2026-11-29T09:01:06Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000711
+      change_id: 00000000-0000-4000-8000-000000000701
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      dimensions: []
+      at: 2026-11-29T09:01:06Z
+    outcome: listed
+  - at: 2026-11-29T09:01:07Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000712
+      change_id: 00000000-0000-4000-8000-000000000701
+      number: 1
+      step: 1
+      operation: AddLink
+      from_part: counter
+      to_part: head_baker
+      carries: answers_to
+      dimensions: []
+      at: 2026-11-29T09:01:07Z
+    outcome: number-taken
+    error:
+      name: org.change.MoveNumberTaken
+    no_events: [org.change.MoveListed]
+  - at: 2026-11-29T09:01:08Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000712
+      change_id: 00000000-0000-4000-8000-000000000701
+      number: 2
+      step: 1
+      operation: AddLink
+      from_part: counter
+      to_part: head_baker
+      carries: answers_to
+      dimensions: []
+      at: 2026-11-29T09:01:08Z
+    outcome: listed
+  - at: 2026-11-29T09:01:09Z
+    command: org.change.OrderChange
+    input: {change_id: 00000000-0000-4000-8000-000000000701, at: 2026-11-29T09:01:09Z}
+    outcome: ordered
+
+  # an ordered change is frozen
+  - at: 2026-11-29T09:01:10Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000713
+      change_id: 00000000-0000-4000-8000-000000000701
+      number: 3
+      step: 2
+      operation: PutOnBorder
+      part: counter
+      dimensions: []
+      at: 2026-11-29T09:01:10Z
+    outcome: change-not-drafted
+    error:
+      name: org.change.ChangeNotDrafted
+    no_events: [org.change.MoveListed]
+
+  # a second change: listed without steps, refused an order, blocked by a named rule
+  - at: 2026-11-29T09:02:00Z
+    command: org.change.DraftChange
+    input:
+      change_id: 00000000-0000-4000-8000-000000000702
+      from_revision_id: {$instance: first}
+      to_revision_id: {$instance: second}
+      at: 2026-11-29T09:02:00Z
+    outcome: drafted
+  - at: 2026-11-29T09:02:01Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000714
+      change_id: 00000000-0000-4000-8000-000000000702
+      number: 1
+      operation: RemoveLink
+      from_part: head_baker
+      to_part: bread
+      carries: accountable
+      dimensions: []
+      at: 2026-11-29T09:02:01Z
+    outcome: listed
+  - at: 2026-11-29T09:02:02Z
+    command: org.change.OrderChange
+    input: {change_id: 00000000-0000-4000-8000-000000000702, at: 2026-11-29T09:02:02Z}
+    outcome: move-without-step
+    error:
+      name: org.change.MoveWithoutStep
+    no_events: [org.change.ChangeOrdered]
+  - at: 2026-11-29T09:02:03Z
+    command: org.change.BlockChange
+    input:
+      change_id: 00000000-0000-4000-8000-000000000702
+      rule: subject_without_accountable
+      move_number: 1
+      at: 2026-11-29T09:02:03Z
+    outcome: blocked
+  - at: 2026-11-29T09:02:04Z
+    command: org.change.OrderChange
+    input: {change_id: 00000000-0000-4000-8000-000000000702, at: 2026-11-29T09:02:04Z}
+    outcome: wrong-state
+    error:
+      name: org.change.ChangeNotDrafted
+    no_events: [org.change.ChangeOrdered]
+
+assert:
+  - view: org.change.Changes
+    contains:
+      change_id: 00000000-0000-4000-8000-000000000701
+      state: Ordered
+      ordered_at: 2026-11-29T09:01:09Z
+  - view: org.change.Changes
+    contains:
+      change_id: 00000000-0000-4000-8000-000000000702
+      state: Blocked
+      blocked_by: subject_without_accountable
+      blocked_at_move: 1
+  - view: org.change.Moves
+    params: {change_id: 00000000-0000-4000-8000-000000000701}
+    contains:
+      move_id: 00000000-0000-4000-8000-000000000711
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent

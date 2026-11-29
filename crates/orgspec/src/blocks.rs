@@ -272,6 +272,7 @@ pub const SPECIFIED: &[&str] = &[
     "obligation",
     "type",
     "design",
+    "change",
     "kpi",
     "experiment",
 ];

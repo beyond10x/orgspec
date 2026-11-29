@@ -80,6 +80,8 @@ types:
   - {name: org.shared.PartId, kind: newtype, of: Uuid}
   - {name: org.shared.LinkId, kind: newtype, of: Uuid}
   - {name: org.shared.DesignRevisionId, kind: newtype, of: Uuid}
+  - {name: org.shared.ChangeId, kind: newtype, of: Uuid}
+  - {name: org.shared.MoveId, kind: newtype, of: Uuid}
 
   # 12 evaluation
   - {name: org.shared.KpiId, kind: newtype, of: Uuid}
