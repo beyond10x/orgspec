@@ -2,14 +2,17 @@
 format: aep.planning-md/3
 id: story:example-pages-read-holders
 kind: story
-status: draft
+status: active
 title: The example pages read held_by and seats as orgspec simulate does
 summary: 'Follow-up of G42: the wasm exports and route data carry the holder kind and seats.'
 tags:
 - G42
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 3
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T20:07:16Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T20:07:16Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 

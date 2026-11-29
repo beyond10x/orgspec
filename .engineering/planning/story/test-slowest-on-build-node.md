@@ -2,12 +2,15 @@
 format: aep.planning-md/3
 id: story:test-slowest-on-build-node
 kind: story
-status: draft
+status: active
 title: The test step prints its slowest tests on a build node
 summary: junit.xml is not copied back from the slot build node, so the ten-slowest list is empty.
 tags:
 - test-budget
-revision: 2
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T20:07:16Z", actor: "human:operator", revision: 3}
+- {from: "proposed", to: "active", at: "2026-11-29T20:07:16Z", actor: "human:operator", revision: 4}
 ---
 ## Outcome
 
