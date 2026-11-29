@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:change-command-ordered
 kind: story
-status: draft
+status: active
 title: orgspec change prints an order of valid steps
 summary: 'G38: Every intermediate design passes orgspec check, or the blocking rule is named.'
 tags:
@@ -10,7 +10,15 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+scope:
+- confidence: cited
+  path: crates/orgspec/src/change.rs
+- confidence: cited
+  path: crates/orgspec/src/main.rs
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T15:10:48Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T15:10:48Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 

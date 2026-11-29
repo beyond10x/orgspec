@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:simulation-compare-cli
 kind: story
-status: draft
+status: active
 title: Compare designs under one load on the command line
 summary: 'G40: Run the simulation on two or more designs and print KPI readings side by side.'
 tags:
@@ -10,7 +10,15 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+scope:
+- confidence: cited
+  path: crates/orgspec-sim
+- confidence: cited
+  path: crates/orgspec/src/main.rs
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T15:10:48Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T15:10:48Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 
