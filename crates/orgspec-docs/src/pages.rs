@@ -23,7 +23,7 @@ pub fn generate(root: &Path) -> Result<Files, String> {
     let mut files = Files::new();
     let blocks = block_pages(&mut files, &layers, &catalogue);
     let type_ids = type_pages(&mut files, &types)?;
-    let decision_routes = crate::decision_routes::by_document(&organizations);
+    let decision_routes = crate::decision_routes::by_document(&organizations)?;
     let examples = organization_pages(
         &mut files,
         &organizations,

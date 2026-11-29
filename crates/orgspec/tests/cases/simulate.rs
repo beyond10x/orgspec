@@ -2,7 +2,7 @@
 
 use super::common::fixtures;
 use orgspec_sim::{HeldBy, Inputs, Profile, Staffing, measure_staffed};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
@@ -345,5 +345,187 @@ fn a_holder_kind_without_a_profile_is_refused_by_name() {
             "desk-no-seat.yaml: the decider reviewer has 0 seats; the model takes 1 to 100"
         ),
         "{error}"
+    );
+}
+
+/// The load a page and the command are compared under, none of it a default of either.
+const PAGE_LOAD: [(&str, u32); 4] = [
+    ("--requests-per-day", 20),
+    ("--handling-minutes", 45),
+    ("--days", 21),
+    ("--seed", 3),
+];
+
+/// The readings an example page shows for `route`, an entry of its route data, under
+/// [`PAGE_LOAD`]: the page passes the route's meeting interval, `heldBy` and `seats` to the wasm
+/// exports, called here natively. The playback (`begin_decisions`, then `advance_day` to the
+/// last day) gives arrived, completed, pending and the mean wait; the experiment
+/// (`measure_variant`) gives the decision latency and the reworked decisions.
+fn page_readings(route: &Value) -> Value {
+    let [rate, handling, days, seed] = PAGE_LOAD.map(|(_, value)| value);
+    let forum = if route["forum"].is_null() {
+        0
+    } else {
+        route["cadenceMinutes"]
+            .as_f64()
+            .expect("a meeting interval") as u32
+    };
+    let held_by = route["heldBy"]
+        .as_str()
+        .expect("the route data carries heldBy");
+    let seats = u32::try_from(
+        route["seats"]
+            .as_u64()
+            .expect("the route data carries seats"),
+    )
+    .expect("seats");
+    let mut run =
+        orgspec_sim::page::begin_decisions(rate, handling, days, seed, forum, held_by, seats)
+            .expect("the page starts a run");
+    let mut last = Value::Null;
+    while let Some(day) = run.advance_day_json().expect("a day") {
+        last = serde_json::from_str(&day).expect("a day as JSON");
+    }
+    let measured: Value = serde_json::from_str(
+        &orgspec_sim::page::measure_variant(rate, handling, days, seed, forum, held_by, seats)
+            .expect("the page measures a variant"),
+    )
+    .expect("a measurement as JSON");
+    json!({
+        "held_by": held_by,
+        "seats": seats,
+        "forum_minutes": forum,
+        "arrived": last["total_arrived"],
+        "completed": last["total_completed"],
+        "pending": last["pending"],
+        "mean_wait_minutes": last["run_mean_wait_minutes"],
+        "experiment": {
+            "completed": measured["completed"],
+            "pending": measured["pending"],
+            "reworked": measured["reworked"],
+            "decision_latency_seconds": measured["decision_latency_seconds"],
+        },
+    })
+}
+
+/// The same readings from `orgspec simulate --json --decision <class>` on `file` under
+/// [`PAGE_LOAD`], and the route it ran; none when the command refuses the route because its
+/// forum has no meeting interval the model takes, a route the page does not run either.
+fn command_readings(file: &str, class: &str) -> Option<(Value, Value)> {
+    let mut args = vec![
+        "simulate".to_string(),
+        file.to_string(),
+        "--json".into(),
+        "--decision".into(),
+        class.into(),
+    ];
+    for (flag, value) in PAGE_LOAD {
+        args.extend([flag.to_string(), value.to_string()]);
+    }
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let out = orgspec(&args);
+    if out.status.code() == Some(2) {
+        let error = stderr(&out);
+        assert!(
+            error.contains("has no meeting interval the model takes"),
+            "{error}"
+        );
+        return None;
+    }
+    let read = designs(&out).remove(0);
+    let readings = json!({
+        "held_by": read["held_by"],
+        "seats": read["seats"],
+        "forum_minutes": read["forum_minutes"],
+        "arrived": read["arrived"],
+        "completed": read["completed"],
+        "pending": read["pending"],
+        "mean_wait_minutes": read["mean_wait_minutes"],
+        "experiment": {
+            "completed": read["completed"],
+            "pending": read["pending"],
+            "reworked": read["reworked"],
+            "decision_latency_seconds": read["decision_latency_seconds"],
+        },
+    });
+    Some((read["route"].clone(), readings))
+}
+
+/// The entry of `page_routes` that is the route `route` of the command, read as the page reads
+/// it: the route fields and the holder of its decider.
+fn page_route<'a>(page_routes: &'a Value, route: &Value, file: &str) -> &'a Value {
+    page_routes
+        .as_array()
+        .expect("the routes of a page")
+        .iter()
+        .find(|candidate| {
+            let mut fields = (*candidate).clone();
+            let fields = fields.as_object_mut().expect("a route");
+            fields.remove("heldBy");
+            fields.remove("seats");
+            Value::Object(fields.clone()) == *route
+        })
+        .unwrap_or_else(|| panic!("{file}: the page has no route {route}"))
+}
+
+#[test]
+fn a_page_and_the_command_give_the_same_readings_for_one_design_load_and_seed() {
+    let generated = root().join("website/src/generated/decision-routes.json");
+    let by_page: Value =
+        serde_json::from_str(&std::fs::read_to_string(&generated).expect("the route data"))
+            .expect("the route data as JSON");
+    let mut compared = Vec::new();
+    let mut refused = 0;
+    // Every decision class of a design: the route the command runs for it, and the same route
+    // on the page.
+    let mut compare = |file: &str, routes: &Value| {
+        let mut classes: Vec<&str> = routes
+            .as_array()
+            .expect("the routes of a page")
+            .iter()
+            .map(|route| route["decisionClass"].as_str().expect("a class"))
+            .collect();
+        classes.dedup();
+        for class in classes {
+            let Some((route, command)) = command_readings(file, class) else {
+                refused += 1;
+                continue;
+            };
+            let page = page_readings(page_route(routes, &route, file));
+            assert_eq!(page, command, "{file}: {class}");
+            compared.push(command);
+        }
+    };
+    for (page, routes) in by_page.as_object().expect("routes by page") {
+        let file = format!("{}.yaml", page.trim_start_matches("docs/"));
+        compare(&file, routes);
+    }
+    for fixture in [
+        "desk-human.yaml",
+        "desk-agent.yaml",
+        "desk-service.yaml",
+        "desk-three-seats.yaml",
+    ] {
+        let path = fixtures().join("simulate").join(fixture);
+        let file = path.display().to_string();
+        let decisions = orgspec::routes::Decisions::load(&path).expect("a design");
+        let routes = serde_json::to_value(decisions.page_routes(&file).expect("the page routes"))
+            .expect("the route data as JSON");
+        compare(&file, &routes);
+    }
+    assert!(compared.len() > 20, "{} routes compared", compared.len());
+    assert!(refused < compared.len(), "{refused} routes refused");
+
+    let kinds: std::collections::BTreeSet<&str> = compared
+        .iter()
+        .filter_map(|reading| reading["held_by"].as_str())
+        .collect();
+    assert_eq!(kinds, ["agent", "human", "service"].into());
+    assert!(compared.iter().any(|reading| reading["seats"] != 1));
+    assert!(compared.iter().any(|reading| reading["forum_minutes"] != 0));
+    assert!(
+        compared
+            .iter()
+            .any(|reading| reading["experiment"]["reworked"] != 0)
     );
 }

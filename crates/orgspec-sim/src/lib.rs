@@ -75,7 +75,7 @@ impl Profile {
         hours_per_day: 24,
         from_minute: 0,
     };
-    /// The decider of the example pages: the load's handling time, never wrong, always present.
+    /// An ideal decider, no holder kind: the load's handling time, never wrong, always present.
     pub const ALWAYS_PRESENT: Profile = Profile {
         handling_percent: 100,
         errors_per_mille: 0,
@@ -169,8 +169,9 @@ pub struct Staffing {
 }
 
 impl Staffing {
-    /// The staffing of the example pages: one seat, always present and never wrong.
-    pub const PAGE: Staffing = Staffing {
+    /// One ideal seat, always present and never wrong. The example pages ran it until they read
+    /// the holder kind and the seats of the decider ([`page`]).
+    pub const IDEAL: Staffing = Staffing {
         seats: 1,
         profile: Profile::ALWAYS_PRESENT,
     };
@@ -308,9 +309,9 @@ fn validate(inputs: Inputs, staffing: Staffing) -> Result<(), InputError> {
 }
 
 impl DecisionRun {
-    /// A run with the staffing of the example pages, [`Staffing::PAGE`].
+    /// A run with one ideal seat, [`Staffing::IDEAL`].
     pub fn new(inputs: Inputs) -> Result<Self, InputError> {
-        Self::staffed(inputs, Staffing::PAGE)
+        Self::staffed(inputs, Staffing::IDEAL)
     }
 
     pub fn staffed(inputs: Inputs, staffing: Staffing) -> Result<Self, InputError> {
@@ -464,9 +465,9 @@ impl DecisionRun {
 }
 
 /// Evaluate one experiment variant using the same seeded arrivals as simulation playback, with
-/// the staffing of the example pages.
+/// one ideal seat, [`Staffing::IDEAL`].
 pub fn measure_variant(inputs: Inputs) -> Result<VariantMeasurement, InputError> {
-    measure_staffed(inputs, Staffing::PAGE)
+    measure_staffed(inputs, Staffing::IDEAL)
 }
 
 /// Evaluate one variant whose decider has `staffing`. The arrivals depend on the load and the
@@ -490,8 +491,14 @@ pub fn measure_staffed(
     })
 }
 
+/// The whole run with one ideal seat, [`Staffing::IDEAL`].
 pub fn simulate(inputs: Inputs) -> Result<Simulation, InputError> {
-    let mut run = DecisionRun::new(inputs)?;
+    simulate_staffed(inputs, Staffing::IDEAL)
+}
+
+/// The whole run of a decider with `staffing`.
+pub fn simulate_staffed(inputs: Inputs, staffing: Staffing) -> Result<Simulation, InputError> {
+    let mut run = DecisionRun::staffed(inputs, staffing)?;
     let mut daily = Vec::with_capacity(inputs.days as usize);
     while let Some(day) = run.advance_day() {
         daily.push(Day {
@@ -545,6 +552,103 @@ impl Rng {
     }
 }
 
+impl DecisionRun {
+    /// Advances one day and gives it as JSON, a [`DaySnapshot`]; none after the horizon.
+    pub fn advance_day_json(&mut self) -> Result<Option<String>, String> {
+        self.advance_day()
+            .map(|day| serde_json::to_string(&day).map_err(|error| error.to_string()))
+            .transpose()
+    }
+}
+
+/// The model as the example pages call it through the wasm exports: the load, the meeting
+/// interval of the route, and `held_by` and `seats` of its decider as the generated route data
+/// carries them. The decider takes the default profile of its holder kind, as in
+/// `orgspec simulate`. The exports only convert the error; the same functions run natively, so a
+/// test compares a page with the command.
+pub mod page {
+    use super::{DecisionRun, HeldBy, Inputs, Staffing, measure_staffed, simulate_staffed};
+
+    /// The staffing of a decider held by `held_by` on `seats` seats.
+    pub fn staffing(held_by: &str, seats: u32) -> Result<Staffing, String> {
+        let kind = HeldBy::parse(held_by).ok_or_else(|| {
+            let kinds: Vec<&str> = HeldBy::ALL.iter().map(|kind| kind.name()).collect();
+            format!(
+                "held_by {held_by} has no profile; the model has profiles for {}",
+                kinds.join(", ")
+            )
+        })?;
+        Ok(Staffing {
+            seats,
+            profile: kind.profile(),
+        })
+    }
+
+    /// A run that the page advances day by day.
+    pub fn begin_decisions(
+        requests_per_day: u32,
+        handling_minutes: u32,
+        days: u32,
+        seed: u32,
+        forum_minutes: u32,
+        held_by: &str,
+        seats: u32,
+    ) -> Result<DecisionRun, String> {
+        let inputs = Inputs {
+            requests_per_day,
+            handling_minutes,
+            days,
+            seed,
+            forum_minutes,
+        };
+        DecisionRun::staffed(inputs, staffing(held_by, seats)?).map_err(|error| error.to_string())
+    }
+
+    /// The whole run as JSON, a [`super::Simulation`].
+    pub fn simulate_decisions(
+        requests_per_day: u32,
+        handling_minutes: u32,
+        days: u32,
+        seed: u32,
+        forum_minutes: u32,
+        held_by: &str,
+        seats: u32,
+    ) -> Result<String, String> {
+        let inputs = Inputs {
+            requests_per_day,
+            handling_minutes,
+            days,
+            seed,
+            forum_minutes,
+        };
+        let result = simulate_staffed(inputs, staffing(held_by, seats)?)
+            .map_err(|error| error.to_string())?;
+        serde_json::to_string(&result).map_err(|error| error.to_string())
+    }
+
+    /// One variant of an experiment as JSON, a [`super::VariantMeasurement`].
+    pub fn measure_variant(
+        requests_per_day: u32,
+        handling_minutes: u32,
+        days: u32,
+        seed: u32,
+        forum_minutes: u32,
+        held_by: &str,
+        seats: u32,
+    ) -> Result<String, String> {
+        let inputs = Inputs {
+            requests_per_day,
+            handling_minutes,
+            days,
+            seed,
+            forum_minutes,
+        };
+        let result = measure_staffed(inputs, staffing(held_by, seats)?)
+            .map_err(|error| error.to_string())?;
+        serde_json::to_string(&result).map_err(|error| error.to_string())
+    }
+}
+
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub fn begin_decisions(
@@ -553,24 +657,28 @@ pub fn begin_decisions(
     days: u32,
     seed: u32,
     forum_minutes: u32,
+    held_by: &str,
+    seats: u32,
 ) -> Result<DecisionRun, JsError> {
-    Ok(DecisionRun::new(Inputs {
+    page::begin_decisions(
         requests_per_day,
         handling_minutes,
         days,
         seed,
         forum_minutes,
-    })?)
+        held_by,
+        seats,
+    )
+    .map_err(|error| JsError::new(&error))
 }
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 impl DecisionRun {
     #[wasm_bindgen(js_name = advance_day)]
-    pub fn advance_day_json(&mut self) -> Result<Option<String>, JsError> {
-        self.advance_day()
-            .map(|day| serde_json::to_string(&day).map_err(JsError::from))
-            .transpose()
+    pub fn advance_day_js(&mut self) -> Result<Option<String>, JsError> {
+        self.advance_day_json()
+            .map_err(|error| JsError::new(&error))
     }
 }
 
@@ -582,15 +690,19 @@ pub fn simulate_decisions(
     days: u32,
     seed: u32,
     forum_minutes: u32,
+    held_by: &str,
+    seats: u32,
 ) -> Result<String, JsError> {
-    let result = simulate(Inputs {
+    page::simulate_decisions(
         requests_per_day,
         handling_minutes,
         days,
         seed,
         forum_minutes,
-    })?;
-    Ok(serde_json::to_string(&result)?)
+        held_by,
+        seats,
+    )
+    .map_err(|error| JsError::new(&error))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -601,15 +713,19 @@ pub fn measure_variant_json(
     days: u32,
     seed: u32,
     forum_minutes: u32,
+    held_by: &str,
+    seats: u32,
 ) -> Result<String, JsError> {
-    let result = measure_variant(Inputs {
+    page::measure_variant(
         requests_per_day,
         handling_minutes,
         days,
         seed,
         forum_minutes,
-    })?;
-    Ok(serde_json::to_string(&result)?)
+        held_by,
+        seats,
+    )
+    .map_err(|error| JsError::new(&error))
 }
 
 #[cfg(test)]
@@ -1003,13 +1119,13 @@ mod tests {
     }
 
     #[test]
-    fn the_page_staffing_is_one_seat_that_is_always_present_and_never_wrong() {
+    fn the_ideal_staffing_is_one_seat_that_is_always_present_and_never_wrong() {
         let input = inputs();
-        let page = measure_variant(input).unwrap();
-        assert_eq!(page, measure_staffed(input, Staffing::PAGE).unwrap());
-        assert_eq!(page.reworked, 0);
+        let ideal = measure_variant(input).unwrap();
+        assert_eq!(ideal, measure_staffed(input, Staffing::IDEAL).unwrap());
+        assert_eq!(ideal.reworked, 0);
         assert_eq!(
-            Staffing::PAGE,
+            Staffing::IDEAL,
             Staffing {
                 seats: 1,
                 profile: Profile::ALWAYS_PRESENT
@@ -1023,14 +1139,14 @@ mod tests {
             (
                 Staffing {
                     seats: 0,
-                    ..Staffing::PAGE
+                    ..Staffing::IDEAL
                 },
                 "seats",
             ),
             (
                 Staffing {
                     seats: 101,
-                    ..Staffing::PAGE
+                    ..Staffing::IDEAL
                 },
                 "seats",
             ),
@@ -1060,6 +1176,82 @@ mod tests {
                 field
             );
         }
+    }
+
+    #[test]
+    fn the_page_exports_run_the_holder_kind_and_the_seats_they_are_given() {
+        let load = inputs();
+        let Inputs {
+            requests_per_day,
+            handling_minutes,
+            days,
+            seed,
+            forum_minutes,
+        } = load;
+        for kind in HeldBy::ALL {
+            let staffing = Staffing {
+                seats: 2,
+                profile: kind.profile(),
+            };
+            let measured = page::measure_variant(
+                requests_per_day,
+                handling_minutes,
+                days,
+                seed,
+                forum_minutes,
+                kind.name(),
+                2,
+            )
+            .unwrap();
+            let expected = measure_staffed(load, staffing).unwrap();
+            assert_eq!(measured, serde_json::to_string(&expected).unwrap());
+            let whole = page::simulate_decisions(
+                requests_per_day,
+                handling_minutes,
+                days,
+                seed,
+                forum_minutes,
+                kind.name(),
+                2,
+            )
+            .unwrap();
+            let expected = simulate_staffed(load, staffing).unwrap();
+            assert_eq!(whole, serde_json::to_string(&expected).unwrap());
+            let mut run = page::begin_decisions(
+                requests_per_day,
+                handling_minutes,
+                days,
+                seed,
+                forum_minutes,
+                kind.name(),
+                2,
+            )
+            .unwrap();
+            let mut played = Vec::new();
+            while let Some(day) = run.advance_day_json().unwrap() {
+                played.push(day);
+            }
+            let daily: Vec<String> = measure_staffed(load, staffing)
+                .unwrap()
+                .daily
+                .iter()
+                .map(|day| serde_json::to_string(day).unwrap())
+                .collect();
+            assert_eq!(played, daily);
+        }
+
+        let refused = |held_by: &str, seats: u32| {
+            page::measure_variant(28, 40, 3, 0, 0, held_by, seats).unwrap_err()
+        };
+        assert_eq!(
+            refused("robot", 1),
+            "held_by robot has no profile; the model has profiles for human, agent, mixed, service"
+        );
+        assert_eq!(
+            refused("human", 0),
+            "seats must be between 1 and 100 (got 0)"
+        );
+        assert!(page::begin_decisions(28, 40, 3, 0, 0, "agent", 101).is_err());
     }
 
     #[test]

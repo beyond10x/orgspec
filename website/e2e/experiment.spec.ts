@@ -16,9 +16,9 @@ test('run the studio’s declared experiment and inspect the same day across var
   const baseline = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Every 7d (baseline)'})});
   const daily = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Every 1d', exact: true})});
   const fortnightly = table.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Every 14d'})});
-  await expect(baseline.getByRole('cell')).toHaveText(['314,760', 'Baseline', '21', '7', '2']);
-  await expect(daily.getByRole('cell')).toHaveText(['41,040', '273,720 s shorter', '27', '1', '1']);
-  await expect(fortnightly.getByRole('cell')).toHaveText(['587,880', '273,120 s longer', '14', '14', '3']);
+  await expect(baseline.getByRole('cell')).toHaveText(['354,060', 'Baseline', '20', '8', '2']);
+  await expect(daily.getByRole('cell')).toHaveText(['73,440', '280,620 s shorter', '27', '1', '1']);
+  await expect(fortnightly.getByRole('cell')).toHaveText(['620,280', '266,220 s longer', '14', '14', '3']);
 
   const chart = experiment.getByRole('figure', {name: 'Daily KPI comparison'});
   await chart.getByLabel('Chart metric').selectOption({label: 'End-of-day backlog'});
