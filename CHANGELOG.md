@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-29
+
 - `org.membership`: an invitation may go to an address before its party is registered
   (`InviteAddress`, event `AddressInvited`; `org.membership.Address`, an opaque string). The
   party is bound when the invitation is accepted (`RedeemInvitation`, events
