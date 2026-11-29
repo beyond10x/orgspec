@@ -2,7 +2,11 @@
 //!
 //! Arrivals fall inside each day and enter one FIFO queue. An arrival at a
 //! meeting time waits for the following meeting. Once eligible, a request
-//! can start whenever the route is free. Completions exactly at a day's end
+//! starts on the seat of the decider that is free first, inside that seat's
+//! working hours; work stops when the hours end and resumes when they begin
+//! again. Seats serve in parallel. Of every thousand decisions, the holder
+//! profile's error share is wrong: such a decision goes back into the queue
+//! when it is taken and is handled again. Completions exactly at a day's end
 //! belong to that day, including the end of the simulation horizon.
 
 use std::{collections::VecDeque, fmt};
@@ -22,6 +26,141 @@ pub struct Inputs {
     pub seed: u32,
     /// Zero admits a request on arrival. A positive value gives the meeting cadence in minutes.
     pub forum_minutes: u32,
+}
+
+/// How the holders of one kind decide. The values of the constants are stated defaults, not
+/// measurements.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Profile {
+    /// Minutes one decision takes, as a percentage of the load's handling minutes, rounded up.
+    pub handling_percent: u32,
+    /// Decisions in a thousand that are wrong and handled again.
+    pub errors_per_mille: u32,
+    /// Hours a seat works each day.
+    pub hours_per_day: u32,
+    /// The minute of the day the working hours begin; they may run past midnight.
+    pub from_minute: u32,
+}
+
+impl Profile {
+    /// A person: the load's handling time, one decision in twenty wrong, 09:00 to 17:00.
+    pub const HUMAN: Profile = Profile {
+        handling_percent: 100,
+        errors_per_mille: 50,
+        hours_per_day: 8,
+        from_minute: 9 * 60,
+    };
+    /// An agent: a quarter of the handling time, one decision in ten wrong, around the clock.
+    pub const AGENT: Profile = Profile {
+        handling_percent: 25,
+        errors_per_mille: 100,
+        hours_per_day: 24,
+        from_minute: 0,
+    };
+    /// Agents and people on one seat, an agent drafting and a person checking: half the
+    /// handling time, one decision in fifty wrong, 07:00 to 19:00.
+    pub const MIXED: Profile = Profile {
+        handling_percent: 50,
+        errors_per_mille: 20,
+        hours_per_day: 12,
+        from_minute: 7 * 60,
+    };
+    /// The decider of the example pages: the load's handling time, never wrong, always present.
+    pub const ALWAYS_PRESENT: Profile = Profile {
+        handling_percent: 100,
+        errors_per_mille: 0,
+        hours_per_day: 24,
+        from_minute: 0,
+    };
+
+    /// The first minute at or after `minute` inside the working hours.
+    fn next_work_minute(self, minute: u32) -> u32 {
+        if self.hours_per_day >= 24 {
+            return minute;
+        }
+        let length = self.hours_per_day * 60;
+        let today = minute / MINUTES_PER_DAY * MINUTES_PER_DAY + self.from_minute;
+        if today >= MINUTES_PER_DAY && minute < today - MINUTES_PER_DAY + length {
+            return minute;
+        }
+        if minute < today {
+            today
+        } else if minute < today + length {
+            minute
+        } else {
+            today + MINUTES_PER_DAY
+        }
+    }
+
+    /// The minute work started at `start`, inside the working hours, ends after `minutes`.
+    fn finish(self, start: u32, minutes: u32) -> u32 {
+        if self.hours_per_day >= 24 {
+            return start + minutes;
+        }
+        let length = self.hours_per_day * 60;
+        let (mut at, mut left) = (start, minutes);
+        loop {
+            let today = at / MINUTES_PER_DAY * MINUTES_PER_DAY + self.from_minute;
+            let end = if at >= today {
+                today + length
+            } else {
+                today + length - MINUTES_PER_DAY
+            };
+            if at + left <= end {
+                return at + left;
+            }
+            left -= end - at;
+            at = self.next_work_minute(end);
+        }
+    }
+}
+
+/// Who holds a position: `held_by` of a design.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HeldBy {
+    Human,
+    Agent,
+    Mixed,
+}
+
+impl HeldBy {
+    pub const ALL: [HeldBy; 3] = [HeldBy::Human, HeldBy::Agent, HeldBy::Mixed];
+
+    pub fn parse(name: &str) -> Option<HeldBy> {
+        HeldBy::ALL.into_iter().find(|kind| kind.name() == name)
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            HeldBy::Human => "human",
+            HeldBy::Agent => "agent",
+            HeldBy::Mixed => "mixed",
+        }
+    }
+
+    /// The default profile of this holder kind.
+    pub fn profile(self) -> Profile {
+        match self {
+            HeldBy::Human => Profile::HUMAN,
+            HeldBy::Agent => Profile::AGENT,
+            HeldBy::Mixed => Profile::MIXED,
+        }
+    }
+}
+
+/// The seats of the deciding position and how their holders decide.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Staffing {
+    pub seats: u32,
+    pub profile: Profile,
+}
+
+impl Staffing {
+    /// The staffing of the example pages: one seat, always present and never wrong.
+    pub const PAGE: Staffing = Staffing {
+        seats: 1,
+        profile: Profile::ALWAYS_PRESENT,
+    };
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -85,34 +224,62 @@ pub struct VariantMeasurement {
     pub pending: u32,
     /// Median arrival-to-finish latency over every completion in the experiment window.
     pub decision_latency_seconds: Option<u32>,
+    /// Decisions taken wrong and handled again.
+    pub reworked: u32,
     pub daily: Vec<DaySnapshot>,
 }
 
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
 pub struct DecisionRun {
     inputs: Inputs,
+    profile: Profile,
     rng: Rng,
     day: u32,
-    waiting: VecDeque<u32>,
-    handling: Option<Handling>,
+    /// Ordered by the minute each request entered the queue.
+    waiting: VecDeque<Request>,
+    seats: Vec<Seat>,
+    /// Thousandths of a wrong decision owed; each full thousand makes the next decision wrong.
+    error_debt: u32,
     total_arrived: u32,
     total_completed: u32,
+    total_reworked: u32,
     total_wait: u64,
 }
 
-struct Handling {
+#[derive(Clone, Copy)]
+struct Request {
     arrival: u32,
+    /// The minute it entered the queue: its arrival, or the end of a wrong decision.
+    queued: u32,
+    /// Minutes it waited in the queue before each handling so far.
+    waited: u32,
+}
+
+#[derive(Default)]
+struct Seat {
+    free_at: u32,
+    busy: Option<Handling>,
+}
+
+struct Handling {
+    request: Request,
     start: u32,
     finish: u32,
 }
 
-fn validate(inputs: Inputs) -> Result<(), InputError> {
+fn validate(inputs: Inputs, staffing: Staffing) -> Result<(), InputError> {
+    let profile = staffing.profile;
     for (field, value, min, max) in [
         ("requests_per_day", inputs.requests_per_day, 1, 100),
         ("handling_minutes", inputs.handling_minutes, 1, 480),
         ("days", inputs.days, 1, 90),
         ("seed", inputs.seed, 0, 1_000_000),
         ("forum_minutes", inputs.forum_minutes, 0, 525_600),
+        ("seats", staffing.seats, 1, 100),
+        ("handling_percent", profile.handling_percent, 1, 1000),
+        ("errors_per_mille", profile.errors_per_mille, 0, 500),
+        ("hours_per_day", profile.hours_per_day, 1, 24),
+        ("from_minute", profile.from_minute, 0, MINUTES_PER_DAY - 1),
     ] {
         if !(min..=max).contains(&value) {
             return Err(InputError {
@@ -128,18 +295,82 @@ fn validate(inputs: Inputs) -> Result<(), InputError> {
 }
 
 impl DecisionRun {
+    /// A run with the staffing of the example pages, [`Staffing::PAGE`].
     pub fn new(inputs: Inputs) -> Result<Self, InputError> {
-        validate(inputs)?;
+        Self::staffed(inputs, Staffing::PAGE)
+    }
+
+    pub fn staffed(inputs: Inputs, staffing: Staffing) -> Result<Self, InputError> {
+        validate(inputs, staffing)?;
         Ok(Self {
             inputs,
+            profile: staffing.profile,
             rng: Rng::new(inputs.seed),
             day: 0,
             waiting: VecDeque::new(),
-            handling: None,
+            seats: (0..staffing.seats).map(|_| Seat::default()).collect(),
+            error_debt: 0,
             total_arrived: 0,
             total_completed: 0,
+            total_reworked: 0,
             total_wait: 0,
         })
+    }
+
+    fn handling_minutes(&self) -> u32 {
+        (self.inputs.handling_minutes * self.profile.handling_percent).div_ceil(100)
+    }
+
+    fn eligible(&self, queued: u32) -> u32 {
+        match self.inputs.forum_minutes {
+            0 => queued,
+            interval => (queued / interval + 1) * interval,
+        }
+    }
+
+    /// The seat whose handling ends first, and that minute.
+    fn next_finish(&self) -> Option<(u32, usize)> {
+        self.seats
+            .iter()
+            .enumerate()
+            .filter_map(|(index, seat)| seat.busy.as_ref().map(|busy| (busy.finish, index)))
+            .min()
+    }
+
+    /// The minute the first request in the queue can start, and on which free seat.
+    fn next_start(&self) -> Option<(u32, usize)> {
+        let request = self.waiting.front()?;
+        let (free_at, seat) = self
+            .seats
+            .iter()
+            .enumerate()
+            .filter(|(_, seat)| seat.busy.is_none())
+            .map(|(index, seat)| (seat.free_at, index))
+            .min()?;
+        let start = free_at.max(self.eligible(request.queued));
+        Some((self.profile.next_work_minute(start), seat))
+    }
+
+    /// Ends the handling on `seat`. Returns the request when the decision is right; a wrong one
+    /// goes back into the queue.
+    fn complete(&mut self, seat: usize) -> Option<Request> {
+        let seat = &mut self.seats[seat];
+        let handling = seat.busy.take()?;
+        seat.free_at = handling.finish;
+        let mut request = handling.request;
+        request.waited += handling.start - request.queued;
+        self.error_debt += self.profile.errors_per_mille;
+        if self.error_debt < 1000 {
+            return Some(request);
+        }
+        self.error_debt -= 1000;
+        self.total_reworked += 1;
+        request.queued = handling.finish;
+        let at = self
+            .waiting
+            .partition_point(|waiting| waiting.queued <= request.queued);
+        self.waiting.insert(at, request);
+        None
     }
 
     /// Advances one day. After the configured horizon, returns None without changing state.
@@ -164,40 +395,41 @@ impl DecisionRun {
     fn run_day(&mut self, arrivals: Vec<u32>, latencies: &mut Vec<u32>) -> DaySnapshot {
         let arrivals_count = arrivals.len() as u32;
         self.total_arrived += arrivals_count;
-        self.waiting.extend(arrivals);
+        self.waiting
+            .extend(arrivals.into_iter().map(|arrival| Request {
+                arrival,
+                queued: arrival,
+                waited: 0,
+            }));
 
-        let mut available_at = self.day * MINUTES_PER_DAY;
         self.day += 1;
         let day_end = self.day * MINUTES_PER_DAY;
         let mut wait = 0;
         let first_completion = latencies.len();
+        let handling_minutes = self.handling_minutes();
         loop {
-            if let Some(handling) = &self.handling {
-                if handling.finish > day_end {
-                    break;
+            let start = self.next_start().filter(|(start, _)| *start < day_end);
+            match self.next_finish() {
+                Some((finish, seat))
+                    if finish <= day_end && start.is_none_or(|(start, _)| finish <= start) =>
+                {
+                    if let Some(request) = self.complete(seat) {
+                        wait += u64::from(request.waited);
+                        latencies.push(finish - request.arrival);
+                    }
                 }
-                wait += u64::from(handling.start - handling.arrival);
-                latencies.push(handling.finish - handling.arrival);
-                available_at = handling.finish;
-                self.handling = None;
+                _ => {
+                    let Some((start, seat)) = start else {
+                        break;
+                    };
+                    let request = self.waiting.pop_front().expect("a request to start");
+                    self.seats[seat].busy = Some(Handling {
+                        request,
+                        start,
+                        finish: self.profile.finish(start, handling_minutes),
+                    });
+                }
             }
-            let Some(&arrival) = self.waiting.front() else {
-                break;
-            };
-            let eligible = match self.inputs.forum_minutes {
-                0 => arrival,
-                interval => (arrival / interval + 1) * interval,
-            };
-            let start = available_at.max(eligible);
-            if start >= day_end {
-                break;
-            }
-            self.waiting.pop_front();
-            self.handling = Some(Handling {
-                arrival,
-                start,
-                finish: start + self.inputs.handling_minutes,
-            });
         }
 
         let daily_latencies = &mut latencies[first_completion..];
@@ -218,9 +450,19 @@ impl DecisionRun {
     }
 }
 
-/// Evaluate one experiment variant using the same seeded arrivals as simulation playback.
+/// Evaluate one experiment variant using the same seeded arrivals as simulation playback, with
+/// the staffing of the example pages.
 pub fn measure_variant(inputs: Inputs) -> Result<VariantMeasurement, InputError> {
-    let mut run = DecisionRun::new(inputs)?;
+    measure_staffed(inputs, Staffing::PAGE)
+}
+
+/// Evaluate one variant whose decider has `staffing`. The arrivals depend on the load and the
+/// seed only, so variants that differ in staffing see the same requests.
+pub fn measure_staffed(
+    inputs: Inputs,
+    staffing: Staffing,
+) -> Result<VariantMeasurement, InputError> {
+    let mut run = DecisionRun::staffed(inputs, staffing)?;
     let mut latencies = Vec::new();
     let mut daily = Vec::with_capacity(inputs.days as usize);
     while let Some(snapshot) = run.advance_day_collecting(&mut latencies) {
@@ -230,6 +472,7 @@ pub fn measure_variant(inputs: Inputs) -> Result<VariantMeasurement, InputError>
         completed: run.total_completed,
         pending: run.total_arrived - run.total_completed,
         decision_latency_seconds: median_latency_seconds(&mut latencies),
+        reworked: run.total_reworked,
         daily,
     })
 }
@@ -512,8 +755,12 @@ mod tests {
         assert_eq!(first.total_arrived, input.requests_per_day);
         assert_eq!(first.completions, 0);
         assert_eq!(first.pending, input.requests_per_day);
-        assert!(run.waiting.iter().all(|&arrival| arrival < MINUTES_PER_DAY));
-        assert!(run.handling.is_none());
+        assert!(
+            run.waiting
+                .iter()
+                .all(|request| request.arrival < MINUTES_PER_DAY)
+        );
+        assert!(run.seats.iter().all(|seat| seat.busy.is_none()));
         assert_eq!(
             run.advance_day().unwrap().completions,
             input.requests_per_day
@@ -631,6 +878,169 @@ mod tests {
             assert_eq!(
                 before.decision_latency_seconds.map(|seconds| seconds + 90),
                 after.decision_latency_seconds
+            );
+        }
+    }
+
+    fn staffed(seats: u32, profile: Profile, handling_minutes: u32) -> DecisionRun {
+        DecisionRun::staffed(
+            Inputs {
+                handling_minutes,
+                days: 2,
+                ..inputs()
+            },
+            Staffing { seats, profile },
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn seats_serve_in_parallel() {
+        let mut one = staffed(1, Profile::ALWAYS_PRESENT, 60);
+        let serial = one.run_day(vec![0, 0, 0], &mut Vec::new());
+        // One seat: starts at 0, 60 and 120.
+        assert_eq!(serial.mean_wait_minutes, Some(60.0));
+        assert_eq!(serial.decision_latency_seconds, Some(7200));
+
+        let mut three = staffed(3, Profile::ALWAYS_PRESENT, 60);
+        let parallel = three.run_day(vec![0, 0, 0], &mut Vec::new());
+        assert_eq!(parallel.completions, 3);
+        assert_eq!(parallel.mean_wait_minutes, Some(0.0));
+        assert_eq!(parallel.decision_latency_seconds, Some(3600));
+    }
+
+    #[test]
+    fn a_seat_works_only_in_its_hours_and_resumes_the_next_day() {
+        let human = Profile {
+            errors_per_mille: 0,
+            ..Profile::HUMAN
+        };
+        assert_eq!((human.from_minute, human.hours_per_day), (540, 8));
+        let mut run = staffed(1, human, 60);
+        // Waits for 09:00; the second starts at 16:30, stops at 17:00 and ends 09:30 next day.
+        let first = run.run_day(vec![0, 990], &mut Vec::new());
+        assert_eq!((first.completions, first.pending), (1, 1));
+        assert_eq!(first.mean_wait_minutes, Some(540.0));
+        let second = run.run_day(vec![], &mut Vec::new());
+        assert_eq!(second.completions, 1);
+        assert_eq!(second.decision_latency_seconds, Some((2010 - 990) * 60));
+        assert_eq!(second.mean_wait_minutes, Some(0.0));
+    }
+
+    #[test]
+    fn an_erroneous_decision_is_handled_again_and_counted() {
+        let sloppy = Profile {
+            errors_per_mille: 500,
+            ..Profile::ALWAYS_PRESENT
+        };
+        let mut run = staffed(1, sloppy, 10);
+        let mut latencies = Vec::new();
+        // Every second decision is wrong: the second request is decided at 20, re-queued, and
+        // decided again from 20 to 30.
+        let day = run.run_day(vec![0, 0], &mut latencies);
+        assert_eq!(day.completions, 2);
+        assert_eq!(latencies, [10, 30]);
+        assert_eq!(run.total_reworked, 1);
+        assert_eq!(day.mean_wait_minutes, Some(5.0));
+    }
+
+    #[test]
+    fn the_holder_kind_changes_the_readings_under_one_load_and_seed() {
+        let load = Inputs {
+            requests_per_day: 12,
+            handling_minutes: 90,
+            days: 14,
+            seed: 7,
+            forum_minutes: 0,
+        };
+        let read = |held_by: HeldBy| {
+            measure_staffed(
+                load,
+                Staffing {
+                    seats: 1,
+                    profile: held_by.profile(),
+                },
+            )
+            .unwrap()
+        };
+        let (human, agent, mixed) = (
+            read(HeldBy::Human),
+            read(HeldBy::Agent),
+            read(HeldBy::Mixed),
+        );
+        assert_eq!(human, read(HeldBy::Human));
+        assert!(agent.completed > human.completed);
+        assert!(agent.decision_latency_seconds < human.decision_latency_seconds);
+        assert_ne!(mixed, human);
+        assert_ne!(mixed, agent);
+        assert!(human.reworked > 0);
+        assert_eq!(
+            [HeldBy::Human, HeldBy::Agent, HeldBy::Mixed].map(|kind| HeldBy::parse(kind.name())),
+            [
+                Some(HeldBy::Human),
+                Some(HeldBy::Agent),
+                Some(HeldBy::Mixed)
+            ]
+        );
+        assert_eq!(HeldBy::parse("robot"), None);
+    }
+
+    #[test]
+    fn the_page_staffing_is_one_seat_that_is_always_present_and_never_wrong() {
+        let input = inputs();
+        let page = measure_variant(input).unwrap();
+        assert_eq!(page, measure_staffed(input, Staffing::PAGE).unwrap());
+        assert_eq!(page.reworked, 0);
+        assert_eq!(
+            Staffing::PAGE,
+            Staffing {
+                seats: 1,
+                profile: Profile::ALWAYS_PRESENT
+            }
+        );
+    }
+
+    #[test]
+    fn reports_an_invalid_staffing() {
+        for (staffing, field) in [
+            (
+                Staffing {
+                    seats: 0,
+                    ..Staffing::PAGE
+                },
+                "seats",
+            ),
+            (
+                Staffing {
+                    seats: 101,
+                    ..Staffing::PAGE
+                },
+                "seats",
+            ),
+            (
+                Staffing {
+                    seats: 1,
+                    profile: Profile {
+                        hours_per_day: 0,
+                        ..Profile::HUMAN
+                    },
+                },
+                "hours_per_day",
+            ),
+            (
+                Staffing {
+                    seats: 1,
+                    profile: Profile {
+                        errors_per_mille: 501,
+                        ..Profile::HUMAN
+                    },
+                },
+                "errors_per_mille",
+            ),
+        ] {
+            assert_eq!(
+                measure_staffed(inputs(), staffing).unwrap_err().field,
+                field
             );
         }
     }

@@ -70,7 +70,10 @@ The first two commands exit 0. The last exits 1 and names the rule
   under one load and prints one column per design, one row per KPI. `--decision <class>` picks
   the route, `--requests-per-day`, `--handling-minutes`, `--days` and `--seed` set the load,
   and one seed gives the same output: `orgspec simulate organizations/clinic.yaml
-  organizations/studio.yaml --decision medication --decision priority`.
+  organizations/studio.yaml --decision medication --decision priority`. The decider's `seats`
+  decide in parallel, and its `held_by` brings a behaviour profile (handling time, wrong
+  decisions, hours), so a seat moved from a human to an agent shows in throughput and latency.
+  [The decision-queue model](https://beyond10x.github.io/orgspec/docs/design/building-blocks#the-decision-queue-model)
 - **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
   [KPI catalogue](https://beyond10x.github.io/orgspec/docs/kpis-catalogue)
 
