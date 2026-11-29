@@ -131,7 +131,7 @@ pub const BLOCKS: &[Block] = &[
         name: "policy",
         fields: &[
             field("category", Ty::Enum(&["rule", "principle", "standard"])),
-            field("scope", Ty::Ref(&["organization", "unit"])),
+            field("scope", Ty::Ref(&["organization", "unit", "relationship"])),
         ],
     },
     Block {
