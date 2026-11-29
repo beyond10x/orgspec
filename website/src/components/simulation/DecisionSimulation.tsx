@@ -85,6 +85,16 @@ export function routeLabel(route: DecisionRoute): string {
   return [`${route.decisionClass} → ${route.decider}`, route.scope && `scope: ${route.scope}`, route.forum && `forum: ${route.forum}`].filter(Boolean).join(' · ');
 }
 
+/** A crossed circle, shown on a playback control only while it is disabled: the state is not told by shade alone. */
+function DisabledCue(): ReactNode {
+  return (
+    <svg data-disabled-cue="" className={styles.disabledCue} viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M3.6 12.4 12.4 3.6" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
   const id = useId();
   const moduleUrl = useBaseUrl('/simulation/orgspec_sim.js');
@@ -299,17 +309,17 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
           <div ref={controls} role="group" tabIndex={-1} aria-label="Simulation playback">
             <p className={styles.status}>Day {playback.result.daily.length} of {playback.days}</p>
             <div className="button-group">
-              <button type="button" className="button button--secondary button--sm" disabled={!canAdvance}
+              <button type="button" className={`button ${styles.playback}`} disabled={!canAdvance}
                 aria-label={paused ? 'Resume simulation' : 'Pause simulation'} onClick={togglePause}>
-                {paused ? 'Resume' : 'Pause'}
+                <DisabledCue />{paused ? 'Resume' : 'Pause'}
               </button>
-              <button type="button" className="button button--secondary button--sm" disabled={!paused}
+              <button type="button" className={`button ${styles.playback}`} disabled={!paused}
                 onClick={() => {if (active.current?.playback.phase === 'paused') advance(active.current);}}>
-                Next day
+                <DisabledCue />Next day
               </button>
-              <button type="button" className="button button--secondary button--sm" disabled={!canAdvance}
+              <button type="button" className={`button ${styles.playback}`} disabled={!canAdvance}
                 onClick={() => {if (active.current?.handle) advance(active.current, true);}}>
-                Finish run
+                <DisabledCue />Finish run
               </button>
             </div>
           </div>

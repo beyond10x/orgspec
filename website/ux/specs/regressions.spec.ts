@@ -138,3 +138,63 @@ test('UXF-003: the studio simulation states waits in one unit per table, at most
   const axis = (await exp.locator('figure').first().evaluate(f => Array.from(f.querySelectorAll('[aria-hidden="true"] span')).map(s => s.textContent ?? ''))).filter(t => /\d/.test(t) && !/^Day /.test(t));
   for (const t of axis) expect.soft(t, 'axis label: a plain number of at most 4 digits').toMatch(/^\d{1,4}(\.\d)?$/);
 });
+
+type ControlLook = {name: string; disabled: boolean; fontPx: number; color: string; background: string; contrast: number; cue: boolean};
+
+/** Size, colours, contrast against the effective background and the visible disabled cue of the playback controls. */
+async function playbackControls(page: Page): Promise<ControlLook[]> {
+  return page.getByRole('group', {name: 'Simulation playback'}).getByRole('button').evaluateAll(buttons => {
+    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const backdrop = (el: Element | null): string => {
+      for (let e = el; e; e = e.parentElement) {
+        const c = getComputedStyle(e).backgroundColor;
+        const v = rgb(c);
+        if (v.length >= 3 && (v.length < 4 || v[3] > 0)) return c;
+      }
+      return 'rgb(255, 255, 255)';
+    };
+    return buttons.map(b => {
+      const cs = getComputedStyle(b);
+      const bg = backdrop(b);
+      const [l1, l2] = [lum(rgb(cs.color)), lum(rgb(bg))].sort((x, y) => y - x);
+      const cue = Array.from(b.querySelectorAll('[data-disabled-cue]')).some(c => (c as Element).checkVisibility({visibilityProperty: true, opacityProperty: true}));
+      return {name: (b.textContent ?? '').trim(), disabled: (b as HTMLButtonElement).disabled, fontPx: parseFloat(cs.fontSize),
+        color: cs.color, background: bg, contrast: (l1 + 0.05) / (l2 + 0.05), cue};
+    });
+  });
+}
+
+async function runStudio(page: Page, theme: 'light' | 'dark'): Promise<{running: ControlLook[]; complete: ControlLook[]}> {
+  await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+  await open(page, '/orgspec/docs/organizations/studio');
+  const sim = page.getByRole('region', {name: 'Decision simulation'});
+  await sim.getByRole('button', {name: 'Run simulation'}).click();
+  await expect(sim.getByRole('status').filter({hasText: 'Simulation running.'})).toBeVisible();
+  const running = await playbackControls(page);
+  await sim.getByRole('button', {name: 'Finish run'}).click();
+  await expect(sim.getByRole('status').filter({hasText: 'Run complete.'})).toBeVisible();
+  return {running, complete: await playbackControls(page)};
+}
+
+test('UXF-006: the simulation controls are 14 px or more, take the theme colours and show disabled by more than shade', async ({page}) => {
+  const light = await runStudio(page, 'light');
+  const dark = await runStudio(page, 'dark');
+  for (const [theme, states] of [['light', light], ['dark', dark]] as const) {
+    for (const [state, controls] of Object.entries(states)) {
+      expect(controls.map(c => c.name).sort(), `${theme} ${state}`).toEqual(['Finish run', 'Next day', 'Pause']);
+      for (const c of controls) {
+        const where = `${theme} ${state} "${c.name}"`;
+        expect.soft(c.fontPx, `${where} font size`).toBeGreaterThanOrEqual(14);
+        expect.soft(c.cue, `${where}: a visible disabled cue exactly when disabled (${c.disabled ? 'disabled' : 'enabled'})`).toBe(c.disabled);
+        if (!c.disabled) expect.soft(c.contrast, `${where} contrast of ${c.color} on ${c.background}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  }
+  expect.soft(light.complete.every(c => c.disabled), 'all three disabled after the run').toBe(true);
+  const enabled = (s: ControlLook[]) => s.find(c => c.name === 'Finish run')!;
+  expect.soft(enabled(dark.running).color, 'dark theme colours differ from the light ones').not.toBe(enabled(light.running).color);
+});

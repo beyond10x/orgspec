@@ -179,3 +179,33 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The playback controls: the theme's text and border colours in both themes, the site's 14 px button text, and a
+   disabled state told by a dashed border and a crossed circle as well as by shade. The cue keeps its space while
+   hidden, so a control does not change width when it is enabled or disabled. */
+.playback {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .875rem;
+  color: var(--ifm-font-color-base);
+  background-color: transparent;
+  border: 1px solid var(--ifm-color-emphasis-500);
+}
+
+.playback:hover:not(:disabled) {
+  background-color: var(--ifm-color-emphasis-200);
+}
+
+.playback:disabled {
+  border-style: dashed;
+}
+
+.disabledCue {
+  flex: none;
+  visibility: hidden;
+}
+
+.playback:disabled .disabledCue {
+  visibility: visible;
+}
