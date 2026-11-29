@@ -110,6 +110,12 @@ Each line: the block and what it is from first principles.
   exists outside any organization; the same party can be a member of two.
 - `organization`: the bounded whole. A name, a purpose, a form, an optional parent organization.
   It is itself a party, so it can be a customer, a supplier or a member of another organization.
+  It may name the party that asked for its founding (`founded_by`, optional; one that does not
+  exist is refused, `FounderNotFound`). Forming, operating, suspended, winding down, dissolved:
+  an organization is wound down (`WindDownOrganization`, event `OrganizationWindingDown`) from
+  any state before it, and dissolved only while it winds down; a dissolve from any other state,
+  a dissolved one included, is refused (`NotWindingDown`). Nothing takes a winding-down
+  organization back to operating.
 
 ### 2 structure
 

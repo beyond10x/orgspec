@@ -24,8 +24,9 @@ entities:
     naming:
       summary: >-
         One organization. Forming until it starts to operate, Operating while it pursues its
-        purpose, Suspended while it does not, Dissolved for good. A dissolved organization stays
-        on record, because past decisions and relationships name it.
+        purpose, Suspended while it does not, WindingDown while it is being ended, Dissolved for
+        good. It is dissolved only after it was wound down. A dissolved organization stays on
+        record, because past decisions and relationships name it.
     identity:
       name: organization_id
       type: org.shared.OrganizationId
@@ -41,12 +42,19 @@ entities:
         type: org.organization.Form
       - name: parent
         type: Optional<org.shared.OrganizationId>
+      # The party that asked for the founding: a person, an agent, a service or another
+      # organization. None when nobody is recorded.
+      - name: founded_by
+        type: Optional<org.shared.PartyId>
       - name: founded_at
         type: Timestamp
+      - name: winding_down_at
+        type: Optional<Timestamp>
       - name: dissolved_at
         type: Optional<Timestamp>
     relations:
       - {name: party, kind: references, target: org.party.Party, cardinality: one, via: party_id}
+      - {name: founder, kind: references, target: org.party.Party, cardinality: one, via: founded_by}
       - {name: parent_organization, kind: references, target: org.organization.Organization, cardinality: one, via: parent}
     lifecycle:
       initial: Forming
@@ -54,18 +62,18 @@ entities:
         - {name: Forming, summary: "Founded; its structure is being set up."}
         - {name: Operating, summary: "Pursues its purpose."}
         - {name: Suspended, summary: "Exists and does not operate until resumed."}
+        - {name: WindingDown, summary: "Being ended: it settles what it owes and is owed, and is then dissolved."}
         - {name: Dissolved, summary: "Ended for good; stays on record."}
       terminal: [Dissolved]
       transitions:
         - {name: start, from: [Forming], to: Operating}
         - {name: suspend, from: [Operating], to: Suspended}
         - {name: resume, from: [Suspended], to: Operating}
-        # UNMAPPED: the lifecycle is given as the chain Forming -> Operating -> Suspended ->
-        # Dissolved, and nothing says from which states an organization may be dissolved. Taken:
-        # from every state that is not Dissolved (a founding that is given up, an operating
-        # organization that is wound up, a suspended one that never resumes). Open question for
-        # the owner.
-        - {name: dissolve, from: [Forming, Operating, Suspended], to: Dissolved}
+        # An organization is wound down from every state before it: a founding that is given up,
+        # an operating organization that is ended, a suspended one that never resumes. Nothing
+        # takes it back to Operating; one that goes on is founded anew.
+        - {name: wind_down, from: [Forming, Operating, Suspended], to: WindingDown}
+        - {name: dissolve, from: [WindingDown], to: Dissolved}
 
 errors:
   - name: org.organization.OrganizationNotFound
@@ -78,8 +86,20 @@ errors:
     fields:
       - {name: state, type: org.organization.Organization.State}
 
+  - name: org.organization.NotWindingDown
+    summary: >-
+      The organization is not winding down. It is wound down before it is dissolved, and a
+      dissolved one stays dissolved; nothing changed.
+    fields:
+      - {name: state, type: org.organization.Organization.State}
+
   - name: org.organization.PartyNotFound
     summary: The party the organization would be does not exist, and nothing was founded.
+    fields:
+      - {name: party_id, type: org.shared.PartyId}
+
+  - name: org.organization.FounderNotFound
+    summary: The party named as the founder does not exist, and nothing was founded.
     fields:
       - {name: party_id, type: org.shared.PartyId}
 
@@ -106,6 +126,7 @@ events:
       - {name: purpose, type: String}
       - {name: form, type: org.organization.Form}
       - {name: parent, type: Optional<org.shared.OrganizationId>}
+      - {name: founded_by, type: Optional<org.shared.PartyId>}
       - {name: at, type: Timestamp}
 
   - name: org.organization.OrganizationStarted
@@ -143,6 +164,11 @@ events:
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: at, type: Timestamp}
 
+  - name: org.organization.OrganizationWindingDown
+    fields:
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: at, type: Timestamp}
+
   - name: org.organization.OrganizationDissolved
     fields:
       - {name: organization_id, type: org.shared.OrganizationId}
@@ -151,6 +177,10 @@ events:
 commands:
   # Found an organization as the party it is, under a parent organization or standing alone. A
   # new organization cannot name itself: it does not exist yet, so `no-such-parent` answers.
+  # `founded_by` names the party that asked for the founding, when one is recorded.
+  # UNMAPPED: whether a retired party may be named as the founder is not stated. Taken: only its
+  # existence is checked, because the founder is a record of who asked, not a party that acts
+  # for the organization afterwards. Open question for the owner.
   - name: org.organization.FoundOrganization
     naming:
       wire: found-organization
@@ -162,6 +192,7 @@ commands:
       - {name: purpose, type: String}
       - {name: form, type: org.organization.Form}
       - {name: parent, type: Optional<org.shared.OrganizationId>}
+      - {name: founded_by, type: Optional<org.shared.PartyId>}
       - {name: at, type: Timestamp}
     outcomes:
       - name: no-such-party
@@ -169,6 +200,11 @@ commands:
         error: org.organization.PartyNotFound
         payload:
           org.organization.PartyNotFound: {party_id: input.party_id}
+      - name: no-such-founder
+        when_related: {via: input.founded_by, exists: false}
+        error: org.organization.FounderNotFound
+        payload:
+          org.organization.FounderNotFound: {party_id: input.founded_by}
       - name: no-such-parent
         when_related: {via: input.parent, exists: false}
         error: org.organization.ParentNotFound
@@ -201,6 +237,7 @@ commands:
           purpose: input.purpose
           form: input.form
           parent: input.parent
+          founded_by: input.founded_by
           founded_at: input.at
         emits: [org.organization.OrganizationFounded]
         payload:
@@ -211,6 +248,7 @@ commands:
             purpose: input.purpose
             form: input.form
             parent: input.parent
+            founded_by: input.founded_by
             at: input.at
         summary: The organization exists and is Forming.
 
@@ -417,6 +455,44 @@ commands:
         payload:
           org.organization.OrganizationStateConflict: {state: {subject: state}}
 
+  # Begin to end an organization. It still exists and may state its purpose and its parent; it is
+  # dissolved once what it owes and is owed is settled.
+  # UNMAPPED: the design does not say what winding down does to the units, roles and members of
+  # the organization. Lower blocks do not name higher ones, so nothing is refused or changed
+  # here. Taken: they keep their rows until the organization is dissolved. Open question for the
+  # owner.
+  - name: org.organization.WindDownOrganization
+    naming:
+      wire: wind-down-organization
+      display: Wind down an organization
+    input:
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-organization
+        unknown_instance: true
+        error: org.organization.OrganizationNotFound
+        payload:
+          org.organization.OrganizationNotFound: {organization_id: input.organization_id}
+      - name: winding-down
+        moves: org.organization.Organization.wind_down
+        instance: organization_id
+        sets:
+          winding_down_at: input.at
+        emits: [org.organization.OrganizationWindingDown]
+        payload:
+          org.organization.OrganizationWindingDown:
+            organization_id: input.organization_id
+            at: input.at
+        summary: The organization is winding down and may now be dissolved.
+      - name: wrong-state
+        wrong_state: true
+        error: org.organization.OrganizationStateConflict
+        payload:
+          org.organization.OrganizationStateConflict: {state: {subject: state}}
+        summary: The organization is already winding down or dissolved.
+
+  # Dissolve a wound-down organization. One in any other state is refused by name.
   # UNMAPPED: the design does not say what dissolving does to the organizations that name this
   # one as their parent, or to its units, roles and members. Lower blocks do not name higher ones,
   # so nothing is refused or changed here. Taken: the dissolve is accepted and the other rows
@@ -446,12 +522,12 @@ commands:
             organization_id: input.organization_id
             at: input.at
         summary: The organization is ended for good and stays on record.
-      - name: wrong-state
+      - name: not-winding-down
         wrong_state: true
-        error: org.organization.OrganizationStateConflict
+        error: org.organization.NotWindingDown
         payload:
-          org.organization.OrganizationStateConflict: {state: {subject: state}}
-        summary: The organization had already been dissolved.
+          org.organization.NotWindingDown: {state: {subject: state}}
+        summary: The organization was not wound down first, or had already been dissolved.
 
 views:
   - name: org.organization.Organizations
@@ -464,7 +540,9 @@ views:
       - {name: purpose, type: String}
       - {name: form, type: org.organization.Form}
       - {name: parent, type: Optional<org.shared.OrganizationId>}
+      - {name: founded_by, type: Optional<org.shared.PartyId>}
       - {name: founded_at, type: Timestamp}
+      - {name: winding_down_at, type: Optional<Timestamp>}
       - {name: dissolved_at, type: Optional<Timestamp>}
       - {name: state, type: org.organization.Organization.State}
     naming:

@@ -51,6 +51,16 @@
   the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
   pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
   `NotTheNextHolder`); view `UnacknowledgedHandovers`.
+- `org.organization`: a state `WindingDown` between operating and dissolved. An organization is
+  wound down from Forming, Operating or Suspended (`WindDownOrganization`, event
+  `OrganizationWindingDown`, field `winding_down_at`) and dissolved only while it winds down;
+  `DissolveOrganization` from any other state, a dissolved one included, is refused with
+  `NotWindingDown` (outcome `not-winding-down`, was `wrong-state` with
+  `OrganizationStateConflict`). A dissolve straight from Forming, Operating or Suspended, which
+  0.3.0 accepted, is now refused.
+- `org.organization`: an optional `founded_by`, the party that asked for the founding, on the
+  organization, on `FoundOrganization`, on `OrganizationFounded` and in the `Organizations`
+  view. A founder that does not exist is refused (`FounderNotFound`).
 
 ## [0.3.0] - 2026-11-29
 
