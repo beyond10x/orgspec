@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Selector key `border: true|false`: picks the parts the design's `border` lists, or those it
+  does not. It works in every selector, `forbid` and `value` included.
+- Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
+  `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
+  `role_kind`.
+
 ## [0.2.0] - 2026-11-29
 
 - Block `change` (`org.change`): a reorganization as the typed moves between two revisions of

@@ -51,6 +51,7 @@ const REFUSED: &[(&str, &[&str])] = &[
             "museum.curator_separate",
             "museum.guides_not_alone",
             "museum.museum.ticket",
+            "museum.tour_order",
             "museum.visitors_per_day",
             "museum.wing.floors",
             "museum.wing_has_floors",
@@ -65,6 +66,7 @@ const REFUSED: &[(&str, &[&str])] = &[
         &[
             "museum.guide_answers",
             "museum.guided_tours",
+            "museum.tour_reviewed",
             "museum.wings_are_few",
             "museum.wings_open",
         ],

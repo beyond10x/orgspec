@@ -1,0 +1,18 @@
+format: orgspec-type/1
+type: ordered
+origin: invented
+summary: An organization whose processes review before they decide. Rule form `steps`.
+kinds:
+  auditor: { block: role, summary: "A role that reviews the work of others." }
+rules:
+  - id: review_before_decision
+    summary: In every process, a review by an auditor comes before each decision.
+    rule: steps
+    each: { block: process }
+    first: { activity: review, role_kind: auditor }
+    then: { activity: decide }
+  - id: intake_before_review
+    summary: In every process, a librarian does something before each review.
+    rule: steps
+    first: { activity: do, role: librarian }
+    then: { activity: review }

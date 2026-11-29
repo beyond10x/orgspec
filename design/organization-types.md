@@ -167,9 +167,10 @@ type it extends into `true`, never the reverse.
 
 A selector picks parts. Its keys: `block`; `kind` (a part of that kind or of a kind that
 refines it); `role` (the name of the role part a position plays); `role_kind` (the kind of that
-role part); `where`, a map of field or attribute values; and any other key, read as one more
-field of the part (`held_by: agent` is `where: { held_by: agent }`). All given keys must match.
-A value may be a list, meaning any of them. An empty selector matches every part.
+role part); `border` (`true`: the design's `border` lists the part; `false`: it does not);
+`where`, a map of field or attribute values; and any other key, read as one more field of the
+part (`held_by: agent` is `where: { held_by: agent }`). All given keys must match. A value may
+be a list, meaning any of them. An empty selector matches every part.
 
 - `parts`: the number of parts matching `match` lies in `min`..`max`. With `per`, the count is
   taken inside each part matching `per`: positions `in` that unit, units `in` that unit or
@@ -198,6 +199,21 @@ A value may be a list, meaning any of them. An empty selector matches every part
   compares the parties that hold them, so two seats held by one party are caught. Without an
   assignments document a `holders` rule is not read: it counts nothing, has no KPI in the
   report, and the summary line says how many were not read.
+- `steps`: reads the `steps` of a process. For each process part matching `each`, every step
+  matching `then` has a step matching `first` earlier in the list. `first` and `then` match
+  steps, not parts; their keys are `activity` (`do`, `decide`, `review` or `wait`), `role` (the
+  name of the step's role part) and `role_kind` (the kind of that role part), and an empty one
+  matches every step. A process with no step matching `then` holds the rule. Each step that
+  misses its earlier step is one violation, with the process as its subject:
+
+  ```yaml
+  - id: review_before_decision
+    summary: In every process, a review by an auditor comes before each decision.
+    rule: steps
+    each: { block: process }
+    first: { activity: review, role_kind: auditor }
+    then: { activity: decide }
+  ```
 
 ### Assignments
 
@@ -389,15 +405,13 @@ The line is between a kind of organization and one organization.
 ## Gaps found by a first private type
 
 A first organization wrote a private type and design against `orgspec-type/1` and reported these
-gaps. Each is stated without the organization. G5 is built (rule form `holders` and the
-assignments document) and left this list; the rest is not built. The planning store holds one
-story per gap (`epic:gaps-first-private-description`).
+gaps. Each is stated without the organization. G3 (selector key `border`), G4 (rule form
+`steps`) and G5 (rule form `holders` and the assignments document) are built and left this
+list; the rest is not built. The planning store holds one story per gap
+(`epic:gaps-first-private-description`).
 
 - G1 `defaults`: a default adds a link out of the selected part only. Wanted: `direction: in`.
 - G2 Selectors: no key selects a part by the kind of the unit it sits in. Wanted: `in_kind`.
-- G3 `border`: no selector or rule form reads it. Wanted: a selector key `border: true|false`.
-- G4 `process`: no rule form reads `steps`. Wanted: a form that requires one step before
-  another.
 - G6 `forum`: `convenes` takes one unit, and a forum that settles no class is refused as
   unreachable. A meeting of several units that only informs cannot be written.
 - G7 `value` reads the fields of a part, not of a link (`after`, `limit`, `mode`).
