@@ -72,6 +72,9 @@ pub struct TypeReport {
     pub rules: usize,
     pub defaults: usize,
     pub kpis: usize,
+    /// Every rule a design of the type is gated by: the structural rules in their order, then
+    /// the gated rules of the set in the order of their ids.
+    pub gated_rules: Vec<String>,
     pub valid: bool,
     pub refusals: Vec<Refusal>,
 }
@@ -256,7 +259,20 @@ pub fn check_type(file: &Path, dirs: &[PathBuf]) -> Result<TypeReport, String> {
     let resolution = path.resolve(std::slice::from_ref(&name), "the command")?;
     let own = resolution.set.types.iter().find(|t| t.name == name);
     let count = |of: fn(&types::TypeDoc) -> usize| own.map_or(0, of);
+    let gated: BTreeSet<String> = resolution
+        .set
+        .rules()
+        .into_iter()
+        .filter(|(_, _, gate)| *gate)
+        .map(|(_, rule, _)| rule.id.clone())
+        .collect();
+    let gated_rules = structure::RULES
+        .iter()
+        .map(|r| (*r).to_string())
+        .chain(gated)
+        .collect();
     Ok(TypeReport {
+        gated_rules,
         file: file.display().to_string(),
         types: resolution.set.names(),
         kinds: count(|t| t.kinds.len()),

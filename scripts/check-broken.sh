@@ -5,9 +5,12 @@
 #   scripts/check-broken.sh [--bin PATH]      PATH defaults to target/debug/orgspec
 #
 # organizations/broken/<rule_id>.yaml is a design that is valid except for one thing. The check
-# proves that a rule can refuse: a rule no broken design names is listed at the end, not failed.
+# proves that a rule can refuse. Every gated rule of the checker and of the types under types/
+# (the `gated_rules` of `orgspec type check --json`) needs one: a rule without one is listed at
+# the end and fails the check.
 #
-# Exit 0: every broken design is refused for its rule alone. Exit 1 otherwise.
+# Exit 0: every broken design is refused for its rule alone and every gated rule has one.
+# Exit 1 otherwise.
 
 set -eu
 
@@ -46,8 +49,17 @@ for f in organizations/broken/*.yaml; do
   fi
 done
 
-if [ "$bad" -gt 0 ]; then
-  echo "check-broken: $bad of $n broken design(s) not refused as named"
+rules=$("$bin" type check --json types/*.yaml | jq -r '.[].gated_rules[]' | sort -u) || {
+  echo "check-broken: cannot list the gated rules of types/" >&2; exit 2; }
+missing=0
+for rule in $rules; do
+  [ -f "organizations/broken/$rule.yaml" ] && continue
+  echo "check-broken: no broken design for the rule $rule"
+  missing=$((missing + 1))
+done
+
+if [ "$bad" -gt 0 ] || [ "$missing" -gt 0 ]; then
+  echo "check-broken: $bad of $n broken design(s) not refused as named, $missing rule(s) without one"
   exit 1
 fi
-echo "check-broken: $n broken design(s), each refused for the rule it is named after"
+echo "check-broken: $n broken design(s), each refused for the rule it is named after; every gated rule has one"
