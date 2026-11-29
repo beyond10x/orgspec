@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T18:45:12Z",
+  "actor": "human:operator",
+  "artifact": "story:decision-right-any-of",
+  "kind": "story",
+  "revision": 3,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on feat/gaps-batch6: 152 tests, 1143 scenarios, 1111 passed, 32 known failing"
+  }
+}
