@@ -21,6 +21,22 @@
   counted in the summary line and under `excepted` in `--json`. An expired exception counts as
   none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
   part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+- Scope of one outside relationship: a `decides` link and a policy part take a relationship part
+  as `scope` beside a unit, and an assignment of `orgspec-assignments/1` takes an optional
+  `scope` that names a relationship part (`unknown_assignment` otherwise). `org.design.AddLink`
+  takes a relationship part as scope; its error `ScopeNotUnit` is now
+  `ScopeNotUnitOrRelationship` (outcome `scope-not-unit-or-relationship`). `org.relationship`
+  holds a scope of an assignment, a decision right or a policy to one relationship
+  (`ScopeAssignment`, `ScopeDecisionRight`, `ScopePolicy`, `LiftScope`, view
+  `ScopesOfRelationship`).
+- `org.decision`: a decision right may name an `approver`. A taken decision under it waits for
+  a sign-off (`RequestSignOff`; Pending, Approved, Declined), which only the approver gives
+  (`ApproveDecision`) or refuses (`DeclineDecision`); any other position is refused
+  (`NotTheApprover`). View `SignOffsAwaiting`.
+- `org.assignment`: a rotation passes a position among a pool of members, one period each, in
+  the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
+  pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
+  `NotTheNextHolder`); view `UnacknowledgedHandovers`.
 
 ## [0.2.0] - 2026-11-29
 

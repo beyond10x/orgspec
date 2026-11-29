@@ -18,6 +18,7 @@ mdx:
 
 - `org.relationship.Relationship` — The tie between one organization and one party outside it. The same party may have several relationships with one organization, one per tie. An ended relationship stays on record, because requests, agreements and obligations name it.
 - `org.relationship.Engagement` — One relationship takes or supplies one offering, from the time it is opened until it is closed.
+- `org.relationship.Scope` — One assignment, one decision right or one policy is limited to one relationship: a seller who holds a position for one customer, the right to set one customer's prices, a policy for one supplier. A scope names exactly one of the three; the command that records it says which. InForce until it is lifted.
 
 ## Types
 
@@ -32,6 +33,10 @@ mdx:
 - `org.relationship.EndRelationship`
 - `org.relationship.OpenEngagement`
 - `org.relationship.CloseEngagement`
+- `org.relationship.ScopeAssignment` — The member holds the position for this relationship alone, as a seller does for one customer. The assignment must be on record and the relationship not ended.
+- `org.relationship.ScopeDecisionRight` — The right covers decisions about this relationship alone, as the right to set one customer's prices does. The right must be on record and the relationship not ended.
+- `org.relationship.ScopePolicy` — The policy binds the dealings with this relationship alone, as payment terms for one supplier do. The policy must be on record and the relationship not ended.
+- `org.relationship.LiftScope` — The subject no longer holds for this relationship alone.
 
 ## Events
 
@@ -42,12 +47,18 @@ mdx:
 - `org.relationship.RelationshipEnded`
 - `org.relationship.EngagementOpened`
 - `org.relationship.EngagementClosed`
+- `org.relationship.AssignmentScoped`
+- `org.relationship.DecisionRightScoped`
+- `org.relationship.PolicyScoped`
+- `org.relationship.ScopeLifted`
 
 ## Views
 
 - `org.relationship.Relationships`
 - `org.relationship.Engagements`
 - `org.relationship.EngagementsOfOffering`
+- `org.relationship.Scopes`
+- `org.relationship.ScopesOfRelationship`
 
 ## Errors
 
@@ -61,6 +72,13 @@ mdx:
 - `org.relationship.EngagementExists` — An engagement of this identifier exists, and nothing was opened.
 - `org.relationship.NoSuchEngagement` — No engagement of this identifier was opened.
 - `org.relationship.EngagementStateConflict` — The engagement is already closed, and nothing changed.
+- `org.relationship.RelationshipAlreadyEnded` — The relationship has ended, so nothing is scoped to it any more; nothing was recorded.
+- `org.relationship.UnknownAssignment` — The scope names an assignment nobody proposed, and nothing was recorded.
+- `org.relationship.UnknownDecisionRight` — The scope names a decision right nobody proposed, and nothing was recorded.
+- `org.relationship.UnknownPolicy` — The scope names a policy nobody drafted, and nothing was recorded.
+- `org.relationship.ScopeExists` — A scope of this identifier exists, and nothing was recorded.
+- `org.relationship.NoSuchScope` — No scope of this identifier was recorded, and nothing changed.
+- `org.relationship.ScopeStateConflict` — The scope was already lifted, and nothing changed.
 
 ## KPIs
 

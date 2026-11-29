@@ -26,6 +26,8 @@ types:
   - {name: org.shared.SkillId, kind: newtype, of: Uuid}
   - {name: org.shared.ProficiencyId, kind: newtype, of: Uuid}
   - {name: org.shared.RequirementId, kind: newtype, of: Uuid}
+  - {name: org.shared.RotationId, kind: newtype, of: Uuid}
+  - {name: org.shared.HandoverId, kind: newtype, of: Uuid}
 
   # 4 authority
   - {name: org.shared.DecisionClassId, kind: newtype, of: Uuid}
@@ -35,11 +37,13 @@ types:
   - {name: org.shared.PolicyId, kind: newtype, of: Uuid}
   - {name: org.shared.WaiverId, kind: newtype, of: Uuid}
   - {name: org.shared.GrantId, kind: newtype, of: Uuid}
+  - {name: org.shared.SignOffId, kind: newtype, of: Uuid}
 
   # 5 value
   - {name: org.shared.OfferingId, kind: newtype, of: Uuid}
   - {name: org.shared.RelationshipId, kind: newtype, of: Uuid}
   - {name: org.shared.EngagementId, kind: newtype, of: Uuid}
+  - {name: org.shared.RelationshipScopeId, kind: newtype, of: Uuid}
 
   # 6 direction
   - {name: org.shared.GoalId, kind: newtype, of: Uuid}
