@@ -798,11 +798,11 @@ file, with the code ESS printed and what was taken instead.
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under
   `blocks/scenarios/`.
-- Synthesis writes 26 scenarios that the interpreter refuses (`ESS-CF-OUTCOME`). A command that
+- Synthesis writes 32 scenarios that the interpreter refuses (`ESS-CF-OUTCOME`). A command that
   reads a related row through a stored field is arranged with the compared inputs left at their
   defaults: the chosen option is no member of the stored options, the instant is before the due
   instant, the position is not the one the work item is at. The three guards stay.
-  `blocks/known-failing.txt` names the 26 scenarios under their cause, eight hand-written
+  `blocks/known-failing.txt` names the 32 scenarios under their cause, hand-written
   scenarios under `blocks/scenarios/` reach the same outcomes, and
   `scripts/check-blocks-conform.sh` fails on a failure that is not listed and on a listed
   scenario that passes. Not held yet: a floor for the number of scenarios.
