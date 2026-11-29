@@ -1,10 +1,25 @@
 //! Every rule form and the default: one design that holds it and one that breaks it.
 
-use super::common::{design, type_doc, violated, yaml_files};
+use super::common::{design, design_with, fixtures, type_doc, violated, yaml_files};
 
 /// The fixture name of a rule form, and the rule and subject of every violation of the design
 /// that breaks it.
 const FORMS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "holders",
+        &[
+            ("keeper_does_not_audit", "safe"),
+            ("till_has_two_keepers", "safe"),
+            ("till_has_two_keepers", "till"),
+        ],
+    ),
+    (
+        "chain",
+        &[
+            ("escalation_ends_at_human", "mender"),
+            ("escalation_ends_at_human", "sorter"),
+        ],
+    ),
     (
         "parts",
         &[
@@ -48,16 +63,27 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
     ),
 ];
 
+/// The design of a form that holds or breaks it, with its assignments when it has some.
+fn form_design(form: &str, side: &str) -> orgspec::check::DesignReport {
+    let file = format!("rules/designs/{form}-{side}.yaml");
+    let assignments = format!("rules/assignments/{form}-{side}.yaml");
+    if fixtures().join(&assignments).is_file() {
+        design_with(&file, &assignments)
+    } else {
+        design(&file)
+    }
+}
+
 #[test]
 fn every_rule_form_is_held_by_one_design_and_broken_by_another() {
     for (form, expected) in FORMS {
-        let holds = design(&format!("rules/designs/{form}-holds.yaml"));
+        let holds = form_design(form, "holds");
         assert!(holds.valid, "{form}: {:#?}", holds.violations);
         assert!(holds.violations.is_empty(), "{form}");
         for (rule, _) in *expected {
             assert_eq!(holds.kpis.get(*rule), Some(&0), "{form}: kpi {rule}");
         }
-        let breaks = design(&format!("rules/designs/{form}-breaks.yaml"));
+        let breaks = form_design(form, "breaks");
         assert_eq!(
             violated(&breaks),
             *expected,
@@ -97,6 +123,28 @@ fn the_messages_say_what_was_counted() {
     assert!(depth.contains("has 3 links"), "{depth}");
     let value = message("rules/designs/value-breaks.yaml", "agent_share_bounded");
     assert_eq!(value, "`agent_share: 0.9` is above max 0.75");
+    let chain = |subject: &str| {
+        let report = design("rules/designs/chain-breaks.yaml");
+        let found = report.violations.iter().find(|v| v.subject == subject);
+        found.unwrap_or_else(|| panic!("{subject}")).message.clone()
+    };
+    assert_eq!(
+        chain("sorter"),
+        "a chain of `escalates` ends at `checker`, which matches no {block: position, held_by: human}"
+    );
+}
+
+#[test]
+fn a_chain_that_closes_a_cycle_has_no_end() {
+    use orgspec::graph::graph;
+    use orgspec::rules::chain_ends;
+    let g = graph([("a", "b"), ("b", "c"), ("c", "b"), ("d", "e")]);
+    assert_eq!(
+        chain_ends(&g, "a"),
+        Err(vec!["b".to_string(), "c".to_string()])
+    );
+    assert_eq!(chain_ends(&g, "d"), Ok(vec!["e".to_string()]));
+    assert_eq!(chain_ends(&g, "e"), Ok(vec![]));
 }
 
 #[test]
@@ -142,7 +190,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 15);
+    assert_eq!(checked, 17);
 }
 
 #[test]

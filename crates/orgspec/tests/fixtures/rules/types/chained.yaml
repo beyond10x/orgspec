@@ -1,0 +1,11 @@
+format: orgspec-type/1
+type: chained
+origin: invented
+summary: An organization whose agent-held positions escalate to humans in the end. Rule form `chain`.
+rules:
+  - id: escalation_ends_at_human
+    summary: Every chain of escalations from a position held by agents ends at a position held by humans.
+    rule: chain
+    each: { block: position, held_by: agent }
+    carries: escalates
+    ends: { block: position, held_by: human }

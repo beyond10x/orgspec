@@ -10,11 +10,12 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 2
 ---
 ## Outcome
 
-Stated in `design/organization-types.md:352` (G6, § "Gaps found by a first private type"). That text is the outcome; it is not repeated here.
+Stated in `design/organization-types.md` § "Gaps found by a first private type", entry G6. That text is the outcome; it is not repeated here.
+
 Wanted beyond that text: the checker accepts the organization or a list of parts in `convenes` (the block already allows a list), and a forum with `convenes` counts as reached.
 
 ## Acceptance

@@ -2,8 +2,8 @@
 title: "Building blocks"
 sidebar_label: "Building blocks"
 slug: "/blocks"
-description: "30 ESS domains in 13 layers. Each domain is a contract for part of an organization."
-lede: "30 ESS domains in 13 layers. Each domain is a contract for part of an organization."
+description: "31 ESS domains in 13 layers. Each domain is a contract for part of an organization."
+lede: "31 ESS domains in 13 layers. Each domain is a contract for part of an organization."
 source: "blocks/"
 source_url: "https://github.com/beyond10x/orgspec/tree/main/blocks"
 mdx:
@@ -39,6 +39,7 @@ mdx:
 
 - [org.decision](4-authority/decision.md) — Who may decide what, and what was decided.
 - [org.delegation](4-authority/delegation.md) — One position passes one class of decisions to another position, with an optional limit in money and an optional end.
+- [org.grant](4-authority/grant.md) — A membership or a position may perform one action on one resource until the grant is revoked, and the grant is reviewed at an interval.
 - [org.policy](4-authority/policy.md) — A standing rule, principle or standard for one unit's scope, and the waivers from it.
 
 ## [Layer 5 · value](5-value/index.md)

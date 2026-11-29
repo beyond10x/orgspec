@@ -38,6 +38,16 @@ const KPI_KEYS: &[&str] = &[
     "unit",
     "direction",
     "target",
+    "operator",
+    "window",
+    "aggregation",
+    "min_samples",
+    "baseline",
+    "tolerance",
+    "mode",
+    "enforce_from",
+    "inputs",
+    "guardrails",
 ];
 const EXTENSION_KEYS: &[&str] = &["domain", "extends", "path"];
 const ATTRIBUTE_KEYS: &[&str] = &["type", "required", "values", "summary"];
@@ -360,6 +370,17 @@ pub enum Form {
         limits: Limits,
         required: bool,
     },
+    Chain {
+        each: Selector,
+        carries: Vec<String>,
+        ends: Selector,
+    },
+    Holders {
+        each: Selector,
+        min: Option<u64>,
+        max: Option<u64>,
+        distinct_from: Option<Selector>,
+    },
 }
 
 impl Form {
@@ -375,6 +396,8 @@ impl Form {
             Form::Span { .. } => "span",
             Form::Depth { .. } => "depth",
             Form::Value { .. } => "value",
+            Form::Chain { .. } => "chain",
+            Form::Holders { .. } => "holders",
         }
     }
 
@@ -389,6 +412,8 @@ impl Form {
             "span" => &["each", "max", "count"],
             "depth" => &["max"],
             "value" => &["each", "field", "min", "max", "one_of", "required"],
+            "chain" => &["each", "carries", "ends"],
+            "holders" => &["each", "min", "max", "distinct_from"],
             _ => return None,
         };
         Some(keys)
@@ -402,6 +427,12 @@ impl Form {
             Form::Separate { to, .. } => to.iter().collect(),
             Form::Span { each, .. } => each.iter().collect(),
             Form::Value { each, .. } => vec![each],
+            Form::Chain { each, ends, .. } => vec![each, ends],
+            Form::Holders {
+                each,
+                distinct_from,
+                ..
+            } => std::iter::once(each).chain(distinct_from).collect(),
             Form::Restate | Form::Unknown | Form::Within { .. } | Form::Depth { .. } => vec![],
         }
     }
@@ -411,7 +442,8 @@ impl Form {
             Form::Links { carries, .. }
             | Form::Forbid { carries, .. }
             | Form::Separate { carries, .. }
-            | Form::Within { carries, .. } => carries,
+            | Form::Within { carries, .. }
+            | Form::Chain { carries, .. } => carries,
             _ => &[],
         }
     }
@@ -448,6 +480,10 @@ pub struct Kpi {
     /// None for an entry that only sets the target of a KPI of an extended type.
     pub block: Option<String>,
     pub of_kind: Option<String>,
+    /// The KPIs this one is read from.
+    pub inputs: Vec<String>,
+    /// The KPIs that must not get worse while this one is moved.
+    pub guardrails: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -540,6 +576,82 @@ fn identifier(node: &Node, at: &str) -> Result<String, String> {
     } else {
         Err(format!("{at}.id: `{id}` is not snake case"))
     }
+}
+
+pub const AGGREGATIONS: &[&str] = &[
+    "sum", "mean", "median", "p90", "p95", "p99", "min", "max", "count", "share",
+];
+pub const OPERATORS: &[&str] = &["at_least", "at_most", "above", "below", "exactly"];
+pub const MODES: &[&str] = &["report", "enforce"];
+
+/// Holds the keys that say how a KPI is read and held: its window, aggregation, minimum number
+/// of samples, the operator of its target, its baseline and tolerance, and its mode.
+fn held(node: &Node, at: &str, direction: &str) -> Result<(), String> {
+    let has = |key: &str| node.get(key).is_some();
+    if let Some(window) = node.get("window")
+        && window.as_str().and_then(duration_seconds).is_none()
+    {
+        return Err(format!("{at}.window: {}", blocks::not_a_duration()));
+    }
+    if has("aggregation") {
+        one_word(node, "aggregation", AGGREGATIONS, at)?;
+    }
+    if let Some(samples) = node.get("min_samples")
+        && !samples.as_i64().is_some_and(|n| n >= 1)
+    {
+        return Err(format!(
+            "{at}.min_samples: expected a whole number of at least 1"
+        ));
+    }
+    if has("operator") {
+        if !has("target") {
+            return Err(format!("{at}: `operator` needs a `target`"));
+        }
+        one_word(node, "operator", OPERATORS, at)?;
+    }
+    if let Some(baseline) = node.get("baseline") {
+        if !baseline.as_f64().is_some_and(f64::is_finite) {
+            return Err(format!("{at}.baseline: expected a number"));
+        }
+        if direction == "target" {
+            return Err(format!(
+                "{at}: `baseline` needs `direction: higher` or `lower`, the way it may improve"
+            ));
+        }
+    }
+    if let Some(tolerance) = node.get("tolerance") {
+        if !has("baseline") {
+            return Err(format!("{at}: `tolerance` needs a `baseline`"));
+        }
+        if !tolerance
+            .as_f64()
+            .is_some_and(|t| t.is_finite() && t >= 0.0)
+        {
+            return Err(format!("{at}.tolerance: expected a number of at least 0"));
+        }
+    }
+    if has("mode") && one_word(node, "mode", MODES, at)? == "enforce" && !has("enforce_from") {
+        return Err(format!("{at}: `mode: enforce` needs `enforce_from`"));
+    }
+    if let Some(from) = node.get("enforce_from") {
+        let day = from.scalar_text().unwrap_or_default();
+        let digits = |range: std::ops::Range<usize>| {
+            day.get(range)
+                .is_some_and(|d| d.chars().all(|c| c.is_ascii_digit()))
+        };
+        let dated = day.len() == 10
+            && digits(0..4)
+            && &day[4..5] == "-"
+            && digits(5..7)
+            && &day[7..8] == "-"
+            && digits(8..10);
+        if !dated {
+            return Err(format!(
+                "{at}.enforce_from: expected a date such as 2026-12-01"
+            ));
+        }
+    }
+    Ok(())
 }
 
 struct Reader<'a> {
@@ -777,6 +889,21 @@ impl Reader<'_> {
             "depth" => Form::Depth {
                 max: count(node, "max", at)?.ok_or_else(|| format!("{at}: missing key `max`"))?,
             },
+            "holders" => Form::Holders {
+                each: self
+                    .optional_selector(node, "each", at, &id)?
+                    .unwrap_or_default(),
+                min: count(node, "min", at)?,
+                max: count(node, "max", at)?,
+                distinct_from: self.optional_selector(node, "distinct_from", at, &id)?,
+            },
+            "chain" => Form::Chain {
+                each: self
+                    .optional_selector(node, "each", at, &id)?
+                    .unwrap_or_default(),
+                carries: carries(1)?,
+                ends: self.selector(need(node, "ends", at)?, &format!("{at}.ends"), &id, false)?,
+            },
             _ => {
                 let bound = |key: &str| -> Result<Option<Node>, String> {
                     match node.get(key) {
@@ -843,6 +970,8 @@ impl Reader<'_> {
                 id,
                 block: None,
                 of_kind: None,
+                inputs: Vec::new(),
+                guardrails: Vec::new(),
             });
         }
         string(need(node, "summary", at)?, &format!("{at}.summary"))?;
@@ -853,10 +982,19 @@ impl Reader<'_> {
             &["correctness", "completeness", "quality"],
             at,
         )?;
-        one_word(node, "direction", &["higher", "lower", "target"], at)?;
+        let direction = one_word(node, "direction", &["higher", "lower", "target"], at)?;
+        held(node, at, &direction)?;
+        let linked = |key: &str| -> Result<Vec<String>, String> {
+            node.get(key)
+                .map(|v| names(v, &format!("{at}.{key}")))
+                .transpose()
+                .map(Option::unwrap_or_default)
+        };
         Ok(Kpi {
             block: Some(string(need(node, "block", at)?, &format!("{at}.block"))?),
             of_kind: optional_string(node, "of_kind", at)?,
+            inputs: linked("inputs")?,
+            guardrails: linked("guardrails")?,
             id,
         })
     }

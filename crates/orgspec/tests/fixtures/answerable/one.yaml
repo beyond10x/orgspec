@@ -1,0 +1,25 @@
+format: orgspec-organization/1
+organization: library
+origin: invented
+parts:
+  library:   { block: organization }
+  board:     { block: unit, nature: governing, in: library }
+  desk:      { block: unit, nature: line, in: library }
+  librarian: { block: role }
+  head:      { block: position, in: desk, role: librarian }
+  clerk:     { block: position, in: desk, role: librarian }
+  weekly:    { block: forum, convenes: desk, every: 7d }
+  notes:     { block: channel, form: record, audience: internal }
+  disposal:  { block: decision_class }
+  shelving:  { block: decision_class }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: clerk, to: head, carries: hands_off, via: notes }
+  - { from: clerk, to: head, carries: reports_to }
+  - { from: head, to: disposal, carries: decides }
+  - { from: clerk, to: shelving, carries: decides }
+  - { from: weekly, to: disposal, carries: settles }
+  - { from: head, to: weekly, carries: accountable }
+  - { from: head, to: notes, carries: accountable }
+  - { from: head, to: disposal, carries: accountable }
+  - { from: clerk, to: weekly, carries: responsible }

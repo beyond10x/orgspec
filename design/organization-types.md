@@ -188,6 +188,36 @@ A value may be a list, meaning any of them. An empty selector matches every part
 - `depth`: no chain of `reports_to` is longer than `max`.
 - `value`: for each part matching `each`, the field or attribute `field` lies in `min`..`max`
   or is one of `one_of`.
+- `chain`: for each part matching `each`, every chain of links carrying `carries` that starts
+  there ends at a part matching `ends`. A chain ends at a part with no such link of its own. A
+  chain that reaches a cycle has no end and is a violation. A part with no such link starts no
+  chain; a `links` rule with `min: 1` requires one.
+- `holders`: reads the assignments document (below). For each position matching `each`, the
+  number of distinct holders lies in `min`..`max`; with `distinct_from`, a selector, no holder
+  of the position also holds another position matching it. `separate` compares parts; this
+  compares the parties that hold them, so two seats held by one party are caught. Without an
+  assignments document a `holders` rule is not read: it counts nothing, has no KPI in the
+  report, and the summary line says how many were not read.
+
+### Assignments
+
+Format `orgspec-assignments/1`. Who holds which position of one design:
+
+```yaml
+format: orgspec-assignments/1
+organization: studio
+origin: invented
+assignments:
+  - { position: lead,  holder: p1 }
+  - { position: maker, holder: p2 }
+```
+
+- `organization` is the organization of the design; a document for another one is refused.
+- A `holder` is a handle the organization chooses. The checker compares handles and reads
+  nothing else about them; the mapping to parties stays with the organization.
+- `orgspec check --assignments <file> <design>` reads it. An assignment that names no position
+  of the design is refused (`unknown_assignment`).
+- The document belongs to the restricted tier (§ "What stays private").
 
 A rule form that cannot be written with these is a reason to add a form here, in public, in
 neutral words. It is never a reason for a private escape hatch.
@@ -209,7 +239,21 @@ Default ids share one pool with rule ids.
 
 KPIs of the type: `id`, `summary`, `block`, optionally `of_kind` (a kind of that block),
 `measures` (correctness, completeness or quality), `unit`, `direction` and optionally `target`.
-A target is not a rule. A KPI over a party, a membership, an assignment or a competence is
+A target is not a rule. How a KPI is read and held, each key optional:
+
+- `window` (a duration), `aggregation` (sum, mean, median, p90, p95, p99, min, max, count,
+  share) and `min_samples` (a whole number of at least 1): a reading over fewer samples has no
+  value.
+- `operator` (at_least, at_most, above, below, exactly) compares a reading with `target`.
+- `baseline` and `tolerance`: the value the KPI may not fall back from by more than the
+  tolerance. It needs `direction: higher` or `lower`. The ratchet itself is held where readings
+  are recorded, in `org.kpi` (an objective and its baseline).
+- `mode`: `report` or `enforce`; `enforce` needs `enforce_from`, a date.
+- `inputs` and `guardrails`: other KPIs of the set this one is read from, or that must not get
+  worse while it is moved. A name that is no KPI of the set is refused (`unknown_kpi`), and so
+  is a KPI that names itself (`kpi_links_itself`).
+
+A KPI over a party, a membership, an assignment or a competence is
 refused (`kpi_over_party`).
 
 ### `extensions`
@@ -340,15 +384,15 @@ The line is between a kind of organization and one organization.
 ## Gaps found by a first private type
 
 A first organization wrote a private type and design against `orgspec-type/1` and reported these
-gaps. None is built. Each is stated without the organization.
+gaps. Each is stated without the organization. G5 is built (rule form `holders` and the
+assignments document) and left this list; the rest is not built. The planning store holds one
+story per gap (`epic:gaps-first-private-description`).
 
 - G1 `defaults`: a default adds a link out of the selected part only. Wanted: `direction: in`.
 - G2 Selectors: no key selects a part by the kind of the unit it sits in. Wanted: `in_kind`.
 - G3 `border`: no selector or rule form reads it. Wanted: a selector key `border: true|false`.
 - G4 `process`: no rule form reads `steps`. Wanted: a form that requires one step before
   another.
-- G5 Holders: no rule form reads who holds a position, and `separate` compares parts. Wanted:
-  an assignments document and a rule form `holders` (two positions not held by one party).
 - G6 `forum`: `convenes` takes one unit, and a forum that settles no class is refused as
   unreachable. A meeting of several units that only informs cannot be written.
 - G7 `value` reads the fields of a part, not of a link (`after`, `limit`, `mode`).

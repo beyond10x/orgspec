@@ -1,0 +1,5 @@
+format: orgspec-assignments/1
+organization: bakery
+origin: invented
+assignments:
+  - { position: oven, holder: h1 }

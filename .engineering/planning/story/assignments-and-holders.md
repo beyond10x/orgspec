@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:assignments-and-holders
 kind: story
-status: active
+status: implemented
 title: Assignments document and rule form holders
 summary: 'G5: orgspec-assignments/1 says who holds which position; a holders rule reads it.'
 tags:
@@ -21,14 +21,16 @@ scope:
   path: crates/orgspec/src/types.rs
 - confidence: inferred
   path: design/organization-types.md
-revision: 8
+revision: 10
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T14:38:27Z", actor: "human:operator", revision: 10, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
-Stated in `design/organization-types.md:350` (G5, § "Gaps found by a first private type").
+Stated in `design/organization-types.md` § "Gaps found by a first private type", entry G5 (built; the entry left the list).
+
 Wanted beyond that text: the rule form `holders` takes `each`, `min`, `max` and `distinct_from`.
 
 - A document of format `orgspec-assignments/1` names the design's organization and lists

@@ -2,8 +2,8 @@
 title: "KPI catalogue"
 sidebar_label: "KPI catalogue"
 slug: "/kpis-catalogue"
-description: "111 measures across the building blocks of an organization."
-lede: "111 measures across the building blocks of an organization."
+description: "113 measures across the building blocks of an organization."
+lede: "113 measures across the building blocks of an organization."
 source: "kpis/catalogue.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/kpis/catalogue.yaml"
 mdx:
@@ -606,6 +606,30 @@ Days from the last KeyResultMeasured of each key result with neither KeyResultMe
 - Measures quality over `goal`, in days.
 - Direction: lower. Status: planned. Gate: false.
 - Reads `org.goal.KeyResultAdded`, `org.goal.KeyResultMeasured`, `org.goal.KeyResultMet`, `org.goal.KeyResultMissed`.
+
+## grant
+
+[Building block](blocks/4-authority/grant.md).
+
+### grant_open_after_membership_ended
+
+Grants to a membership that were still in force when the membership ended.
+
+GrantGiven events that name a membership_id and have no GrantRevoked at or before the MembershipEnded of that membership, counted per organization_id of the MembershipEnded. A grant revoked after its membership ended counts too. Must be 0.
+
+- Measures correctness over `organization`, in count.
+- Direction: lower. Status: planned. Gate: true.
+- Reads `org.grant.GrantGiven`, `org.grant.GrantRevoked`, `org.membership.MembershipEnded`.
+
+### grant_reviewed_in_time_share
+
+Share of the grants in force whose last review is no older than their review interval.
+
+Grants with a GrantGiven and no GrantRevoked at the end of the window whose last GrantReviewed, or the GrantGiven when there is none, lies no more than its review_every before the end of the window, divided by all grants in force then. A grant belongs to the organization of its membership (MemberInvited) or of the unit of its position (PositionEstablished, PositionMoved, UnitFormed).
+
+- Measures completeness over `organization`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Reads `org.grant.GrantGiven`, `org.grant.GrantReviewed`, `org.grant.GrantRevoked`, `org.membership.MemberInvited`, `org.position.PositionEstablished`, `org.position.PositionMoved`, `org.unit.UnitFormed`.
 
 ## kpi
 

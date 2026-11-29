@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:responsibility-more-subjects
 kind: story
-status: active
+status: implemented
 title: Responsibility for forum, channel, escalation path, decision class and KPI
 summary: 'G32: A position answers for these, as for an offering or an asset.'
 tags:
@@ -19,10 +19,11 @@ scope:
   path: crates/orgspec/src/blocks.rs
 - confidence: inferred
   path: crates/orgspec/src/structure.rs
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T14:38:27Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

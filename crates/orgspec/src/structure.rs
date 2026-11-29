@@ -38,6 +38,7 @@ pub const RULES: &[&str] = &[
     "kind_block_mismatch",
     "kind_dimension_mismatch",
     "unknown_reference",
+    "unknown_assignment",
 ];
 
 struct Out(Vec<Violation>);
@@ -80,6 +81,7 @@ pub fn check(m: &Model) -> Vec<Violation> {
     escalations(m, &mut out);
     border(m, &mut out);
     unreachable(m, &mut out);
+    assigned(m, &mut out);
     out.0
 }
 
@@ -337,7 +339,9 @@ fn accountability(m: &Model, out: &mut Out) {
         }
     }
     for part in &m.design.parts {
-        if !part.block().is_some_and(|b| blocks::SUBJECTS.contains(&b)) {
+        let Some(block) = part.block() else { continue };
+        let required = blocks::SUBJECTS.contains(&block);
+        if !required && !blocks::ANSWERABLE.contains(&block) {
             continue;
         }
         let accountable: Vec<&str> = m
@@ -346,12 +350,12 @@ fn accountability(m: &Model, out: &mut Out) {
             .map(|(from, _, _)| from)
             .collect();
         match accountable.len() {
-            0 => out.add(
+            0 if required => out.add(
                 "subject_without_accountable",
                 &part.name,
                 "no `accountable` link ends here",
             ),
-            1 => {}
+            0 | 1 => {}
             n => {
                 let message = format!(
                     "{n} `accountable` links end here: from {}",
@@ -526,5 +530,25 @@ fn unreachable(m: &Model, out: &mut Out) {
             let message = "no link, no field of another part and no border entry names it";
             out.add("unreachable_parts", &part.name, message);
         }
+    }
+}
+
+/// Every assignment names a position part of the design. Holds only when assignments were read.
+fn assigned(m: &Model, out: &mut Out) {
+    let Some(assignments) = m.assignments else {
+        return;
+    };
+    let named: BTreeSet<&str> = assignments
+        .entries
+        .iter()
+        .map(|a| a.position.as_str())
+        .collect();
+    for position in named {
+        let message = match m.part(position).and_then(|p| p.block()) {
+            Some("position") => continue,
+            Some(block) => format!("an assignment names it and it is a `{block}`, not a position"),
+            None => "an assignment names it and it is no part".to_string(),
+        };
+        out.add("unknown_assignment", position, message);
     }
 }

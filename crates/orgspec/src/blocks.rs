@@ -255,6 +255,7 @@ pub const SPECIFIED: &[&str] = &[
     "decision_class",
     "delegation",
     "policy",
+    "grant",
     "offering",
     "relationship",
     "goal",
@@ -288,6 +289,10 @@ pub const SUBJECTS: &[&str] = &[
     "budget",
     "agreement",
 ];
+
+/// The blocks whose parts may have one accountable position and need none: a type that wants
+/// one says so with a `links` rule.
+pub const ANSWERABLE: &[&str] = &["forum", "channel", "decision_class"];
 
 /// What a link may carry in every design.
 pub const LINKS: &[&str] = &[
@@ -394,6 +399,37 @@ mod tests {
         assert_eq!(BLOCKS.len(), 17);
         for name in SUBJECTS {
             assert!(block(name).is_some(), "{name}");
+        }
+    }
+
+    /// Every domain of `blocks/system.yaml` but `shared` is a block a KPI may belong to: here in
+    /// `SPECIFIED`, and in the ESS enumeration `org.kpi.Block`.
+    #[test]
+    fn every_domain_is_a_specified_block_and_a_kpi_block() {
+        let system = include_str!("../../../blocks/system.yaml");
+        let kpi = include_str!("../../../blocks/12-evaluation/kpi.yaml");
+        let variants = kpi
+            .lines()
+            .skip_while(|line| line.trim() != "- name: org.kpi.Block")
+            .find_map(|line| line.trim().strip_prefix("variants: ["))
+            .and_then(|rest| rest.strip_suffix(']'))
+            .expect("org.kpi.Block lists its variants on one line");
+        let variants: Vec<&str> = variants.split(", ").collect();
+        let domains: Vec<&str> = system
+            .lines()
+            .filter_map(|line| line.strip_prefix("  - org."))
+            .filter(|domain| *domain != "shared")
+            .collect();
+        assert!(domains.len() > 1, "{domains:?}");
+        for domain in domains {
+            assert!(SPECIFIED.contains(&domain), "{domain} is not in SPECIFIED");
+            let mut chars = domain.chars();
+            let first = chars.next().map(|c| c.to_ascii_uppercase());
+            let variant: String = first.into_iter().chain(chars).collect();
+            assert!(
+                variants.contains(&variant.as_str()),
+                "{variant} is not a variant of org.kpi.Block"
+            );
         }
     }
 

@@ -1,0 +1,8 @@
+format: orgspec-assignments/1
+organization: broken-unknown_assignment
+origin: invented
+summary: "Who holds which position of organizations/broken/unknown_assignment.yaml."
+assignments:
+  - { position: lead, holder: h1 }
+  - { position: hand, holder: h2 }
+  - { position: floor, holder: h3 }

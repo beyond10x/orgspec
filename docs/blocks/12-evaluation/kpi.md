@@ -20,6 +20,9 @@ mdx:
 - `org.kpi.Posture` — A stance (explore, scale, operate) under which each KPI has a direction.
 - `org.kpi.PostureDirection` — The direction one KPI has under one posture.
 - `org.kpi.Measurement` — One value of a KPI for a design revision or an observed window.
+- `org.kpi.Objective` — How one KPI is read and held: window, aggregation, minimum number of readings, a target with an operator and its status, a baseline with its floor, and a mode.
+- `org.kpi.KpiLink` — One KPI is an input of another, or a guardrail of another.
+- `org.kpi.KpiAccountability` — The one position that answers for a KPI. Held while a position answers for it; Vacant after it was released.
 
 ## Types
 
@@ -33,6 +36,13 @@ mdx:
 - `org.kpi.Stance` — What an organization is doing with an offering: finding out whether it works, growing it, or running it. An organization that explores accepts idle capacity that one that operates does not.
 - `org.kpi.Source`
 - `org.kpi.Window`
+- `org.kpi.ObjectiveId`
+- `org.kpi.KpiLinkId`
+- `org.kpi.Aggregation` — How the readings inside one window are combined into one value.
+- `org.kpi.Operator` — How a value is compared with the target.
+- `org.kpi.TargetStatus` — What the last reading said about the target. TooFewSamples: the window held fewer readings than the objective's minimum, so the value says nothing.
+- `org.kpi.Better` — The way a baseline may move.
+- `org.kpi.LinkNature` — Input: the KPI is read from the other one. Guardrail: the other one must not get worse while this one is moved.
 
 ## Commands
 
@@ -41,6 +51,14 @@ mdx:
 - `org.kpi.CreatePosture`
 - `org.kpi.SetDirection`
 - `org.kpi.RecordMeasurement`
+- `org.kpi.SetObjective`
+- `org.kpi.MoveBaseline`
+- `org.kpi.RecordTargetStatus`
+- `org.kpi.EnforceObjective`
+- `org.kpi.RetireObjective`
+- `org.kpi.LinkKpis`
+- `org.kpi.AssignKpiAccountability`
+- `org.kpi.VacateKpiAccountability`
 
 ## Events
 
@@ -49,9 +67,20 @@ mdx:
 - `org.kpi.PostureCreated`
 - `org.kpi.DirectionSet`
 - `org.kpi.MeasurementRecorded`
+- `org.kpi.ObjectiveSet`
+- `org.kpi.BaselineMoved`
+- `org.kpi.TargetStatusRecorded`
+- `org.kpi.EnforcingStarted`
+- `org.kpi.ObjectiveRetired`
+- `org.kpi.KpisLinked`
+- `org.kpi.KpiAccountabilityAssigned`
+- `org.kpi.KpiAccountabilityVacated`
 
 ## Views
 
+- `org.kpi.Objectives`
+- `org.kpi.Links`
+- `org.kpi.Accountable`
 - `org.kpi.Kpis`
 - `org.kpi.Directions`
 - `org.kpi.Measurements`
@@ -69,6 +98,20 @@ mdx:
 - `org.kpi.WindowMissing` — An observed measurement names the window it was observed in, and nothing was recorded.
 - `org.kpi.InvalidWindow` — A window ends after it starts, and nothing was recorded.
 - `org.kpi.NoSuchRevision` — No design revision has this id, and nothing was recorded.
+- `org.kpi.NoSuchObjective` — No objective has this id, and nothing changed.
+- `org.kpi.ObjectiveExists` — The KPI already has an objective that is not retired, and nothing was set.
+- `org.kpi.RetiredObjective` — The objective is retired, and nothing changed.
+- `org.kpi.NotReporting` — Only an objective that reports can start to enforce, and nothing changed.
+- `org.kpi.TooFewSamples` — An objective reads at least one sample per window, and nothing was set.
+- `org.kpi.FloorPastBaseline` — The floor lies on the better side of the baseline, so the baseline would already break it, and nothing changed.
+- `org.kpi.BaselineWorsened` — The new baseline falls back past the floor, further than the tolerance allows, and nothing changed.
+- `org.kpi.FloorLoosened` — The new floor lies on the worse side of the old one, and nothing changed.
+- `org.kpi.NoSuchForum` — No forum has this id, so nobody would review the enforced objective, and nothing changed.
+- `org.kpi.KpiLinksItself` — A KPI is no input and no guardrail of itself, and nothing was linked.
+- `org.kpi.LinkExists` — The two KPIs are already linked this way, and nothing changed.
+- `org.kpi.KpiAlreadyAccountable` — A position already answers for this KPI, and nothing changed.
+- `org.kpi.KpiWithoutAccountable` — No position answers for this KPI, so there is nothing to release.
+- `org.kpi.PositionNotFound` — The command names a position that is not on record, and nothing changed.
 
 ## KPIs
 

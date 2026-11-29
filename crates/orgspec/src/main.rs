@@ -1,7 +1,9 @@
 //! `orgspec check` and `orgspec type check`.
 
 use clap::{Args, Parser, Subcommand};
-use orgspec::check::{DesignReport, TypeReport, check_design, check_type};
+use orgspec::assignments::Assignments;
+use orgspec::check::{DesignReport, TypeReport, check_design_with, check_type};
+use orgspec::node::{self, Node};
 use orgspec::typeset::{directory, type_dirs};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -25,7 +27,7 @@ enum Command {
     ///
     /// Exits 0 when every design is valid, 1 when a gate counts a violation or a type is
     /// refused, 2 when a document cannot be read.
-    Check(Files),
+    Check(CheckArgs),
     /// Work with organization types.
     Type {
         #[command(subcommand)]
@@ -40,6 +42,17 @@ enum TypeCommand {
     /// Exits 0 when every type is accepted, 1 when one is refused, 2 when a document cannot be
     /// read.
     Check(Files),
+}
+
+#[derive(Args)]
+struct CheckArgs {
+    /// An assignments document (orgspec-assignments/1): who holds which position. A design is
+    /// read with the document that names its organization. Without one, `holders` rules are not
+    /// read.
+    #[arg(long, value_name = "FILE")]
+    assignments: Vec<PathBuf>,
+    #[command(flatten)]
+    files: Files,
 }
 
 #[derive(Args)]
@@ -120,16 +133,44 @@ fn run(
     ExitCode::from(outcomes.iter().map(|o| o.code).max().unwrap_or(0))
 }
 
+/// The assignments document that names the organization of the design in `file`; the only one
+/// given when none names it, so that the check refuses it by name.
+fn assignments_for<'a>(file: &Path, read: &'a [Assignments]) -> Option<&'a Assignments> {
+    let organization = node::load(file).ok().and_then(|doc| {
+        doc.get("organization")
+            .and_then(Node::as_str)
+            .map(str::to_string)
+    });
+    read.iter()
+        .find(|doc| Some(&doc.organization) == organization.as_ref())
+        .or(match read {
+            [only] => Some(only),
+            _ => None,
+        })
+}
+
 fn main() -> ExitCode {
     match Cli::parse().command {
-        Command::Check(files) => run(
-            &files,
-            |file| directory(file).join("..").join("types"),
-            |file, dirs| {
-                let result = check_design(file, dirs);
-                outcome(file, result, DesignReport::exit_code, DesignReport::lines)
-            },
-        ),
+        Command::Check(args) => {
+            let mut read = Vec::new();
+            for file in &args.assignments {
+                match Assignments::load(file) {
+                    Ok(doc) => read.push(doc),
+                    Err(error) => {
+                        eprintln!("orgspec: {error}");
+                        return ExitCode::from(2);
+                    }
+                }
+            }
+            run(
+                &args.files,
+                |file| directory(file).join("..").join("types"),
+                |file, dirs| {
+                    let result = check_design_with(file, dirs, assignments_for(file, &read));
+                    outcome(file, result, DesignReport::exit_code, DesignReport::lines)
+                },
+            )
+        }
         Command::Type {
             command: TypeCommand::Check(files),
         } => run(&files, directory, |file, dirs| {

@@ -4,8 +4,10 @@ summary: >-
   Who answers for what. It is the only place that names who answers for a thing; no other block
   has an owner field. One position is accountable for a subject, and any number of positions are
   responsible for it, consulted on it or informed about it. The subject is an offering, an asset,
-  a goal, a process, a policy, a budget, an agreement, a relationship, a risk, an obligation or a
-  unit. A subject has at most one accountable position at a time.
+  a goal, a process, a policy, a budget, an agreement, a relationship, a risk, an obligation, a
+  unit, a forum, a channel, an escalation path or a decision class. A subject has at most one
+  accountable position at a time. A KPI is answered for in `org.kpi`, which lies above this
+  layer.
 
 naming:
   wire: responsibility
@@ -27,6 +29,10 @@ types:
       Risk: org.shared.RiskId
       Obligation: org.shared.ObligationId
       Unit: org.shared.UnitId
+      Forum: org.shared.ForumId
+      Channel: org.shared.ChannelId
+      EscalationPath: org.shared.EscalationPathId
+      DecisionClass: org.shared.DecisionClassId
     naming:
       summary: >-
         The thing a position answers for: exactly one of the listed blocks, named by its

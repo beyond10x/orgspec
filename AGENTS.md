@@ -33,7 +33,8 @@ This repository is public. That decides most of the rules below.
   a dependency on the domain whose entity it identifies.
 - No `owner` field on any entity. Who answers for a thing is a row of `org.responsibility`.
 - A seat is not a person. Reporting lines, decision rights and responsibilities name a
-  `PositionId`. Only `membership`, `assignment` and `competence` name a party or a membership.
+  `PositionId`. Only `membership`, `assignment`, `competence` and `grant` (a membership only,
+  never a party) name a party or a membership.
 - The field name `kind` is reserved for `Optional<org.shared.KindName>`, the kind an organization
   type gives. A block stores it and never branches on it. A block's own enumeration has another
   field name (`nature`, `basis`, `class`, `tie`, `form`, `category`, `activity`, `duty`,
@@ -71,8 +72,11 @@ This repository is public. That decides most of the rules below.
 
 - The remote is `github.com/beyond10x/orgspec`. Only the organization's bot writes a ref, and
   every commit has the bot as author and committer. Commit with
-  `b10x-gates bot -- commit -F <file>`, push with `b10x-gates bot -- push`, open a pull request
-  with `b10x-gates gh -- pr create`.
+  `b10x-gates bot -- commit -F <file>`, merge with `b10x-gates bot -- merge`, push with
+  `b10x-gates bot -- push`, open a pull request with
+  `b10x-gates gh --repository beyond10x/orgspec --policy <gates-policy>/policy.json -- pr create`.
+  `b10x-gates gh` refuses to run without `--policy` (2026-11-29); `<gates-policy>` is the private
+  policy repository the operator names.
 - `.github/workflows/shared-gates.yml` runs the organization's source gates, pinned by commit.
 - The public site uses the same Docusaurus setup as agenticspec. The shared
   `@beyond10x/docs-system` package owns the product page and documentation theme.

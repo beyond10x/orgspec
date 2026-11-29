@@ -1,0 +1,8 @@
+format: orgspec-assignments/1
+organization: bakery
+origin: invented
+assignments:
+  - { position: head, holder: h1 }
+  - { position: clerk, holder: h2 }
+  - { position: board, holder: h3 }
+  - { position: oven_room, holder: h4 }

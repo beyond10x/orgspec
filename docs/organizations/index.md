@@ -31,6 +31,7 @@ Each fixture exercises the rule in its name.
 
 - [`accountable_not_position`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/accountable_not_position.yaml)
 - [`agent_decides_only_reversible`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_decides_only_reversible.yaml)
+- [`agent_escalation_ends_at_human`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_escalation_ends_at_human.yaml)
 - [`agent_not_accountable`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_not_accountable.yaml)
 - [`agent_position_escalates`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_position_escalates.yaml)
 - [`agent_share_bounded`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_share_bounded.yaml)
@@ -80,6 +81,7 @@ Each fixture exercises the rule in its name.
 - [`steward_is_human`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/steward_is_human.yaml)
 - [`subject_with_two_accountables`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/subject_with_two_accountables.yaml)
 - [`subject_without_accountable`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/subject_without_accountable.yaml)
+- [`unknown_assignment`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_assignment.yaml)
 - [`unknown_attribute`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_attribute.yaml)
 - [`unknown_block`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_block.yaml)
 - [`unknown_carries`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_carries.yaml)

@@ -163,6 +163,7 @@ fn check_json_prints_one_object_per_file() {
     assert_eq!(
         keys,
         [
+            "assignments",
             "defaults",
             "file",
             "kpis",
@@ -172,6 +173,7 @@ fn check_json_prints_one_object_per_file() {
             "parts",
             "refusals",
             "types",
+            "unread",
             "valid",
             "violations"
         ]

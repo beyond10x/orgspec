@@ -14,6 +14,7 @@ specification:
   - 4-authority/decision.yaml
   - 4-authority/delegation.yaml
   - 4-authority/policy.yaml
+  - 4-authority/grant.yaml
   - 5-value/offering.yaml
   - 5-value/relationship.yaml
   - 6-direction/goal.yaml
@@ -52,6 +53,7 @@ scenarios:
   - scenarios/design/bakery-subject-without-accountable.yaml
   - scenarios/design/bakery-under-type.yaml
   - scenarios/design/bakery-unit-outside-organization.yaml
+  - scenarios/grant/workshop-grant-revoked.yaml
   - scenarios/policy/library-policy-adopted.yaml
   - scenarios/type/clinic-declared-twice.yaml
   - scenarios/type/clinic-gate-loosened.yaml
@@ -61,3 +63,4 @@ scenarios:
   - scenarios/work/clinic-handoff-accepted.yaml
   - scenarios/work/clinic-handoff-work-item-closed.yaml
   - scenarios/work/clinic-handoff-work-item-moved.yaml
+  - scenarios/kpi/library-objective-ratchet.yaml

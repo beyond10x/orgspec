@@ -58,6 +58,7 @@
       "items": [
         "docs/blocks/4-authority/decision",
         "docs/blocks/4-authority/delegation",
+        "docs/blocks/4-authority/grant",
         "docs/blocks/4-authority/policy"
       ],
       "label": "Layer 4 · authority",

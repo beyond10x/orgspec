@@ -51,6 +51,15 @@ kpis:
     unit: loans
     direction: higher
     target: 400
+    operator: at_least
+    window: 7d
+    aggregation: sum
+    min_samples: 4
+    baseline: 350
+    tolerance: 10
+    mode: enforce
+    enforce_from: 2026-12-01
+    guardrails: [catalogued_share]
   - id: catalogued_share
     summary: Share of rare books with a catalogue entry.
     block: asset
@@ -58,6 +67,8 @@ kpis:
     measures: completeness
     unit: share
     direction: higher
+    inputs: [loans_per_week]
+    mode: report
 extensions:
   - domain: library.loan
     extends: work

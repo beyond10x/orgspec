@@ -87,6 +87,25 @@ pub fn apply_defaults(m: &mut Model) -> BTreeMap<String, Vec<String>> {
     added
 }
 
+/// The ends of the chains that start at `start`: the names reached over one edge or more that
+/// have no edge of their own, sorted. Fails with the names on a cycle a chain reaches, sorted:
+/// such a chain has no end.
+pub fn chain_ends(graph: &graph::Graph, start: &str) -> Result<Vec<String>, Vec<String>> {
+    let reached = graph::reach(graph, start);
+    let looping: Vec<String> = reached
+        .iter()
+        .filter(|name| graph::reach(graph, name).contains(*name))
+        .cloned()
+        .collect();
+    if !looping.is_empty() {
+        return Err(looping);
+    }
+    Ok(reached
+        .into_iter()
+        .filter(|name| graph.get(name).is_none_or(Vec::is_empty))
+        .collect())
+}
+
 fn count_fault(n: u64, min: Option<u64>, max: Option<u64>) -> Option<String> {
     match (min, max) {
         (Some(min), _) if n < min => Some(format!("fewer than min {min}")),
@@ -295,6 +314,75 @@ pub fn check(m: &Model) -> Vec<Violation> {
                             "its chain of `reports_to` has {depth} links, more than max {max}"
                         );
                         add(name, message);
+                    }
+                }
+            }
+            Form::Chain {
+                each,
+                carries,
+                ends,
+            } => {
+                let graph = graph::graph(
+                    carrying(carries)
+                        .into_iter()
+                        .map(|(from, to, _)| (from.name.as_str(), to.name.as_str())),
+                );
+                let what = carries.join(" or ");
+                for part in parts.iter().filter(|p| matches(m, each, p)) {
+                    match chain_ends(&graph, &part.name) {
+                        Err(looping) => add(
+                            &part.name,
+                            format!(
+                                "a chain of `{what}` closes a cycle through {}",
+                                looping.join(", ")
+                            ),
+                        ),
+                        Ok(found) => {
+                            for end in found {
+                                if m.part(&end).is_some_and(|p| matches(m, ends, p)) {
+                                    continue;
+                                }
+                                let message = format!(
+                                    "a chain of `{what}` ends at `{end}`, which matches no {}",
+                                    ends.text()
+                                );
+                                add(&part.name, message);
+                            }
+                        }
+                    }
+                }
+            }
+            Form::Holders {
+                each,
+                min,
+                max,
+                distinct_from,
+            } => {
+                let Some(assignments) = m.assignments else {
+                    continue;
+                };
+                let held = assignments.holders();
+                let none = BTreeSet::new();
+                let holders_of = |name: &str| held.get(name).unwrap_or(&none);
+                for part in parts.iter().filter(|p| matches(m, each, p)) {
+                    let holders = holders_of(&part.name);
+                    if let Some(fault) = count_fault(holders.len() as u64, *min, *max) {
+                        let message = format!("has {} holder(s), {fault}", holders.len());
+                        add(&part.name, message);
+                    }
+                    let Some(apart) = distinct_from else { continue };
+                    for other in parts.iter().filter(|o| o.name != part.name) {
+                        if !matches(m, apart, other) {
+                            continue;
+                        }
+                        for holder in holders.intersection(holders_of(&other.name)) {
+                            let message = format!(
+                                "holder `{holder}` also holds `{}`, which matches {}",
+                                other.name,
+                                apart.text()
+                            );
+                            add(&part.name, message);
+                        }
                     }
                 }
             }

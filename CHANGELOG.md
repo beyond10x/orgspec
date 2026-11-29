@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+- Block `grant` (`org.grant`): a membership or a position is given an action on a resource,
+  reviewed and revoked. The KPI catalogue counts grants still open after their membership ended.
+- `orgspec check --assignments <file>` reads who holds which position
+  (`orgspec-assignments/1`). Rule form `holders` (`each`, `min`, `max`, `distinct_from`)
+  separates duties by holder; structural rule `unknown_assignment`.
+- Rule form `chain`: every chain of a link from a selected part ends at a part matching `ends`.
+  Type `agent-operated` adds `agent_escalation_ends_at_human`.
+- A forum, a channel and a decision class have at most one accountable position.
+  `org.responsibility` answers for forums, channels, escalation paths and decision classes;
+  `org.kpi` holds the position that answers for a KPI.
+- KPI objectives: a type KPI takes `window`, `aggregation`, `min_samples`, `operator`,
+  `baseline`, `tolerance`, `mode`, `enforce_from`, `inputs` and `guardrails`; `org.kpi` holds an
+  objective whose baseline may not fall back past its floor, enforced under a reviewing forum.
+
 - Example pages can run decision experiments. Compare the baseline and each variant
   under the same load, plot their daily KPIs and inspect the whole-run median latency.
 

@@ -44,6 +44,13 @@ rules:
     direction: out
     min: 1
 
+  - id: agent_escalation_ends_at_human
+    summary: Every chain of escalations from a position that agents hold ends at a position held by humans.
+    rule: chain
+    each: { block: position, held_by: [agent, mixed] }
+    carries: escalates
+    ends: { block: position, held_by: human }
+
   - id: agent_share_bounded
     summary: At most three in four seats of a mixed position are held by agents.
     rule: value

@@ -27,6 +27,7 @@ Extends `base`.
 - `agent_decides_only_reversible` — A position held only by agents decides no irreversible decision class.
 - `agent_not_accountable` — A position held only by agents is accountable for nothing.
 - `agent_position_escalates` — Every position that agents hold has somewhere to escalate to.
+- `agent_escalation_ends_at_human` — Every chain of escalations from a position that agents hold ends at a position held by humans.
 - `agent_share_bounded` — At most three in four seats of a mixed position are held by agents.
 - `steward_is_human` — A steward position is held by humans.
 - `agent_span_bounded` — A steward answers for at most twelve positions.

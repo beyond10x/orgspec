@@ -436,6 +436,30 @@ kpis:
     reads: [org.delegation.DelegationGranted, org.delegation.DelegationRevoked, org.delegation.DelegationExpired]
     status: planned
 
+  - id: grant_open_after_membership_ended
+    block: grant
+    measures: correctness
+    over: organization
+    unit: count
+    summary: Grants to a membership that were still in force when the membership ended.
+    how: GrantGiven events that name a membership_id and have no GrantRevoked at or before the MembershipEnded of that membership, counted per organization_id of the MembershipEnded. A grant revoked after its membership ended counts too. Must be 0.
+    direction: lower
+    gate: true
+    reads: [org.grant.GrantGiven, org.grant.GrantRevoked, org.membership.MembershipEnded]
+    status: planned
+
+  - id: grant_reviewed_in_time_share
+    block: grant
+    measures: completeness
+    over: organization
+    unit: share
+    summary: Share of the grants in force whose last review is no older than their review interval.
+    how: Grants with a GrantGiven and no GrantRevoked at the end of the window whose last GrantReviewed, or the GrantGiven when there is none, lies no more than its review_every before the end of the window, divided by all grants in force then. A grant belongs to the organization of its membership (MemberInvited) or of the unit of its position (PositionEstablished, PositionMoved, UnitFormed).
+    direction: higher
+    gate: false
+    reads: [org.grant.GrantGiven, org.grant.GrantReviewed, org.grant.GrantRevoked, org.membership.MemberInvited, org.position.PositionEstablished, org.position.PositionMoved, org.unit.UnitFormed]
+    status: planned
+
   - id: policy_adopted_without_decision
     block: policy
     measures: correctness

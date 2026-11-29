@@ -10,11 +10,12 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 2
 ---
 ## Outcome
 
-Stated in `design/organization-types.md:347` (G3, § "Gaps found by a first private type"). That text is the outcome; it is not repeated here.
+Stated in `design/organization-types.md` § "Gaps found by a first private type", entry G3. That text is the outcome; it is not repeated here.
+
 Wanted beyond that text: the key is usable in `forbid` and `value`.
 
 ## Acceptance
