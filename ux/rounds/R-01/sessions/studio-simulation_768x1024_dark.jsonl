@@ -1,0 +1,21 @@
+{"type":"header","scenario":"studio-simulation@768x1024/dark","task":"studio-simulation","goal":"Simulate the studio's decision queue and read how many requests completed.","anchor":false,"viewport":"768x1024","theme":"dark","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":440,"type":"start","path":"/orgspec/"}
+{"t":1265,"type":"moment","n":0,"label":"start","reading":155}
+{"t":1278,"type":"look","target":"Example designs","glance":1}
+{"t":1325,"type":"act","control":"Example designs","role":"link"}
+{"t":2419,"type":"moment","n":1,"label":"after Example designs","reading":185}
+{"t":2434,"type":"look","target":"studio","glance":1}
+{"t":2462,"type":"act","control":"studio","role":"link"}
+{"t":3453,"type":"moment","n":2,"label":"after studio","reading":96}
+{"t":3462,"type":"look","target":"Run simulation","glance":1}
+{"t":3487,"type":"act","control":"Run simulation","role":"button"}
+{"t":4437,"type":"moment","n":3,"label":"after Run simulation","reading":100}
+{"t":4446,"type":"look","target":"Finish run","glance":1}
+{"t":4463,"type":"act","control":"Finish run","role":"button"}
+{"t":5396,"type":"moment","n":4,"label":"after Finish run","reading":104}
+{"t":5426,"type":"scroll","target":"Completed"}
+{"t":5468,"type":"look","target":"Completed","glance":3,"scrolls":1}
+{"t":6277,"type":"moment","n":5,"label":"truth in view","reading":198}
+{"t":6278,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":41,"reason":""}
+{"type":"metrics","screen_only.actions":4,"screen_only.looks":6,"screen_only.steers":0,"screen_only.time_to_act_steps.max":2,"glance_cost.median":1,"glance_cost.p95":3,"layout_shift.per_minute":0.0002,"reading_load.max":198,"reading_load.median":129.5,"keyboard.actions":41}

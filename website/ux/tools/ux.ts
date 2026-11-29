@@ -340,7 +340,8 @@ async function round(nArg: string | undefined): Promise<number> {
   }
   const failedMeasured = tasks.filter(t => !t.gating && !t.info?.completed);
   if (failedMeasured.length) { L.push(''); for (const t of failedMeasured) L.push(`- ${t.id}: ${t.info?.reason}`); }
-  L.push('', '## Pages', '', `${Object.keys(pages).length} pages of the sitemap. Pages with a count above 0 (gating viewports summed; measured-only viewports prefixed \`measured.\`):`, '');
+  const gatingPages = rs.filter(p => p.kind === 'page' && p.gating).length;
+  L.push('', '## Pages', '', `${gatingPages} pages of the sitemap, ${Object.keys(pages).length - gatingPages} measured-only page records (\`<page>@<viewport>\`). Records with a count above 0; a gating record sums both gating viewports and both themes:`, '');
   L.push('| page | counts |', '|---|---|');
   let anyPage = false;
   for (const p of Object.keys(pages).sort()) {
