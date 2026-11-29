@@ -21,14 +21,15 @@ scope:
   path: crates/orgspec/src/types.rs
 - confidence: inferred
   path: design/organization-types.md
-revision: 8
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 
-Stated in `design/organization-types.md:350` (G5, § "Gaps found by a first private type").
+Stated in `design/organization-types.md` § "Gaps found by a first private type", entry G5 (built; the entry left the list).
+
 Wanted beyond that text: the rule form `holders` takes `each`, `min`, `max` and `distinct_from`.
 
 - A document of format `orgspec-assignments/1` names the design's organization and lists

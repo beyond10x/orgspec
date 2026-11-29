@@ -10,11 +10,12 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 2
 ---
 ## Outcome
 
-Stated in `design/organization-types.md:348` (G4, § "Gaps found by a first private type"). That text is the outcome; it is not repeated here.
+Stated in `design/organization-types.md` § "Gaps found by a first private type", entry G4. That text is the outcome; it is not repeated here.
+
 Wanted beyond that text: per matched process, a step of a given `activity` and role selector comes before another.
 
 ## Acceptance
