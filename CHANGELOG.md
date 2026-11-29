@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 - Block `change` (`org.change`): a reorganization as the typed moves between two revisions of
   one design (add or remove a part or a link, re-home a part, change who holds a position, set a
   field, re-link a link, put a part on the border or take it off), each in a step; a change is

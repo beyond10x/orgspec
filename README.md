@@ -21,13 +21,13 @@ checker, public types, and invented designs you can check immediately. The
 [getting started guide](https://beyond10x.github.io/orgspec/docs/getting-started) lists the
 Linux, macOS, and Windows archives.
 
-This example downloads release 0.1.0 for Linux x86_64 with musl into a fresh directory:
+This example downloads release 0.2.0 for Linux x86_64 with musl into a fresh directory:
 
 ~~~sh
 cd "$(mktemp -d)"
-bundle=orgspec-0.1.0-x86_64-unknown-linux-musl
+bundle=orgspec-0.2.0-x86_64-unknown-linux-musl
 archive="$bundle.tar.gz"
-release=https://github.com/beyond10x/orgspec/releases/download/0.1.0
+release=https://github.com/beyond10x/orgspec/releases/download/0.2.0
 
 curl --fail-early -fLO "$release/$archive" -fLO "$release/SHA256SUMS" &&
 awk -v archive="$archive" '$2 == archive' SHA256SUMS | sha256sum --check --strict - &&
@@ -60,13 +60,13 @@ The first two commands exit 0. The last exits 1 and names the rule
   open-source project, a product company, a shop run mostly by agents, a design agency and a
   town office. All invented.
   [Example designs](https://beyond10x.github.io/orgspec/docs/organizations)
-- **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`. Not yet released:
+- **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`.
   `orgspec change` prints the moves between two revisions of a design in an order in which
   every intermediate design passes the check, or names the rule that blocks it.
   `orgspec simulate` runs the decision-queue model of the example pages on two or more designs
   under one load and prints one column per design, one row per KPI. `--decision <class>` picks
   the route, `--requests-per-day`, `--handling-minutes`, `--days` and `--seed` set the load,
-  and one seed gives the same output. `cargo run -- simulate organizations/clinic.yaml
+  and one seed gives the same output: `orgspec simulate organizations/clinic.yaml
   organizations/studio.yaml --decision medication --decision priority`.
 - **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
   [KPI catalogue](https://beyond10x.github.io/orgspec/docs/kpis-catalogue)
