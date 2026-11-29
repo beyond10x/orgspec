@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,
+  with a budget and a period that ends; opened, re-budgeted while open, and delivered or
+  stopped. Three KPIs in the catalogue.
+- Block `capacity` (`org.capacity`, layer 7): the hours a position's holders have for a period
+  and their allocations to an initiative or to running work. An allocation whose stated running
+  total is above the capacity's hours is refused (`OverAllocated`). Three KPIs in the catalogue.
+- `org.change`: a move names the initiative that carries it and the capacity it needs, with the
+  hours (`initiative_id`, `capacity_id`, `needs_hours` on `ListMove`, the move, `MoveListed`
+  and the `Moves` view). The KPI `change_moves_carried_share` reads them.
+- Selector key `border: true|false`: picks the parts the design's `border` lists, or those it
+  does not. It works in every selector, `forbid` and `value` included.
+- Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
+  `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
+  `role_kind`.
+- A design lists dated `exceptions` from rules of its types (`rule`, `subject`, `reason`,
+  `expires`). A violation an unexpired exception covers is excepted: listed, not gated, and
+  counted in the summary line and under `excepted` in `--json`. An expired exception counts as
+  none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
+  part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+
 ## [0.2.0] - 2026-11-29
 
 - Block `change` (`org.change`): a reorganization as the typed moves between two revisions of

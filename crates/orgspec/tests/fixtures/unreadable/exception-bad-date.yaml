@@ -1,0 +1,7 @@
+format: orgspec-organization/1
+organization: library
+origin: invented
+parts:
+  library: { block: organization }
+exceptions:
+  - { rule: unreachable_parts, subject: library, reason: A date with no such day., expires: 2026-02-30 }

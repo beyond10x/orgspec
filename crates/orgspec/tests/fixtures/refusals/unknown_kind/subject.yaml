@@ -10,6 +10,11 @@ rules:
     rule: parts
     match: { kind: wing }
     max: 4
+  - id: tour_reviewed
+    summary: A step matcher names a kind outside the set.
+    rule: steps
+    first: { activity: review, role_kind: curator }
+    then: { activity: decide }
 defaults:
   - id: guide_answers
     summary: A guide answers to the curator of the unit.

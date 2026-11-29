@@ -1,0 +1,21 @@
+format: orgspec-organization/1
+organization: bakery
+origin: invented
+summary: Valid except that two exceptions name no rule of a type, one of them a structural rule.
+parts:
+  bakery:  { block: organization }
+  board:   { block: unit, nature: governing, in: bakery }
+  kitchen: { block: unit, nature: line, in: bakery }
+  baker:   { block: role }
+  head:    { block: position, in: kitchen, role: baker }
+links:
+  - { from: head, to: board, carries: reports_to }
+exceptions:
+  - rule: oven_serviced
+    subject: head
+    reason: Names a rule that no type of the design declares.
+    expires: 2026-12-31
+  - rule: unreachable_parts
+    subject: head
+    reason: Names a structural rule, which no exception lifts.
+    expires: 2026-12-31

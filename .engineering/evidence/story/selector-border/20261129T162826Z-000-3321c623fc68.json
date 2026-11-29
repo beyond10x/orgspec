@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T16:28:26Z",
+  "actor": "human:operator",
+  "artifact": "story:selector-border",
+  "kind": "story",
+  "revision": 5,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on the build node, branch feat/gaps-batch3 at e876a6d8beece6fb897f7a835eb0d2a8ee53e321, ess 0.99.2: exit 0 in 117 s, 103 tests, 979 scenarios, 0 unlisted failures"
+  }
+}

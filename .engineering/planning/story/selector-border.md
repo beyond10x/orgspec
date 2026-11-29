@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:selector-border
 kind: story
-status: draft
+status: implemented
 title: Selector key border
 summary: 'G3: Select parts by whether the design''s border lists them.'
 tags:
@@ -10,7 +10,16 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 2
+scope:
+- confidence: cited
+  path: crates/orgspec/src/rules.rs
+- confidence: cited
+  path: crates/orgspec/src/types.rs
+revision: 6
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T16:11:09Z", actor: "human:operator", revision: 3}
+- {from: "proposed", to: "active", at: "2026-11-29T16:11:09Z", actor: "human:operator", revision: 4}
+- {from: "active", to: "implemented", at: "2026-11-29T16:28:26Z", actor: "human:operator", revision: 6, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

@@ -15,6 +15,8 @@ summary: >-
   another field of a part, add or remove a link, re-link a link to another target, put a part on
   the border or take it off. Each move belongs to a step; a change is ordered when every design
   between its steps passes the rules, and blocked, naming the rule, when no such order exists.
+  A move names the initiative that carries it and the capacity it needs, with the hours it takes
+  from that capacity.
 
 naming:
   wire: change
@@ -78,6 +80,12 @@ entities:
   #   `dimensions`;
   #   RelinkLink: `from_part`, `to_part`, `carries` and `new_to`;
   #   PutOnBorder, TakeOffBorder: `part`.
+  # Every move may name the initiative that carries it (`initiative_id`) and the capacity it
+  # needs: a capacity of org.capacity (`capacity_id`) and the hours it takes from it
+  # (`needs_hours`), both or neither. Both must be on record.
+  # UNMAPPED: that the hours a move needs fit into the hours allocated from its capacity to its
+  # initiative needs a sum over moves and allocations; a guard does no arithmetic and counts no
+  # rows. Taken: the need is stored as given; the KPI `change_moves_carried_share` reads it.
   # UNMAPPED: "a step holds the moves that pass only together" (an added part and the links that
   # name it). A guard counts no rows and reads no other move. Taken: `step` is stored as given;
   # OrderChange refuses a change while one of its moves has no step.
@@ -105,9 +113,21 @@ entities:
       - {name: carries, type: Optional<org.shared.Name>}
       - {name: new_to, type: Optional<org.shared.Name>}
       - {name: dimensions, type: List<org.design.Dimension>}
+      - name: initiative_id
+        type: Optional<org.shared.InitiativeId>
+        summary: The initiative that carries the move.
+      - name: capacity_id
+        type: Optional<org.shared.CapacityId>
+        summary: The capacity whose hours the move needs.
+      - name: needs_hours
+        type: Optional<Integer>
+        summary: The whole hours the move needs from that capacity.
       - {name: listed_at, type: Timestamp}
     invariants:
       - number >= 1
+    relations:
+      - {name: initiative, kind: references, target: org.initiative.Initiative, cardinality: one, via: initiative_id}
+      - {name: capacity, kind: references, target: org.capacity.Capacity, cardinality: one, via: capacity_id}
     lifecycle:
       initial: Listed
       states: [Listed]
@@ -123,11 +143,15 @@ errors:
   - name: org.change.ChangeNotDrafted
     summary: The change is ordered or blocked, so it takes no move and no second outcome; nothing changed.
   - name: org.change.InvalidNumber
-    summary: A move's number and step are at least 1, and nothing was listed.
+    summary: A move's number and step, and the hours it needs, are at least 1, and nothing was listed.
   - name: org.change.MoveNumberTaken
     summary: The change already has a move of this number, and nothing was listed.
   - name: org.change.MoveIncomplete
-    summary: The move lacks a field its operation needs (a part, a holder, a link's from, to and carries, a new target), and nothing was listed.
+    summary: The move lacks a field its operation needs (a part, a holder, a link's from, to and carries, a new target), or names a capacity without the hours it needs or hours without a capacity, and nothing was listed.
+  - name: org.change.NoSuchInitiative
+    summary: The move names an initiative nobody opened, and nothing was listed.
+  - name: org.change.NoSuchCapacity
+    summary: The move names a capacity nobody declared, and nothing was listed.
   - name: org.change.EmptyChange
     summary: The change has no move, so there is nothing to order; nothing changed.
   - name: org.change.MoveWithoutStep
@@ -146,6 +170,9 @@ events:
       - {name: change_id, type: org.shared.ChangeId}
       - {name: number, type: Integer}
       - {name: operation, type: org.change.Operation}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: capacity_id, type: Optional<org.shared.CapacityId>}
+      - {name: needs_hours, type: Optional<Integer>}
       - {name: at, type: Timestamp}
   - name: org.change.ChangeOrdered
     fields:
@@ -212,6 +239,9 @@ commands:
       - {name: carries, type: Optional<org.shared.Name>}
       - {name: new_to, type: Optional<org.shared.Name>}
       - {name: dimensions, type: List<org.design.Dimension>}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: capacity_id, type: Optional<org.shared.CapacityId>}
+      - {name: needs_hours, type: Optional<Integer>}
       - {name: at, type: Timestamp}
     outcomes:
       - name: invalid-number
@@ -256,9 +286,33 @@ commands:
             - operation == RelinkLink
             - not defined(new_to)
         error: org.change.MoveIncomplete
+      - name: invalid-hours
+        when:
+          all:
+            - defined(needs_hours)
+            - needs_hours < 1
+        error: org.change.InvalidNumber
+      - name: capacity-incomplete
+        when:
+          all:
+            - defined(capacity_id)
+            - not defined(needs_hours)
+        error: org.change.MoveIncomplete
+      - name: hours-incomplete
+        when:
+          all:
+            - defined(needs_hours)
+            - not defined(capacity_id)
+        error: org.change.MoveIncomplete
       - name: no-such-change
         when_related: {via: input.change_id, exists: false}
         error: org.change.NoSuchChange
+      - name: no-such-initiative
+        when_related: {via: input.initiative_id, exists: false}
+        error: org.change.NoSuchInitiative
+      - name: no-such-capacity
+        when_related: {via: input.capacity_id, exists: false}
+        error: org.change.NoSuchCapacity
       - name: change-not-drafted
         when_related: {via: input.change_id, predicate: state != Drafted}
         error: org.change.ChangeNotDrafted
@@ -288,6 +342,9 @@ commands:
           carries: input.carries
           new_to: input.new_to
           dimensions: input.dimensions
+          initiative_id: input.initiative_id
+          capacity_id: input.capacity_id
+          needs_hours: input.needs_hours
           listed_at: input.at
         emits: [org.change.MoveListed]
         payload:
@@ -296,6 +353,9 @@ commands:
             change_id: input.change_id
             number: input.number
             operation: input.operation
+            initiative_id: input.initiative_id
+            capacity_id: input.capacity_id
+            needs_hours: input.needs_hours
             at: input.at
 
   # An order was found: every design between two steps passes the rules of the design's types.
@@ -410,3 +470,6 @@ views:
       - {name: carries, type: Optional<org.shared.Name>}
       - {name: new_to, type: Optional<org.shared.Name>}
       - {name: dimensions, type: List<org.design.Dimension>}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: capacity_id, type: Optional<org.shared.CapacityId>}
+      - {name: needs_hours, type: Optional<Integer>}

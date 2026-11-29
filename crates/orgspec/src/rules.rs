@@ -8,26 +8,48 @@ use crate::node::Node;
 use crate::types::{Direction, Form, Same, Scope, Selector};
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Whether the part is of a kind in `wanted`, or of a kind that refines one.
+fn of_kind(m: &Model, part: &Part, wanted: &[Node]) -> bool {
+    m.kinds(part)
+        .iter()
+        .any(|kind| wanted.iter().any(|w| w.text() == kind.name))
+}
+
+/// Whether `role` names a role part of a kind in `wanted`.
+fn role_of_kind(m: &Model, role: Option<String>, wanted: &[Node]) -> bool {
+    role.and_then(|role| m.part(&role))
+        .is_some_and(|role| role.block() == Some("role") && of_kind(m, role, wanted))
+}
+
 /// Whether the selector picks the part: every term matches.
 pub fn matches(m: &Model, selector: &Selector, part: &Part) -> bool {
-    let of_kind = |part: &Part, wanted: &[Node]| {
-        m.kinds(part)
-            .iter()
-            .any(|kind| wanted.iter().any(|w| w.text() == kind.name))
-    };
     selector
         .terms
         .iter()
         .all(|(key, wanted)| match key.as_str() {
-            "kind" => of_kind(part, wanted),
-            "role_kind" => m
-                .text(part, "role")
-                .and_then(|role| m.part(&role))
-                .is_some_and(|role| role.block() == Some("role") && of_kind(role, wanted)),
+            "kind" => of_kind(m, part, wanted),
+            "role_kind" => role_of_kind(m, m.text(part, "role"), wanted),
+            "border" => {
+                let listed = m.design.border.contains(&part.name);
+                wanted.iter().any(|w| w.as_bool() == Some(listed))
+            }
             field => m.value(part, field).is_some_and(|value| match &value {
                 Node::Seq(items) => items.iter().any(|i| wanted.iter().any(|w| w.same(i))),
                 one => wanted.iter().any(|w| w.same(one)),
             }),
+        })
+}
+
+/// Whether a matcher of steps picks the step of a process: every term matches. `role` is the
+/// name of the step's role part, `role_kind` the kind of that part.
+fn step_matches(m: &Model, matcher: &Selector, step: &Node) -> bool {
+    let named = |key: &str| step.get(key).and_then(Node::scalar_text);
+    matcher
+        .terms
+        .iter()
+        .all(|(key, wanted)| match key.as_str() {
+            "role_kind" => role_of_kind(m, named("role"), wanted),
+            key => named(key).is_some_and(|value| wanted.iter().any(|w| w.text() == value)),
         })
 }
 
@@ -383,6 +405,30 @@ pub fn check(m: &Model) -> Vec<Violation> {
                             );
                             add(&part.name, message);
                         }
+                    }
+                }
+            }
+            Form::Steps { each, first, then } => {
+                let processes = parts
+                    .iter()
+                    .filter(|p| p.block() == Some("process") && matches(m, each, p));
+                for process in processes {
+                    let Some(Node::Seq(steps)) = process.get("steps") else {
+                        continue;
+                    };
+                    for (at, step) in steps.iter().enumerate() {
+                        let preceded = steps[..at].iter().any(|s| step_matches(m, first, s));
+                        if preceded || !step_matches(m, then, step) {
+                            continue;
+                        }
+                        let name = step.get("name").map_or("?".to_string(), Node::text);
+                        let message = format!(
+                            "step {} `{name}` matches {} and no step before it matches {}",
+                            at + 1,
+                            then.text(),
+                            first.text()
+                        );
+                        add(&process.name, message);
                     }
                 }
             }

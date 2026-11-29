@@ -452,6 +452,36 @@ fn change_names_the_rule_that_blocks_when_no_order_exists() {
 }
 
 #[test]
+fn change_holds_each_design_to_the_exceptions_of_its_day() {
+    let run = |today: &str| {
+        orgspec(&[
+            "change",
+            "--type-path",
+            "exceptions/types",
+            "--today",
+            today,
+            "change/excepted/from.yaml",
+            "change/excepted/to.yaml",
+        ])
+    };
+    let out = run("2026-06-30");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let out = run("2027-01-01");
+    assert_eq!(out.status.code(), Some(1));
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        text.contains("blocked: agent_decides_only_reversible sorter->disposal:decides"),
+        "{text}"
+    );
+}
+
+#[test]
 fn change_orders_the_largest_example_within_its_bound() {
     let from = repository().join("organizations/notes-company.yaml");
     let to = fixtures().join("change/examples/notes-company-reorganized.yaml");

@@ -84,7 +84,8 @@
     {
       "collapsed": true,
       "items": [
-        "docs/blocks/6-direction/goal"
+        "docs/blocks/6-direction/goal",
+        "docs/blocks/6-direction/initiative"
       ],
       "label": "Layer 6 · direction",
       "link": {
@@ -97,7 +98,8 @@
       "collapsed": true,
       "items": [
         "docs/blocks/7-resources/asset",
-        "docs/blocks/7-resources/budget"
+        "docs/blocks/7-resources/budget",
+        "docs/blocks/7-resources/capacity"
       ],
       "label": "Layer 7 · resources",
       "link": {

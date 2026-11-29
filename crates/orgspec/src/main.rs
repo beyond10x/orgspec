@@ -2,7 +2,7 @@
 
 use clap::{Args, Parser, Subcommand};
 use orgspec::assignments::Assignments;
-use orgspec::check::{self, DesignReport, TypeReport, Violation, check_design_with, check_type};
+use orgspec::check::{self, DesignReport, TypeReport, Violation, check_design_on, check_type};
 use orgspec::design::{Design, Model};
 use orgspec::node::{self, Node};
 use orgspec::typeset::{TypePath, directory, type_dirs};
@@ -114,6 +114,10 @@ struct CheckArgs {
     /// read.
     #[arg(long, value_name = "FILE")]
     assignments: Vec<PathBuf>,
+    /// The day the exceptions of a design are read on, YYYY-MM-DD [default: today by the system
+    /// clock, in UTC]. An exception holds through the day it expires.
+    #[arg(long, value_name = "DATE", value_parser = day)]
+    today: Option<String>,
     #[command(flatten)]
     files: Files,
 }
@@ -138,6 +142,9 @@ struct ChangeArgs {
     /// and the directory `types` beside the first design's directory.
     #[arg(long = "type-path", value_name = "DIR")]
     type_path: Vec<PathBuf>,
+    /// The day the exceptions of the designs are read on, as for `orgspec check`.
+    #[arg(long, value_name = "DATE", value_parser = day)]
+    today: Option<String>,
     /// Print one JSON object: the moves, the steps or the rules that block.
     #[arg(long)]
     json: bool,
@@ -174,12 +181,14 @@ fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
         ));
     }
     let set = &resolution.set;
+    let today = args.today.clone().unwrap_or_else(check::today);
     let gated = |doc: &Node| -> Vec<Violation> {
         match Design::read(doc) {
             Ok(design) => {
                 let mut model = Model::new(&design, set);
                 let (_, found) = check::violations(&mut model);
-                found.into_iter().filter(|v| v.gate).collect()
+                let (kept, _) = check::except(&model, found, &today);
+                kept.into_iter().filter(|v| v.gate).collect()
             }
             Err(message) => vec![Violation {
                 rule: "unreadable".to_string(),
@@ -211,6 +220,15 @@ fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
         }
     }
     Ok(ExitCode::from(plan.exit_code()))
+}
+
+/// Reads the value of `--today`.
+fn day(text: &str) -> Result<String, String> {
+    if check::is_day(text) {
+        Ok(text.to_string())
+    } else {
+        Err("expected a date such as 2026-12-31".to_string())
+    }
 }
 
 /// What one file came to: its exit code, its lines and its JSON object.
@@ -296,6 +314,7 @@ fn assignments_for<'a>(file: &Path, read: &'a [Assignments]) -> Option<&'a Assig
 fn main() -> ExitCode {
     match Cli::parse().command {
         Command::Check(args) => {
+            let today = args.today.clone().unwrap_or_else(check::today);
             let mut read = Vec::new();
             for file in &args.assignments {
                 match Assignments::load(file) {
@@ -310,7 +329,7 @@ fn main() -> ExitCode {
                 &args.files,
                 |file| directory(file).join("..").join("types"),
                 |file, dirs| {
-                    let result = check_design_with(file, dirs, assignments_for(file, &read));
+                    let result = check_design_on(file, dirs, assignments_for(file, &read), &today);
                     outcome(file, result, DesignReport::exit_code, DesignReport::lines)
                 },
             )

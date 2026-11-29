@@ -31,6 +31,11 @@ rules:
     rule: forbid
     carries: curates
     to: { block: asset, same: unit }
+  - id: tour_order
+    summary: A step matcher reads a key a step does not have.
+    rule: steps
+    first: { activity: review, seats: 2 }
+    then: { activity: decide }
 defaults:
   - id: curator_answers
     summary: A default with a key it does not have.

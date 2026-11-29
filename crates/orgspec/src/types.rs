@@ -52,6 +52,10 @@ const KPI_KEYS: &[&str] = &[
 const EXTENSION_KEYS: &[&str] = &["domain", "extends", "path"];
 const ATTRIBUTE_KEYS: &[&str] = &["type", "required", "values", "summary"];
 
+/// The keys of a matcher of steps (`first` and `then` of a `steps` rule): the activity of the step,
+/// the name of its role part and the kind of that role part.
+pub const STEP_MATCH_KEYS: &[&str] = &["activity", "role", "role_kind"];
+
 /// One reason a type is refused.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct Refusal {
@@ -381,6 +385,13 @@ pub enum Form {
         max: Option<u64>,
         distinct_from: Option<Selector>,
     },
+    /// In every process matching `each`, each step matching `then` has a step matching `first`
+    /// before it. `first` and `then` match steps: their keys are [`STEP_MATCH_KEYS`].
+    Steps {
+        each: Selector,
+        first: Selector,
+        then: Selector,
+    },
 }
 
 impl Form {
@@ -398,6 +409,7 @@ impl Form {
             Form::Value { .. } => "value",
             Form::Chain { .. } => "chain",
             Form::Holders { .. } => "holders",
+            Form::Steps { .. } => "steps",
         }
     }
 
@@ -414,6 +426,7 @@ impl Form {
             "value" => &["each", "field", "min", "max", "one_of", "required"],
             "chain" => &["each", "carries", "ends"],
             "holders" => &["each", "min", "max", "distinct_from"],
+            "steps" => &["each", "first", "then"],
             _ => return None,
         };
         Some(keys)
@@ -433,6 +446,7 @@ impl Form {
                 distinct_from,
                 ..
             } => std::iter::once(each).chain(distinct_from).collect(),
+            Form::Steps { each, .. } => vec![each],
             Form::Restate | Form::Unknown | Form::Within { .. } | Form::Depth { .. } => vec![],
         }
     }
@@ -711,7 +725,45 @@ impl Reader<'_> {
                 _ => selector.terms.push((key.clone(), values(value, &at)?)),
             }
         }
+        for (key, wanted) in &selector.terms {
+            if key == "border" && !wanted.iter().all(|w| w.as_bool().is_some()) {
+                return Err(format!("{at}.border: expected true or false"));
+            }
+        }
         Ok(selector)
+    }
+
+    /// A matcher of the steps of a process: a selector whose keys are [`STEP_MATCH_KEYS`].
+    fn step_match(
+        &mut self,
+        node: &Node,
+        key: &str,
+        at: &str,
+        item: &str,
+    ) -> Result<Selector, String> {
+        let found = need(node, key, at)?;
+        let at = format!("{at}.{key}");
+        let matcher = self.selector(found, &at, item, false)?;
+        for (term, wanted) in &matcher.terms {
+            if !STEP_MATCH_KEYS.contains(&term.as_str()) {
+                self.found.push(refusal(
+                    "unknown_key",
+                    self.subject(item),
+                    format!("`{key}` matches steps, and a step matcher has no key `{term}`"),
+                ));
+            } else if term == "activity" {
+                for value in wanted {
+                    if !blocks::ACTIVITIES.contains(&value.text().as_str()) {
+                        return Err(format!(
+                            "{at}.activity: `{}` is none of {}",
+                            value.text(),
+                            blocks::ACTIVITIES.join(", ")
+                        ));
+                    }
+                }
+            }
+        }
+        Ok(matcher)
     }
 
     fn optional_selector(
@@ -896,6 +948,13 @@ impl Reader<'_> {
                 min: count(node, "min", at)?,
                 max: count(node, "max", at)?,
                 distinct_from: self.optional_selector(node, "distinct_from", at, &id)?,
+            },
+            "steps" => Form::Steps {
+                each: self
+                    .optional_selector(node, "each", at, &id)?
+                    .unwrap_or_default(),
+                first: self.step_match(node, "first", at, &id)?,
+                then: self.step_match(node, "then", at, &id)?,
             },
             "chain" => Form::Chain {
                 each: self

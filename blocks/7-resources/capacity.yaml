@@ -1,0 +1,435 @@
+domain: org.capacity
+
+summary: >-
+  The time a position's holders have for a period, in hours, and what it is allocated to: an
+  initiative, or the position's running work when no initiative is named. A capacity belongs
+  to a seat, not to a person, so it survives a change of holder. An allocation that would take
+  the allocated hours above the capacity is refused. Who answers for a capacity is a row of
+  `org.responsibility`.
+
+naming:
+  wire: capacity
+  display: Capacity
+
+entities:
+  # UNMAPPED: the hours are not derived from the position's seats and the shares of its
+  # assignments: a guard does no arithmetic and reads one related row. Taken: the hours are
+  # stated when the capacity is declared.
+  - name: org.capacity.Capacity
+    naming:
+      summary: >-
+        The hours one position has for one period. A position may have one capacity per
+        period; two capacities of one position for overlapping periods are not refused.
+    identity:
+      name: capacity_id
+      type: org.shared.CapacityId
+    fields:
+      - name: position_id
+        type: org.shared.PositionId
+      - name: period
+        type: org.shared.Period
+      - name: hours
+        type: Integer
+        summary: Whole hours the position's holders have in the period.
+      - name: declared_at
+        type: Timestamp
+      - name: closed_at
+        type: Optional<Timestamp>
+    invariants:
+      - hours >= 0
+    relations:
+      - name: position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: position_id
+      - name: allocations
+        kind: owns
+        target: org.capacity.Allocation
+        cardinality: many
+        via: capacity_id
+    lifecycle:
+      initial: Declared
+      states:
+        - {name: Declared, summary: "The hours are on record and take allocations."}
+        - {name: Closed, summary: "The period is over or the capacity was withdrawn; it takes no allocation."}
+      terminal: [Closed]
+      transitions:
+        - {name: close, from: [Declared], to: Closed}
+
+  # UNMAPPED: "an allocation never takes the allocated hours above the capacity" needs the sum of
+  # the capacity's Active allocations, and a guard does no arithmetic and counts no rows. Taken:
+  # the command carries the running total of the capacity's Active allocations with this one, as
+  # a spend carries its running total in org.budget, and a total above the capacity's hours is
+  # refused. That the total equals the sum of the rows is not checked; the KPI
+  # `capacity_over_allocated` counts the capacities whose Active allocations sum above their
+  # hours.
+  - name: org.capacity.Allocation
+    naming:
+      summary: >-
+        Hours of one capacity given to one initiative, or to the position's running work when
+        `initiative_id` is absent. `total` is the running total of the capacity's Active
+        allocations with this one, as the command stated it.
+    identity:
+      name: allocation_id
+      type: org.shared.AllocationId
+    fields:
+      - name: capacity_id
+        type: org.shared.CapacityId
+      - name: initiative_id
+        type: Optional<org.shared.InitiativeId>
+      - name: hours
+        type: Integer
+      - name: total
+        type: Integer
+      - name: allocated_at
+        type: Timestamp
+      - name: released_at
+        type: Optional<Timestamp>
+    invariants:
+      - hours >= 1
+    relations:
+      - name: initiative
+        kind: references
+        target: org.initiative.Initiative
+        cardinality: one
+        via: initiative_id
+    lifecycle:
+      initial: Active
+      states:
+        - {name: Active, summary: "The hours are given."}
+        - {name: Released, summary: "The hours were given back to the capacity."}
+      terminal: [Released]
+      transitions:
+        - {name: release, from: [Active], to: Released}
+
+errors:
+  - name: org.capacity.CapacityExists
+    summary: A capacity of this identifier exists, and nothing was declared.
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+
+  - name: org.capacity.NoSuchCapacity
+    summary: No capacity of this identifier was declared, and nothing changed.
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+
+  - name: org.capacity.UnknownPosition
+    summary: The capacity names a position that is not on record, and nothing was declared.
+    fields:
+      - {name: position_id, type: org.shared.PositionId}
+
+  - name: org.capacity.InvalidHours
+    summary: >-
+      A capacity has at least 0 hours, an allocation at least 1, and the running total is at
+      least the hours of the allocation it includes; nothing was recorded.
+
+  - name: org.capacity.CapacityNotOpen
+    summary: The capacity is Closed, so it takes no allocation, and nothing was allocated.
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+
+  - name: org.capacity.UnknownInitiative
+    summary: The allocation names an initiative nobody opened, and nothing was allocated.
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+
+  - name: org.capacity.OverAllocated
+    summary: >-
+      The running total of the allocations would be above the capacity's hours, and nothing was
+      allocated.
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: hours, type: Integer}
+      - {name: total, type: Integer}
+
+  - name: org.capacity.AllocationExists
+    summary: An allocation of this identifier exists, and nothing was allocated.
+    fields:
+      - {name: allocation_id, type: org.shared.AllocationId}
+
+  - name: org.capacity.NoSuchAllocation
+    summary: No allocation of this identifier was made, and nothing changed.
+    fields:
+      - {name: allocation_id, type: org.shared.AllocationId}
+
+  - name: org.capacity.CapacityStateConflict
+    summary: The capacity is not in a state this command acts from, and nothing changed.
+    fields:
+      - {name: state, type: org.capacity.Capacity.State}
+
+  - name: org.capacity.AllocationStateConflict
+    summary: The allocation is not in a state this command acts from, and nothing changed.
+    fields:
+      - {name: state, type: org.capacity.Allocation.State}
+
+events:
+  - name: org.capacity.CapacityDeclared
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: period, type: org.shared.Period}
+      - {name: hours, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: org.capacity.CapacityAllocated
+    fields:
+      - {name: allocation_id, type: org.shared.AllocationId}
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: hours, type: Integer}
+      - {name: total, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: org.capacity.AllocationReleased
+    fields:
+      - {name: allocation_id, type: org.shared.AllocationId}
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: hours, type: Integer}
+      - {name: at, type: Timestamp}
+
+  - name: org.capacity.CapacityClosed
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: at, type: Timestamp}
+
+commands:
+  - name: org.capacity.DeclareCapacity
+    naming:
+      wire: declare-capacity
+      display: Declare the hours of a position for a period
+    input:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: period, type: org.shared.Period}
+      - {name: hours, type: Integer}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: invalid-hours
+        when: hours < 0
+        error: org.capacity.InvalidHours
+      - name: already-declared
+        existing_instance: true
+        error: org.capacity.CapacityExists
+        payload:
+          org.capacity.CapacityExists: {capacity_id: input.capacity_id}
+      - name: unknown-position
+        when_related: {via: input.position_id, exists: false}
+        error: org.capacity.UnknownPosition
+        payload:
+          org.capacity.UnknownPosition: {position_id: input.position_id}
+        summary: Default deny, a seat nobody established has no time.
+      - name: declared
+        creates: org.capacity.Capacity
+        instance: capacity_id
+        sets:
+          position_id: input.position_id
+          period: input.period
+          hours: input.hours
+          declared_at: input.at
+        emits: [org.capacity.CapacityDeclared]
+        payload:
+          org.capacity.CapacityDeclared:
+            capacity_id: input.capacity_id
+            position_id: input.position_id
+            period: input.period
+            hours: input.hours
+            at: input.at
+        summary: The capacity is Declared, with nothing allocated.
+
+  - name: org.capacity.AllocateCapacity
+    naming:
+      wire: allocate-capacity
+      display: Allocate hours of a capacity to an initiative or to running work
+      summary: >-
+        The command carries the hours of this allocation and the running total of the
+        capacity's Active allocations with it. A total above the capacity's hours is refused.
+    input:
+      - {name: allocation_id, type: org.shared.AllocationId}
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: hours, type: Integer}
+      - {name: total, type: Integer}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: invalid-hours
+        when: hours < 1
+        error: org.capacity.InvalidHours
+      - name: total-below-hours
+        when: total < hours
+        error: org.capacity.InvalidHours
+      - name: already-allocated
+        existing_instance: true
+        error: org.capacity.AllocationExists
+        payload:
+          org.capacity.AllocationExists: {allocation_id: input.allocation_id}
+      - name: no-such-capacity
+        when_related: {via: input.capacity_id, exists: false}
+        error: org.capacity.NoSuchCapacity
+        payload:
+          org.capacity.NoSuchCapacity: {capacity_id: input.capacity_id}
+      - name: unknown-initiative
+        when_related: {via: input.initiative_id, exists: false}
+        error: org.capacity.UnknownInitiative
+        payload:
+          org.capacity.UnknownInitiative: {initiative_id: input.initiative_id}
+        summary: Default deny, hours go to an initiative on record or to running work.
+      - name: capacity-closed
+        when_related: {via: input.capacity_id, predicate: state != Declared}
+        error: org.capacity.CapacityNotOpen
+        payload:
+          org.capacity.CapacityNotOpen: {capacity_id: input.capacity_id}
+      - name: over-allocated
+        when_related: {via: input.capacity_id, predicate: hours < input.total}
+        error: org.capacity.OverAllocated
+        payload:
+          org.capacity.OverAllocated:
+            capacity_id: input.capacity_id
+            hours: {related: {via: input.capacity_id, field: hours}}
+            total: input.total
+      - name: allocated
+        creates: org.capacity.Allocation
+        instance: allocation_id
+        sets:
+          capacity_id: input.capacity_id
+          initiative_id: input.initiative_id
+          hours: input.hours
+          total: input.total
+          allocated_at: input.at
+        emits: [org.capacity.CapacityAllocated]
+        payload:
+          org.capacity.CapacityAllocated:
+            allocation_id: input.allocation_id
+            capacity_id: input.capacity_id
+            initiative_id: input.initiative_id
+            hours: input.hours
+            total: input.total
+            at: input.at
+        summary: The allocation is Active.
+
+  - name: org.capacity.ReleaseAllocation
+    naming:
+      wire: release-allocation
+      display: Give the hours of an allocation back to its capacity
+    input:
+      - {name: allocation_id, type: org.shared.AllocationId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-allocation
+        unknown_instance: true
+        error: org.capacity.NoSuchAllocation
+        payload:
+          org.capacity.NoSuchAllocation: {allocation_id: input.allocation_id}
+      - name: released
+        moves: org.capacity.Allocation.release
+        instance: allocation_id
+        sets:
+          released_at: input.at
+        emits: [org.capacity.AllocationReleased]
+        payload:
+          org.capacity.AllocationReleased:
+            allocation_id: input.allocation_id
+            capacity_id: {subject: capacity_id}
+            hours: {subject: hours}
+            at: input.at
+        summary: The next allocation states a running total without these hours.
+      - name: wrong-state
+        wrong_state: true
+        error: org.capacity.AllocationStateConflict
+        payload:
+          org.capacity.AllocationStateConflict: {state: {subject: state}}
+
+  - name: org.capacity.CloseCapacity
+    naming:
+      wire: close-capacity
+      display: Close a capacity
+    input:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-capacity
+        unknown_instance: true
+        error: org.capacity.NoSuchCapacity
+        payload:
+          org.capacity.NoSuchCapacity: {capacity_id: input.capacity_id}
+      - name: closed
+        moves: org.capacity.Capacity.close
+        instance: capacity_id
+        sets:
+          closed_at: input.at
+        emits: [org.capacity.CapacityClosed]
+        payload:
+          org.capacity.CapacityClosed:
+            capacity_id: input.capacity_id
+            at: input.at
+        summary: The capacity takes no more allocations; its allocations stay on record.
+      - name: wrong-state
+        wrong_state: true
+        error: org.capacity.CapacityStateConflict
+        payload:
+          org.capacity.CapacityStateConflict: {state: {subject: state}}
+
+views:
+  - name: org.capacity.Capacities
+    source: org.capacity.Capacity
+    consistency: read_your_writes
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: period, type: org.shared.Period}
+      - {name: hours, type: Integer}
+      - {name: declared_at, type: Timestamp}
+      - {name: closed_at, type: Optional<Timestamp>}
+      - {name: state, type: org.capacity.Capacity.State}
+    naming:
+      wire: capacities
+      display: Capacities
+
+  - name: org.capacity.CapacitiesOfPosition
+    source: org.capacity.Capacity
+    consistency: read_your_writes
+    params:
+      - {name: position_id, type: org.shared.PositionId}
+    filter: position_id == param.position_id
+    fields:
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: period, type: org.shared.Period}
+      - {name: hours, type: Integer}
+      - {name: state, type: org.capacity.Capacity.State}
+    naming:
+      wire: capacities-of-position
+      display: Capacities of a position
+
+  - name: org.capacity.Allocations
+    source: org.capacity.Allocation
+    consistency: read_your_writes
+    fields:
+      - {name: allocation_id, type: org.shared.AllocationId}
+      - {name: capacity_id, type: org.shared.CapacityId}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: hours, type: Integer}
+      - {name: total, type: Integer}
+      - {name: allocated_at, type: Timestamp}
+      - {name: released_at, type: Optional<Timestamp>}
+      - {name: state, type: org.capacity.Allocation.State}
+    naming:
+      wire: allocations
+      display: Allocations
+
+  - name: org.capacity.AllocationsOfCapacity
+    source: org.capacity.Allocation
+    consistency: read_your_writes
+    params:
+      - {name: capacity_id, type: org.shared.CapacityId}
+    filter: capacity_id == param.capacity_id
+    fields:
+      - {name: allocation_id, type: org.shared.AllocationId}
+      - {name: initiative_id, type: Optional<org.shared.InitiativeId>}
+      - {name: hours, type: Integer}
+      - {name: total, type: Integer}
+      - {name: allocated_at, type: Timestamp}
+      - {name: released_at, type: Optional<Timestamp>}
+      - {name: state, type: org.capacity.Allocation.State}
+    naming:
+      wire: allocations-of-capacity
+      display: Allocations of a capacity
