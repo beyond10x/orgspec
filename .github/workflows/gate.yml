@@ -14,8 +14,72 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  blocks-suite:
+    name: blocks suite (slow lane)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify the pull request
+        id: paths
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --no-renames --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed.txt"
+            class=$(sh scripts/planning-only.sh --class < "$RUNNER_TEMP/changed.txt")
+            echo "change class: $class"
+            if [ "$class" != code ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Install the ESS CLI (ess 0.99.2, release binary)
+        if: steps.paths.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          dir="$RUNNER_TEMP/ess-tool"
+          mkdir -p "$dir/bin"
+          cd "$RUNNER_TEMP"
+          gh release download 0.99.2 --repo beyond10x/ess --pattern ess-0.99.2-x86_64-unknown-linux-gnu.tar.gz --pattern SHA256SUMS
+          grep " ess-0.99.2-x86_64-unknown-linux-gnu.tar.gz$" SHA256SUMS | sha256sum -c -
+          tar -xzf ess-0.99.2-x86_64-unknown-linux-gnu.tar.gz
+          install -m 0755 "$(find . -type f -name ess -perm -u+x | head -1)" "$dir/bin/ess"
+          echo "$dir/bin" >> "$GITHUB_PATH"
+          "$dir/bin/ess" --version
+
+      - name: Digest of the blocks suite
+        id: suite
+        if: steps.paths.outputs.skip != 'true'
+        run: echo "digest=$(sh scripts/check-blocks-conform.sh --digest)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: cache
+        if: steps.paths.outputs.skip != 'true'
+        with:
+          path: ${{ github.workspace }}/target/blocks-conform-suites
+          key: blocks-suite-${{ steps.suite.outputs.digest }}
+
+      - name: Synthesize the blocks suite (slow lane, only when no suite of the digest is kept)
+        if: steps.paths.outputs.skip != 'true' && steps.cache.outputs.cache-hit != 'true'
+        env:
+          BLOCKS_CONFORM_CACHE: ${{ github.workspace }}/target/blocks-conform-suites
+        run: sh scripts/check-blocks-conform.sh --slow
+
   gate:
     name: gate
+    needs: blocks-suite
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -85,7 +149,7 @@ jobs:
         if: steps.paths.outputs.skip != 'true'
         run: echo "digest=$(sh scripts/check-blocks-conform.sh --digest)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: steps.paths.outputs.skip != 'true'
         with:
           path: ${{ github.workspace }}/target/blocks-conform-suites

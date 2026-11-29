@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Gate: the conformance suite of `blocks/` is synthesized only in the slow lane
+  (`task slow:blocks`), which writes the committed record `blocks-suite.digest` (digest of the
+  sources, SHA-256 of the suite). `task check` runs the cached suite the record names and
+  refuses, naming the slow lane, when the record is stale or the suite is not cached; it runs
+  `check:blocks` beside the other parts. CI synthesizes in the job `blocks-suite` only when
+  `actions/cache` holds no suite of the digest. A synthesis inside the gate took the gate to
+  117-172 s on a cache miss.
 - `org.membership`: an invitation may go to an address before its party is registered
   (`InviteAddress`, event `AddressInvited`; `org.membership.Address`, an opaque string). The
   party is bound when the invitation is accepted (`RedeemInvitation`, events

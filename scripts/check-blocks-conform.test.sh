@@ -44,4 +44,35 @@ fi
 grep -q 'lists 2 scenario(s) and the suite holds 1 authored' "$work/short.err" \
   || fail "the refusal does not name both counts: $(cat "$work/short.err")"
 
-echo "check-blocks-conform.test: cache location, pruning and the authored count passed"
+key=$(sh "$script" --digest)
+mkdir -p "$work/cache"
+printf '{}\n' > "$work/suite.json"
+BLOCKS_CONFORM_RECORD=$work/record sh "$script" --record "$work/suite.json" \
+  || fail "--record refused a suite"
+[ "$(cat "$work/record")" = "$(printf 'sources %s\nsuite %s' "$key" "$(sha256sum < "$work/suite.json" | cut -d' ' -f1)")" ] \
+  || fail "the record does not name the digest of the sources and of the suite: $(cat "$work/record")"
+
+cp "$work/suite.json" "$work/cache/$key.json"
+printf 'sources %s\nsuite %s\n' "$(printf other | sha256sum | cut -d' ' -f1)" "$(sha256sum < "$work/suite.json" | cut -d' ' -f1)" > "$work/stale"
+if BLOCKS_CONFORM_RECORD=$work/stale BLOCKS_CONFORM_CACHE=$work/cache timeout 30 sh "$script" 2> "$work/stale.err"; then
+  fail "a record of other sources passes"
+fi
+grep -q 'run `task slow:blocks`' "$work/stale.err" \
+  || fail "a record of other sources is not refused with the slow lane named: $(cat "$work/stale.err")"
+
+printf '[]\n' > "$work/cache/$key.json"
+if BLOCKS_CONFORM_RECORD=$work/record BLOCKS_CONFORM_CACHE=$work/cache timeout 30 sh "$script" 2> "$work/other.err"; then
+  fail "a cached suite that is not the recorded one passes"
+fi
+grep -q 'is not the suite' "$work/other.err" \
+  || fail "a cached suite that is not the recorded one is not refused as such: $(cat "$work/other.err")"
+
+rm -f "$work/cache/$key.json"
+if BLOCKS_CONFORM_RECORD=$work/record BLOCKS_CONFORM_CACHE=$work/cache timeout 30 sh "$script" 2> "$work/miss.err"; then
+  fail "a cache miss passes"
+fi
+grep -q 'is not in the cache' "$work/miss.err" \
+  || fail "a cache miss is not refused with the slow lane named: $(cat "$work/miss.err")"
+[ -z "$(ls -A "$work/cache")" ] || fail "a cache miss wrote into the cache: $(ls -A "$work/cache")"
+
+echo "check-blocks-conform.test: cache location, pruning, the authored count and the suite record passed"
