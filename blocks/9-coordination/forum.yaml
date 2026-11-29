@@ -1,30 +1,31 @@
 domain: org.forum
 
 summary: >-
-  A recurring meeting of a unit or of named positions, with a purpose, a cadence and the decision
-  classes it may settle. A meeting is one occurrence of a forum: scheduled, then held or skipped.
-  A decision of a class a forum settles waits for that forum's next meeting, so the cadence is a
-  wait every such decision pays. Who answers for a forum is a row of the responsibility block.
+  A recurring meeting of parts of the organization (the whole organization, units, positions)
+  and of parties outside it, with a purpose, a cadence and the decision classes it may settle.
+  A forum that settles no class only informs. A meeting is one occurrence of a forum: scheduled,
+  then held or skipped. A decision of a class a forum settles waits for that forum's next
+  meeting, so the cadence is a wait every such decision pays. Who answers for a forum is a row of
+  the responsibility block.
 
 naming:
   wire: forum
   display: Forum
 
 types:
-  # UNMAPPED: a forum that convenes an empty list of positions should be refused (default deny:
-  # nobody meets). A guard cannot read which variant a union holds or the list inside it
-  # (ESS-COMMAND-003, `convenes.kind` "cannot select `kind` from `org.forum.Convenes`"). Taken:
-  # the union is stored as given.
-  - name: org.forum.Convenes
+  # UNMAPPED: two entries of `convenes` that name one part should be refused. A guard compares no
+  # two union values (ESS-COMMAND-003). Taken: the list is stored as given.
+  - name: org.forum.Convened
     kind: union
     tag: kind
     variants:
+      Organization: org.shared.OrganizationId
       Unit: org.shared.UnitId
-      Positions: List<org.shared.PositionId>
+      Position: org.shared.PositionId
     naming:
       summary: >-
-        Who meets: the positions of one unit, or the positions listed. Exactly one, by
-        construction.
+        One of the organization's own parts a forum convenes: the whole organization, the
+        positions of one unit, or one position. Exactly one, by construction.
 
 entities:
   - name: org.forum.Forum
@@ -43,7 +44,13 @@ entities:
       - name: purpose
         type: String
       - name: convenes
-        type: org.forum.Convenes
+        type: List<org.forum.Convened>
+        summary: The organization's own parts that meet. At least one.
+      - name: outside
+        type: List<org.shared.RelationshipId>
+        summary: >-
+          The parties outside the organization the forum convenes beside its own parts, each by
+          its relationship. Empty for a forum of the organization alone.
       # UNMAPPED: a cadence must be longer than nothing, and two meetings of a forum are `every`
       # apart. A Duration has no ordering and no arithmetic in a guard (ESS-COMMAND-002,
       # `every <= PT0S` "a Duration has no ordering"). Taken: the cadence is stored as given, and
@@ -55,7 +62,7 @@ entities:
         type: List<org.shared.DecisionClassId>
         summary: >-
           The decision classes a meeting of this forum may settle. Empty for a forum that decides
-          nothing.
+          nothing and only informs.
       - name: kind
         type: Optional<org.shared.KindName>
         summary: The kind an organization type gives it. Stored, never interpreted.
@@ -74,6 +81,11 @@ entities:
         target: org.decision.DecisionClass
         cardinality: many
         via: settles
+      - name: outside_parties
+        kind: references
+        target: org.relationship.Relationship
+        cardinality: many
+        via: outside
     # UNMAPPED: the lifecycle runs Established -> Suspended -> Dissolved. Whether a suspended
     # forum meets again, and whether an established forum is dissolved without being suspended
     # first, is not stated. Taken: `resume` (Suspended -> Established) and `dissolve` from both
@@ -162,6 +174,14 @@ errors:
   - name: org.forum.DuplicateDecisionClass
     summary: The list of decision classes names one class twice.
 
+  - name: org.forum.NobodyConvened
+    summary: >-
+      The forum convenes none of the organization's own parts, and nothing was established.
+      Parties outside the organization alone are no forum of it.
+
+  - name: org.forum.DuplicateOutsideParty
+    summary: The list of parties outside the organization names one relationship twice.
+
   - name: org.forum.DecisionNotFound
     summary: The meeting names a decision that is not on record, and nothing was recorded.
     fields:
@@ -188,7 +208,8 @@ events:
       - {name: forum_id, type: org.shared.ForumId}
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: name, type: org.shared.Name}
-      - {name: convenes, type: org.forum.Convenes}
+      - {name: convenes, type: List<org.forum.Convened>}
+      - {name: outside, type: List<org.shared.RelationshipId>}
       - {name: every, type: Duration}
       - {name: settles, type: List<org.shared.DecisionClassId>}
       - {name: kind, type: Optional<org.shared.KindName>}
@@ -239,10 +260,11 @@ events:
       - {name: at, type: Timestamp}
 
 commands:
-  # UNMAPPED: the decision classes in `settles` are not checked for existence. A refusal over the
-  # rows a list names stands beside no refusal over another related row (ESS-COMMAND-004), and
-  # this command refuses an organization that is not on record. The positions or the unit in
-  # `convenes` are not checked either: a union is no entity's identity (ESS-COMMAND-002).
+  # UNMAPPED: the decision classes in `settles` and the relationships in `outside` are not
+  # checked for existence. A refusal over the rows a list names stands beside no refusal over
+  # another related row (ESS-COMMAND-004), and this command refuses an organization that is not
+  # on record. The parts in `convenes` are not checked either: a union is no entity's identity
+  # (ESS-COMMAND-002).
   - name: org.forum.EstablishForum
     naming:
       wire: establish-forum
@@ -252,12 +274,19 @@ commands:
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: name, type: org.shared.Name}
       - {name: purpose, type: String}
-      - {name: convenes, type: org.forum.Convenes}
+      - {name: convenes, type: List<org.forum.Convened>}
+      - {name: outside, type: List<org.shared.RelationshipId>}
       - {name: every, type: Duration}
       - {name: settles, type: List<org.shared.DecisionClassId>}
       - {name: kind, type: Optional<org.shared.KindName>}
       - {name: at, type: Timestamp}
     outcomes:
+      - name: nobody-convened
+        when: convenes.count == 0
+        error: org.forum.NobodyConvened
+      - name: duplicate-outside-party
+        when: {not: {distinct: {in: outside, as: r}}}
+        error: org.forum.DuplicateOutsideParty
       - name: duplicate-class
         when: {not: {distinct: {in: settles, as: c}}}
         error: org.forum.DuplicateDecisionClass
@@ -279,6 +308,7 @@ commands:
           name: input.name
           purpose: input.purpose
           convenes: input.convenes
+          outside: input.outside
           every: input.every
           settles: input.settles
           kind: input.kind
@@ -290,6 +320,7 @@ commands:
             organization_id: input.organization_id
             name: input.name
             convenes: input.convenes
+            outside: input.outside
             every: input.every
             settles: input.settles
             kind: input.kind
@@ -557,7 +588,8 @@ views:
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: name, type: org.shared.Name}
       - {name: purpose, type: String}
-      - {name: convenes, type: org.forum.Convenes}
+      - {name: convenes, type: List<org.forum.Convened>}
+      - {name: outside, type: List<org.shared.RelationshipId>}
       - {name: every, type: Duration}
       - {name: settles, type: List<org.shared.DecisionClassId>}
       - {name: kind, type: Optional<org.shared.KindName>}

@@ -93,6 +93,7 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
             ("irreversible_decided_by_consent", "head->disposal:decides"),
         ],
     ),
+    ("forum", &[("line_unit_convened", "stacks")]),
 ];
 
 /// The design of a form that holds or breaks it, with its assignments when it has some.
@@ -353,7 +354,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 22);
+    assert_eq!(checked, 23);
 }
 
 #[test]

@@ -182,12 +182,14 @@ Each line: the block and what it is from first principles.
 
 ### 9 coordination
 
-- `forum`: a recurring meeting of a unit or of positions, with a purpose, a cadence and the
-  decision classes it may settle. A meeting is one occurrence.
+- `forum`: a recurring meeting of parts of the organization (the whole of it, units, positions)
+  and of parties outside it, each by its relationship, with a purpose, a cadence and the decision
+  classes it may settle. A forum that settles none only informs. A meeting is one occurrence.
 - `channel`: a path for messages between positions and units, with an audience (restricted,
   internal, external).
-- `escalation`: what happens when a work item or a decision is stuck: a path of positions, each
-  with a time limit, and the record of one escalation moving along it.
+- `escalation`: what happens when a work item or a decision is stuck: a path of levels, each a
+  position or a party outside the organization (by its relationship: an arbiter, a regulator),
+  each with a time limit, and the record of one escalation moving along it.
 
 ### 10 control
 
@@ -354,9 +356,16 @@ border: [lead]
   organization.
 - `kind` on a part is a kind of the design's type. Type `base` declares none.
 - `in` places a unit in an organization or a unit, and a position in a unit. `role` names the
-  role part a position plays. `convenes` names the unit a forum convenes.
+  role part a position plays. `convenes` names what a forum convenes of the organization: one
+  part or a list of parts, each the organization, a unit or a position. `outside` lists the
+  parties outside the organization the forum convenes beside them, as relationship parts. A
+  forum that settles no class only informs: `weekly: { block: forum, convenes: [build, ops],
+  outside: [users], every: 7d }` with no `settles` link is valid.
 - `held_by` is `human` (the default), `agent` or `mixed`; `agent_share` is the share of seats
   agents hold. A design names no party: who holds a seat is an assignment, a separate document.
+  A party outside the organization is a `relationship` part, written by the kind of its tie
+  (`tie: regulator`), never by who it is. A forum's `outside` and the end of an escalation name
+  such a part.
 - What a link carries: `reports_to`, `answers_to`, `accountable`, `responsible`, `consulted`,
   `informed`, `decides`, `delegates`, `settles`, `demand`, `serves`, `hands_off`, `escalates`,
   `funds`, and the links the design's type adds.
@@ -390,7 +399,8 @@ brackets is a reference to another part of that block.
 - `budget`: `amount`, `currency`, `period`, `for` [unit]
 - `process`: `steps`, each with `name`, `role` [role] and `activity` (do, decide, review, wait)
 - `agreement`: `provider` [unit], `consumer` [unit, relationship], `measure`, `target`
-- `forum`: `convenes` [unit], `every`
+- `forum`: `convenes` [organization, unit, position; one or a list], `outside` [relationship;
+  one or a list], `every`
 - `channel`: `form` (direct, broadcast, queue, record), `audience` (restricted, internal,
   external)
 - `risk`: `about` [any], `likelihood`, `impact`, `treatment` (accept, reduce, transfer, avoid)
@@ -435,10 +445,12 @@ Structural rules of every design, whatever its type:
   holds for the class.
 - `demand_without_offering`: a `demand` link does not run from a relationship to an offering.
 - `escalation_dead_end`: a chain of `escalates` links closes a cycle, or ends at a part that
-  decides no class.
+  decides no class and is no relationship part. A relationship part is a party outside the
+  organization (an arbiter, a regulator): an escalation may end there.
 - `border_without_part`: `border` names no part.
-- `unreachable_parts`: no link, no `in`, `role` or `convenes`, and no border entry names the
-  part. An organization part is exempt.
+- `unreachable_parts`: no link, no `in`, `role`, `convenes` or `outside`, and no border entry
+  names the part. An organization part is exempt, and so is a forum that convenes a part: it is
+  reached through what it convenes, whether or not it settles a class.
 - `unknown_assignment`: with an assignments document (`orgspec check --assignments`), an
   assignment names no position part. See `design/organization-types.md` § "Assignments".
 - `unknown_exception`: an exception names no rule of the design's types (a structural rule is
@@ -574,8 +586,10 @@ file, with the code ESS printed and what was taken instead.
   passes the rules is checked by `orgspec change`, and `org.change` records the outcome.
 - A guard reads no variant of a union and compares no two union values (`ESS-COMMAND-002`,
   `ESS-COMMAND-003`). So the decider of a decision right is a struct with two optional fields,
-  a channel's participant and the grantee of a grant are two fields, accountability is keyed by
-  its subject, and a unit that makes an agreement with itself is not refused.
+  a channel's participant and the grantee of a grant are two fields, a forum holds its own parts
+  and the parties outside it in two lists (so that a forum of no own part is refused), the same
+  part named twice in a forum's `convenes` is not refused, accountability is keyed by its
+  subject, and a unit that makes an agreement with itself is not refused.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
   So a unit under a parent of another organization, a position whose role and unit belong to
   two organizations, and a change between revisions of two designs are not refused.

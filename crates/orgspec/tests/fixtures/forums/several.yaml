@@ -1,0 +1,33 @@
+format: orgspec-organization/1
+organization: workshop
+type: base
+origin: invented
+summary: "A forum of two units settles the plan, a forum of the whole workshop and its suppliers only informs, and an escalation ends at an outside arbiter."
+parts:
+  workshop:  { block: organization, form: company }
+  owners:    { block: unit, nature: governing, in: workshop }
+  bench:     { block: unit, nature: line, basis: function, in: workshop }
+  yard:      { block: unit, nature: line, basis: function, in: workshop }
+  lead:      { block: position, in: bench }
+  hand:      { block: position, in: bench, seats: 3 }
+  loader:    { block: position, in: yard }
+  goods:     { block: offering, audience: external }
+  buyers:    { block: relationship, tie: customer }
+  timber:    { block: relationship, tie: supplier }
+  arbiter:   { block: relationship, tie: regulator }
+  plan:      { block: decision_class }
+  spend:     { block: decision_class }
+  weekly:    { block: forum, convenes: [bench, yard], every: 1w }
+  briefing:  { block: forum, convenes: [workshop], outside: [timber, buyers], every: 4w }
+links:
+  - { from: hand,   to: lead,    carries: reports_to }
+  - { from: loader, to: lead,    carries: reports_to }
+  - { from: lead,   to: owners,  carries: reports_to }
+  - { from: lead,   to: goods,   carries: accountable }
+  - { from: buyers, to: goods,   carries: demand }
+  - { from: lead,   to: plan,    carries: decides, mode: consent }
+  - { from: weekly, to: plan,    carries: settles }
+  - { from: owners, to: spend,   carries: decides, mode: consent }
+  - { from: hand,   to: loader,  carries: escalates, after: 1d }
+  - { from: loader, to: arbiter, carries: escalates, after: 5d }
+border: [lead]

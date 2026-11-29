@@ -1,0 +1,11 @@
+format: orgspec-type/1
+type: convened
+origin: invented
+summary: An organization whose line units each meet in a forum. Rule form `parts` per unit, over forums that convene several parts.
+rules:
+  - id: line_unit_convened
+    summary: Every line unit is convened by at least one forum.
+    rule: parts
+    match: { block: forum }
+    per: { block: unit, nature: line }
+    min: 1

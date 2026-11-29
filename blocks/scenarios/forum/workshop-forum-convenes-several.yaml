@@ -1,0 +1,135 @@
+# An invented workshop sets up two forums. A weekly one convenes two units and one position and
+# settles no decision class: it only informs. A briefing convenes the whole workshop and two
+# parties outside it, a supplier and a customer, each by its relationship. A forum that convenes
+# none of the workshop's own parts is refused, and so is one that names an outside party twice.
+#
+#   0b01 party, 0b02 organization, 0b03 unit `bench`, 0b04 unit `yard`, 0b05 position `lead`
+#   (the three not on record; the forum names them only), 0b06 relationship supplier,
+#   0b07 relationship customer (not on record either), 0b11 forum `weekly`, 0b12 forum
+#   `briefing`, 0b13 forum refused
+type: ess-scenario/7
+domain: org.forum
+scenario: workshop-forum-convenes-several
+summary: A forum convenes several own parts and parties outside the organization, and may settle nothing; a forum of no own part is refused (NobodyConvened).
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000b01
+      kind: Organization
+      name: workshop
+      at: 2026-11-29T09:00:00Z
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      party_id: 00000000-0000-4000-8000-000000000b01
+      name: workshop
+      purpose: Builds furniture to order.
+      form: Company
+      at: 2026-11-29T09:00:01Z
+    outcome: founded
+
+  # several own parts, nothing to settle
+  - at: 2026-11-29T09:00:02Z
+    command: org.forum.EstablishForum
+    input:
+      forum_id: 00000000-0000-4000-8000-000000000b11
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      name: weekly
+      purpose: The bench and the yard tell each other what comes next week.
+      convenes:
+        - {kind: Unit, value: 00000000-0000-4000-8000-000000000b03}
+        - {kind: Unit, value: 00000000-0000-4000-8000-000000000b04}
+        - {kind: Position, value: 00000000-0000-4000-8000-000000000b05}
+      outside: []
+      every: P7D
+      settles: []
+      at: 2026-11-29T09:00:02Z
+    outcome: established
+    events:
+      - event: org.forum.ForumEstablished
+        payload:
+          forum_id: 00000000-0000-4000-8000-000000000b11
+          organization_id: 00000000-0000-4000-8000-000000000b02
+          name: weekly
+          convenes:
+            - {kind: Unit, value: 00000000-0000-4000-8000-000000000b03}
+            - {kind: Unit, value: 00000000-0000-4000-8000-000000000b04}
+            - {kind: Position, value: 00000000-0000-4000-8000-000000000b05}
+          outside: []
+          every: P7D
+          settles: []
+          at: 2026-11-29T09:00:02Z
+
+  # the whole organization and two parties outside it
+  - at: 2026-11-29T09:00:03Z
+    command: org.forum.EstablishForum
+    input:
+      forum_id: 00000000-0000-4000-8000-000000000b12
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      name: briefing
+      purpose: The workshop, its timber supplier and a regular customer look at the coming season.
+      convenes:
+        - {kind: Organization, value: 00000000-0000-4000-8000-000000000b02}
+      outside:
+        - 00000000-0000-4000-8000-000000000b06
+        - 00000000-0000-4000-8000-000000000b07
+      every: P28D
+      settles: []
+      at: 2026-11-29T09:00:03Z
+    outcome: established
+    events:
+      - event: org.forum.ForumEstablished
+        payload:
+          forum_id: 00000000-0000-4000-8000-000000000b12
+          organization_id: 00000000-0000-4000-8000-000000000b02
+          name: briefing
+          convenes:
+            - {kind: Organization, value: 00000000-0000-4000-8000-000000000b02}
+          outside:
+            - 00000000-0000-4000-8000-000000000b06
+            - 00000000-0000-4000-8000-000000000b07
+          every: P28D
+          settles: []
+          at: 2026-11-29T09:00:03Z
+
+  # outside parties alone are no forum of the organization
+  - at: 2026-11-29T09:00:04Z
+    command: org.forum.EstablishForum
+    input:
+      forum_id: 00000000-0000-4000-8000-000000000b13
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      name: suppliers
+      purpose: The suppliers meet among themselves.
+      convenes: []
+      outside:
+        - 00000000-0000-4000-8000-000000000b06
+      every: P28D
+      settles: []
+      at: 2026-11-29T09:00:04Z
+    outcome: nobody-convened
+    error: {name: org.forum.NobodyConvened}
+    no_events: [org.forum.ForumEstablished]
+
+  # one outside party named twice
+  - at: 2026-11-29T09:00:05Z
+    command: org.forum.EstablishForum
+    input:
+      forum_id: 00000000-0000-4000-8000-000000000b13
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      name: suppliers
+      purpose: The yard meets its supplier.
+      convenes:
+        - {kind: Unit, value: 00000000-0000-4000-8000-000000000b04}
+      outside:
+        - 00000000-0000-4000-8000-000000000b06
+        - 00000000-0000-4000-8000-000000000b06
+      every: P28D
+      settles: []
+      at: 2026-11-29T09:00:05Z
+    outcome: duplicate-outside-party
+    error: {name: org.forum.DuplicateOutsideParty}
+    no_events: [org.forum.ForumEstablished]

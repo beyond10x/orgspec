@@ -32,6 +32,14 @@ fn field<'a>(fields: &'a [(String, Node)], name: &str) -> Option<&'a Node> {
     fields.iter().find(|(k, _)| k == name).map(|(_, v)| v)
 }
 
+/// The names a field holds: one name, or every name of a list of them.
+pub fn names(value: &Node) -> Vec<String> {
+    match value {
+        Node::Seq(items) => items.iter().filter_map(Node::scalar_text).collect(),
+        one => one.scalar_text().into_iter().collect(),
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Part {
     pub name: String,
@@ -404,18 +412,32 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// The unit of a part: of a position its `in`, of a unit itself, of a forum its `convenes`,
-    /// of a budget its `for`.
+    /// The names a field of the part holds, one or a list, as [`Model::value`] reads the field.
+    pub fn names(&self, part: &Part, name: &str) -> Vec<String> {
+        self.value(part, name)
+            .map(|value| names(&value))
+            .unwrap_or_default()
+    }
+
+    /// The one part a forum convenes; none when it convenes none or several.
+    fn convened(&self, part: &Part) -> Option<String> {
+        match self.names(part, "convenes").as_slice() {
+            [one] => Some(one.clone()),
+            _ => None,
+        }
+    }
+
+    /// The unit of a part: of a position its `in`, of a unit itself, of a forum the one unit it
+    /// convenes, of a budget its `for`.
     pub fn unit_of(&self, part: &Part) -> Option<String> {
-        let placed_by = match part.block()? {
+        let placed = match part.block()? {
             "unit" => return Some(part.name.clone()),
-            "position" => "in",
-            "forum" => "convenes",
-            "budget" => "for",
+            "position" => self.text(part, "in"),
+            "forum" => self.convened(part),
+            "budget" => self.text(part, "for"),
             _ => return None,
         };
-        self.text(part, placed_by)
-            .filter(|unit| self.is(unit, "unit"))
+        placed.filter(|unit| self.is(unit, "unit"))
     }
 
     /// What a unit is `in`.
@@ -423,10 +445,17 @@ impl<'a> Model<'a> {
         self.part(unit).and_then(|p| self.text(p, "in"))
     }
 
-    /// The organization part a part reaches through `in`.
+    /// The organization part a part reaches through `in`; of a forum that convenes the
+    /// organization alone, that organization.
     pub fn organization_of(&self, part: &Part) -> Option<String> {
         if part.block() == Some("organization") {
             return Some(part.name.clone());
+        }
+        if part.block() == Some("forum")
+            && let Some(convened) = self.convened(part)
+            && self.is(&convened, "organization")
+        {
+            return Some(convened);
         }
         let mut at = self.unit_of(part)?;
         let mut seen = BTreeSet::new();

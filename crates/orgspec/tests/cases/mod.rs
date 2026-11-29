@@ -3,6 +3,7 @@ mod cli;
 mod common;
 mod composition;
 mod exceptions;
+mod forums;
 mod holders;
 mod kpis;
 mod narrowing;

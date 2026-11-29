@@ -1,0 +1,19 @@
+format: orgspec-organization/1
+organization: workshop
+type: base
+origin: invented
+summary: "Valid except that a forum convenes an offering and names a unit among the parties outside."
+parts:
+  workshop:  { block: organization, form: company }
+  owners:    { block: unit, nature: governing, in: workshop }
+  bench:     { block: unit, nature: line, basis: function, in: workshop }
+  lead:      { block: position, in: bench }
+  goods:     { block: offering, audience: external }
+  buyers:    { block: relationship, tie: customer }
+  spend:     { block: decision_class }
+  weekly:    { block: forum, convenes: [bench, goods], outside: [buyers, owners], every: 1w }
+links:
+  - { from: lead,   to: owners,  carries: reports_to }
+  - { from: lead,   to: goods,   carries: accountable }
+  - { from: buyers, to: goods,   carries: demand }
+  - { from: owners, to: spend,   carries: decides, mode: consent }

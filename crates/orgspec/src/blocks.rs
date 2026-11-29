@@ -24,6 +24,8 @@ pub enum Ty {
     Enum(&'static [&'static str]),
     /// The name of another part of one of the listed blocks; an empty list means any block.
     Ref(&'static [&'static str]),
+    /// One name as [`Ty::Ref`], or a list of such names.
+    Refs(&'static [&'static str]),
     /// A list of strings.
     TextList,
     /// The steps of a process.
@@ -63,6 +65,10 @@ pub const COMMON: &[&str] = &["block", "kind", "summary", "title"];
 pub const LEVELS: &[&str] = &["low", "medium", "high", "critical"];
 pub const HELD_BY: &[&str] = &["human", "agent", "mixed"];
 pub const ACTIVITIES: &[&str] = &["do", "decide", "review", "wait"];
+
+/// The organization's own parts a forum convenes. A party outside it is a relationship part,
+/// named in the forum's `outside`.
+pub const CONVENED: &[&str] = &["organization", "unit", "position"];
 
 /// The keys of one step of a process.
 pub const STEP_KEYS: &[&str] = &["name", "role", "activity"];
@@ -201,7 +207,8 @@ pub const BLOCKS: &[Block] = &[
     Block {
         name: "forum",
         fields: &[
-            field("convenes", Ty::Ref(&["unit"])),
+            field("convenes", Ty::Refs(CONVENED)),
+            field("outside", Ty::Refs(&["relationship"])),
             field("every", Ty::Duration),
         ],
     },
@@ -338,7 +345,15 @@ impl Block {
 impl Ty {
     /// Whether a kind may fix a field of this type.
     pub fn fixable(&self) -> bool {
-        !matches!(self, Ty::TextList | Ty::Steps)
+        !matches!(self, Ty::TextList | Ty::Steps | Ty::Refs(_))
+    }
+
+    /// The blocks a reference names, for a field of one name or of a list of names.
+    pub fn referenced(&self) -> Option<&'static [&'static str]> {
+        match self {
+            Ty::Ref(blocks) | Ty::Refs(blocks) => Some(blocks),
+            _ => None,
+        }
     }
 
     /// Why `value` is no value of this type. A reference is only held to be a name here.
@@ -346,6 +361,10 @@ impl Ty {
         let fine = match self {
             Ty::Text => value.as_str().is_some(),
             Ty::Scalar | Ty::Ref(_) => value.is_scalar(),
+            Ty::Refs(_) => {
+                value.is_scalar()
+                    || matches!(value, Node::Seq(items) if items.iter().all(Node::is_scalar))
+            }
             Ty::Integer { min } => value.as_i64().is_some_and(|v| v >= *min),
             Ty::Number => value.as_f64().is_some_and(f64::is_finite),
             Ty::Share => value.as_f64().is_some_and(|v| (0.0..=1.0).contains(&v)),
@@ -366,6 +385,7 @@ impl Ty {
             Ty::Text => "is not a string".to_string(),
             Ty::Scalar => "is not a single value".to_string(),
             Ty::Ref(_) => "is not the name of a part".to_string(),
+            Ty::Refs(_) => "is neither the name of a part nor a list of names".to_string(),
             Ty::Integer { min } => format!("is not an integer of at least {min}"),
             Ty::Number => "is not a number".to_string(),
             Ty::Share => "is not a number from 0 to 1".to_string(),
@@ -392,8 +412,8 @@ mod tests {
             assert!(SPECIFIED.contains(&b.name), "{}", b.name);
             for f in b.fields {
                 assert!(!COMMON.contains(&f.name), "{}.{}", b.name, f.name);
-                if let Ty::Ref(blocks) = &f.ty {
-                    for name in *blocks {
+                if let Some(blocks) = f.ty.referenced() {
+                    for name in blocks {
                         assert!(block(name).is_some(), "{}.{} names {name}", b.name, f.name);
                     }
                 }

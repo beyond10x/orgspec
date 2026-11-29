@@ -2,8 +2,8 @@
 title: "org.forum"
 sidebar_label: "org.forum"
 slug: "/blocks/9-coordination/forum"
-description: "A recurring meeting of a unit or of named positions, with a purpose, a cadence and the decision classes it may settle. A meeting is one occurrence of a forum: scheduled, then held or skipped. A decision of a class a forum settles waits for that forum's next meeting, so the cadence is a wait every such decision pays. Who answers for a forum is a row of the responsibility block."
-lede: "A recurring meeting of a unit or of named positions, with a purpose, a cadence and the decision classes it may settle. A meeting is one occurrence of a forum: scheduled, then held or skipped. A decision of a class a forum settles waits for that forum's next meeting, so the cadence is a wait every such decision pays. Who answers for a forum is a row of the responsibility block."
+description: "A recurring meeting of parts of the organization (the whole organization, units, positions) and of parties outside it, with a purpose, a cadence and the decision classes it may settle. A forum that settles no class only informs. A meeting is one occurrence of a forum: scheduled, then held or skipped. A decision of a class a forum settles waits for that forum's next meeting, so the cadence is a wait every such decision pays. Who answers for a forum is a row of the responsibility block."
+lede: "A recurring meeting of parts of the organization (the whole organization, units, positions) and of parties outside it, with a purpose, a cadence and the decision classes it may settle. A forum that settles no class only informs. A meeting is one occurrence of a forum: scheduled, then held or skipped. A decision of a class a forum settles waits for that forum's next meeting, so the cadence is a wait every such decision pays. Who answers for a forum is a row of the responsibility block."
 source: "blocks/9-coordination/forum.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/9-coordination/forum.yaml"
 mdx:
@@ -21,7 +21,7 @@ mdx:
 
 ## Types
 
-- `org.forum.Convenes` — Who meets: the positions of one unit, or the positions listed. Exactly one, by construction.
+- `org.forum.Convened` — One of the organization's own parts a forum convenes: the whole organization, the positions of one unit, or one position. Exactly one, by construction.
 
 ## Commands
 
@@ -59,6 +59,8 @@ mdx:
 - `org.forum.ForumStateConflict` — The forum is not in a state this command acts from.
 - `org.forum.ForumNotEstablished` — The forum is Suspended or Dissolved. It schedules no meeting.
 - `org.forum.DuplicateDecisionClass` — The list of decision classes names one class twice.
+- `org.forum.NobodyConvened` — The forum convenes none of the organization's own parts, and nothing was established. Parties outside the organization alone are no forum of it.
+- `org.forum.DuplicateOutsideParty` — The list of parties outside the organization names one relationship twice.
 - `org.forum.DecisionNotFound` — The meeting names a decision that is not on record, and nothing was recorded.
 - `org.forum.MeetingNotFound` — No meeting of this identity is scheduled.
 - `org.forum.MeetingAlreadyScheduled` — A meeting of this identity exists.

@@ -128,7 +128,8 @@ timeline:
       organization_id: 00000000-0000-4000-8000-000000000504
       name: weekly
       purpose: Reviews the lending of the past week.
-      convenes: {kind: Unit, value: 00000000-0000-4000-8000-000000000502}
+      convenes: [{kind: Unit, value: 00000000-0000-4000-8000-000000000502}]
+      outside: []
       every: P7D
       settles: []
       at: 2026-11-29T12:00:00Z
