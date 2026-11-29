@@ -3,8 +3,9 @@
 #
 #   scripts/check-public.sh [--path DIR] [--show]
 #
-# Checks every file git tracks or would track (in a directory that is no git checkout: every
-# file under it):
+# Checks every file git tracks or would track. A directory that is no git checkout (a copy on a
+# build node) is listed the same way through an empty repository in a temporary directory, so
+# every path .gitignore ignores is skipped there too. Needs git.
 #
 #   origin    every *.yaml under types/ and organizations/ has the line `origin: invented`
 #   home      no path under a home directory (/home/<name>, /Users/<name>)
@@ -45,11 +46,18 @@ trap 'rm -rf "$tmp"' EXIT INT TERM
 
 # Names are read NUL-separated, so git quotes none of them. A newline inside a name becomes
 # \001; such a name cannot be read line by line and is a finding of its own.
+# A directory that is no git checkout (a copy on a build node) is read through an empty
+# repository of its own, so the same .gitignore rules skip the same build output.
+command -v git >/dev/null 2>&1 || { echo "check-public: git is needed to read .gitignore" >&2; exit 2; }
 if git rev-parse --show-toplevel >/dev/null 2>&1 && [ "$(git rev-parse --show-toplevel)" = "$(pwd -P)" ]; then
-  git ls-files -z -co --exclude-standard
+  git ls-files -z -co --exclude-standard > "$tmp/list" \
+    || { echo "check-public: git cannot list the files" >&2; exit 2; }
 else
-  find . -type f ! -path './.git/*' ! -path './target/*' -print0
-fi | tr '\n\000' '\001\n' | sed 's|^\./||' | grep -v -e '^LICENSE$' -e '^Cargo\.lock$' | sort > "$tmp/all"
+  git init -q --bare "$tmp/git" \
+    && git --git-dir="$tmp/git" --work-tree=. ls-files -z -co --exclude-standard > "$tmp/list" \
+    || { echo "check-public: git cannot list the files of a directory without .git" >&2; exit 2; }
+fi
+tr '\n\000' '\001\n' < "$tmp/list" | sed 's|^\./||' | grep -v -e '^LICENSE$' -e '^Cargo\.lock$' | sort > "$tmp/all"
 
 soh=$(printf '\001')
 : > "$tmp/found"

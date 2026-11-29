@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- Site build: `scripts/build-docs-simulation.sh` installs the `wasm-bindgen` CLI it calls
+  (`scripts/wasm-bindgen-cli.sh install`) into `${CARGO_TARGET_DIR:-target}/tools/`, checking
+  the SHA-256 of the release archive and the version the CLI reports, and calls it by path; a
+  `wasm-bindgen` of another version on PATH no longer stops `task docs`.
+  `scripts/wasm-bindgen-cli.pin` names the version and the digests (x86_64 and aarch64 Linux);
+  `task check:docs` fails when the version differs from the `wasm-bindgen` pin of
+  `crates/orgspec-sim` (tested by `scripts/wasm-bindgen-cli.test.sh`). The Pages workflow uses
+  the same script instead of its own copy of version and digest.
+- Gate: `scripts/check-public.sh` lists a directory that is no git checkout (the copy on a
+  build node) through an empty repository of its own (`git ls-files -co --exclude-standard`),
+  so it skips every path `.gitignore` ignores there as in a checkout. Before, it read every
+  file of the copy, and after a routed `task docs` the gate failed on `website/node_modules`,
+  `website/build` and `website/.docusaurus`. The script now needs git and exits 2 without it.
 - Gate: `task test` reads the ten slowest tests from the output of `cargo nextest run`
   (`scripts/slowest-tests.sh`, tested by `scripts/slowest-tests.test.sh`) instead of nextest's
   `junit.xml`, which stays on the build node when cargo runs there; the list was empty on a

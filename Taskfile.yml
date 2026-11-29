@@ -15,8 +15,9 @@ tasks:
       - cargo run --quiet --locked -p orgspec-docs --
 
   check:docs:
-    desc: Check that the generated reference pages and sidebar match their sources.
+    desc: Check that the generated reference pages and sidebar match their sources, and that the wasm-bindgen CLI pinned in scripts/wasm-bindgen-cli.pin is the version crates/orgspec-sim pins.
     cmds:
+      - scripts/wasm-bindgen-cli.sh check
       - cargo run --quiet --locked -p orgspec-docs -- --check
 
   site:

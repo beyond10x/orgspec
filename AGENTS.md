@@ -105,7 +105,13 @@ This repository is public. That decides most of the rules below.
   `website/build/`. The Pages publisher deploys that build artifact.
 - The example pages run the decision-queue model from `crates/orgspec-sim/` in the
   browser. Building the site needs the pinned Rust toolchain with the
-  `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.129.
+  `wasm32-unknown-unknown` target. `scripts/build-docs-simulation.sh` calls the
+  `wasm-bindgen` CLI by path: `scripts/wasm-bindgen-cli.sh install` downloads it into
+  `${CARGO_TARGET_DIR:-target}/tools/` when missing there and checks it against
+  `scripts/wasm-bindgen-cli.pin`, the one place that names its version and the SHA-256 of each
+  release archive. That version equals the `wasm-bindgen` pin of `crates/orgspec-sim/Cargo.toml`
+  (`task check:docs` fails otherwise); change both together and add the digest of each archive
+  from the real download. A `wasm-bindgen` on PATH is not used.
 - `.github/workflows/release.yml` builds the prebuilt checker for each supported target and
   checks the archives. For an approved release, tag the checked commit on `main` with the
   workspace version. Download `orgspec-<version>-release` from the successful tag run, verify
