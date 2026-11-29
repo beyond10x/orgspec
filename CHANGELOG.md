@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- Gate: `task test` reads the ten slowest tests from the output of `cargo nextest run`
+  (`scripts/slowest-tests.sh`, tested by `scripts/slowest-tests.test.sh`) instead of nextest's
+  `junit.xml`, which stays on the build node when cargo runs there; the list was empty on a
+  node. The step fails, naming the file, when it finds no test timing. The JUnit report is no
+  longer written (`.config/nextest.toml`).
+- The example pages read `held_by` and `seats` of the decider as `orgspec simulate` does: the
+  route data carries `heldBy` and `seats` per route, and the wasm exports `begin_decisions`,
+  `simulate_decisions` and `measure_variant` take them after the meeting interval (wasm API
+  version 4). A page and the command now give the same readings for one design, route, load
+  and seed; the readings of a page change, since its decider no longer is one seat that is
+  always present and never wrong. The route of a decider shows its holder kind and seats, and
+  the model assumptions state the default profiles. `orgspec simulate` reads as before.
+
 ## [0.7.0] - 2026-11-29
 
 - Gate: the conformance suite of `blocks/` is synthesized only in the slow lane

@@ -13,6 +13,8 @@ export interface DecisionRoute {
   cadence: string | null;
   cadenceMinutes: number | null;
   cadenceVariants?: {label: string; minutes: number}[];
+  heldBy: string;
+  seats: number;
 }
 
 export const fields = {
@@ -73,6 +75,10 @@ function firstRoute(routes: readonly DecisionRoute[]): number {
     }
   }
   return best;
+}
+
+export function holderSeats(route: DecisionRoute): string {
+  return route.seats === 1 ? '1 seat' : `${route.seats} seats`;
 }
 
 export function routeLabel(route: DecisionRoute): string {
@@ -224,7 +230,7 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
     if (active.current) stop(active.current);
     const meeting = route.forum === null ? 'direct' : `${route.forum} every ${cadence} min`;
     const description = [`${route.decisionClass} → ${route.decider}`, route.scope && `scope: ${route.scope}`, meeting,
-      `${days} days`, `${rate} requests/day`, `${handling} min/request`, `seed ${seed}`].filter(Boolean).join(' · ');
+      `${route.heldBy}, ${holderSeats(route)}`, `${days} days`, `${rate} requests/day`, `${handling} min/request`, `seed ${seed}`].filter(Boolean).join(' · ');
     const run: ActiveRun = {
       playback: {
         phase: 'loading', days, signature, description,
@@ -240,7 +246,7 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
     try {
       const engine = await loadEngine(moduleUrl);
       if (active.current !== run) return;
-      run.handle = engine.begin_decisions(rate, handling, days, seed, cadence);
+      run.handle = engine.begin_decisions(rate, handling, days, seed, cadence, route.heldBy, route.seats);
       publish(run, 'running');
       schedule(run);
     } catch (cause) {
@@ -261,6 +267,7 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
           </select>
           <dl className={styles.route}>
             <div><dt>Decider</dt><dd><code>{route.decider}</code></dd></div>
+            <div><dt>Held by</dt><dd>{route.heldBy} · {holderSeats(route)}</dd></div>
             {route.scope && <div><dt>Scope</dt><dd><code>{route.scope}</code></dd></div>}
             {route.mode && <div><dt>Decision mode</dt><dd>{route.mode}</dd></div>}
             <div><dt>Forum</dt><dd>{route.forum ? <><code>{route.forum}</code>{route.cadence && ` · ${route.cadence}`}</> : 'Direct decision'}</dd></div>
@@ -314,7 +321,9 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
         <ul>
           <li>Each 24-hour day has a fixed number of requests. The model picks a random minute across the day for each arrival, so two requests can arrive together.</li>
           <li>The random seed controls arrivals. Running the same settings and seed reproduces the result.</li>
-          <li>One decider handles one eligible request at a time, in arrival order, for the handling time you set.</li>
+          <li>The decider has the seats its design gives it, one when it gives none. Each seat handles one eligible request at a time, in arrival order; the seats work in parallel.</li>
+          <li>The decider&apos;s <code>held_by</code> (human when the design names none) sets a stated default profile, not a measurement: human 100&nbsp;% of the handling time you set, 50 wrong decisions in 1000, 09:00 to 17:00; agent 25&nbsp;%, 100 in 1000, around the clock; mixed 50&nbsp;%, 20 in 1000, 07:00 to 19:00; service 10&nbsp;%, 10 in 1000, around the clock. A seat works only in its hours. A wrong decision goes back into the queue and is decided again.</li>
+          <li>The page and <code>orgspec simulate</code> run the same model on the same route, holder and seats, so they give the same readings for one load and seed.</li>
           <li>Direct decisions are eligible on arrival. Forum decisions become eligible at the first meeting strictly after arrival. The first meeting is one interval after the run starts. Handling continues between meetings.</li>
           <li>Pending includes requests waiting or in service at day end. A request that finishes exactly at the end of the day counts as completed that day.</li>
         </ul>

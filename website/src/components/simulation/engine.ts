@@ -35,11 +35,11 @@ export interface DecisionRun {
 
 interface Engine {
   default(options: {module_or_path: URL}): Promise<unknown>;
-  begin_decisions(rate: number, handling: number, days: number, seed: number, forumMinutes: number): DecisionRun;
-  measure_variant(rate: number, handling: number, days: number, seed: number, forumMinutes: number): string;
+  begin_decisions(rate: number, handling: number, days: number, seed: number, forumMinutes: number, heldBy: string, seats: number): DecisionRun;
+  measure_variant(rate: number, handling: number, days: number, seed: number, forumMinutes: number, heldBy: string, seats: number): string;
 }
 
-const WASM_API_VERSION = '3';
+const WASM_API_VERSION = '4';
 const engines = new Map<string, Promise<Engine>>();
 
 export function loadEngine(url: string): Promise<Engine> {

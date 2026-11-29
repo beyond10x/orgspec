@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T20:30:44Z",
+  "actor": "human:operator",
+  "artifact": "story:example-pages-read-holders",
+  "kind": "story",
+  "revision": 3,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on feat/batch7 0cd3eac: 31 s, 179 tests, ten slowest printed on build-1d; task docs exit 0 (slot --here)"
+  }
+}

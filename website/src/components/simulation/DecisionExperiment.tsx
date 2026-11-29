@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
-import {fields, routeLabel, supported, type DecisionRoute} from './DecisionSimulation';
+import {fields, holderSeats, routeLabel, supported, type DecisionRoute} from './DecisionSimulation';
 import {loadEngine, type VariantMeasurement} from './engine';
 import VariantComparison from './VariantComparison';
 import shared from './simulation.module.css';
@@ -25,6 +25,8 @@ interface Plan {
   rate: number;
   days: number;
   seed: number;
+  heldBy: string;
+  seats: number;
 }
 
 function preferredRoute(routes: readonly DecisionRoute[]): number {
@@ -90,7 +92,7 @@ function ExperimentForm({routes}: {routes: readonly DecisionRoute[]}): ReactNode
         try {
           const candidate = trial.candidates[recorded.length];
           const result: VariantMeasurement = JSON.parse(engine.measure_variant(
-            trial.rate, candidate.handling, trial.days, trial.seed, candidate.interval,
+            trial.rate, candidate.handling, trial.days, trial.seed, candidate.interval, trial.heldBy, trial.seats,
           ));
           recorded.push({...candidate, ...result});
           setRows([...recorded]);
@@ -111,11 +113,12 @@ function ExperimentForm({routes}: {routes: readonly DecisionRoute[]}): ReactNode
     event.preventDefault();
     if (candidates.length < 2) return;
     const {rate, handling, days, seed} = inputs;
-    const terms = [routeLabel(route), days + ' days', rate + ' requests/day', 'seed ' + seed];
+    const terms = [routeLabel(route), route.heldBy + ', ' + holderSeats(route), days + ' days', rate + ' requests/day', 'seed ' + seed];
     if (route.forum !== null) terms.push(handling + ' min handling');
     setRows([]);
     setError('');
-    setPlan({signature, description: terms.join(' · '), candidates, rate: Number(rate), days: Number(days), seed: Number(seed)});
+    setPlan({signature, description: terms.join(' · '), candidates, rate: Number(rate), days: Number(days), seed: Number(seed),
+      heldBy: route.heldBy, seats: route.seats});
   }
 
   return (
