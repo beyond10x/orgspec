@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:change-command-ordered
 kind: story
-status: active
+status: implemented
 title: orgspec change prints an order of valid steps
 summary: 'G38: Every intermediate design passes orgspec check, or the blocking rule is named.'
 tags:
@@ -15,10 +15,11 @@ scope:
   path: crates/orgspec/src/change.rs
 - confidence: cited
   path: crates/orgspec/src/main.rs
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T15:10:48Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T15:10:48Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T15:32:33Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T15:32:33Z",
+  "actor": "human:operator",
+  "artifact": "story:change-block",
+  "kind": "story",
+  "revision": 4,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot --local task check, branch feat/gaps-batch2 at cdf348ee724bf0d640d3a2e2a08949ea86b80904, ess 0.99.2: exit 0, 94 tests, 935 scenarios, 0 unlisted failures"
+  }
+}
