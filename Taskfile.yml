@@ -104,16 +104,18 @@ tasks:
       - cargo clippy --workspace --locked --all-targets -- -D warnings
 
   test:
-    desc: Run the Rust tests under cargo-nextest. A test is killed at 60 s and the step fails over 120 s (.config/nextest.toml). Prints the ten slowest tests.
+    desc: Run the Rust tests under cargo-nextest. A test is killed at 60 s and the step fails over 120 s (.config/nextest.toml). Prints the ten slowest tests, read from the output of nextest (scripts/slowest-tests.sh), so the list is printed when cargo runs on a build node; fails when it has none.
     cmds:
       - cargo nextest run --workspace --locked --no-run
       - silent: true
         cmd: |
-          status=0
-          cargo nextest run --workspace --locked || status=$?
-          echo "test: the ten slowest tests (seconds)"
-          sed -n 's/.*<testcase name="\([^"]*\)" classname="\([^"]*\)".* time="\([0-9.]*\)".*/\3 \2 \1/p' \
-            "${CARGO_TARGET_DIR:-target}/nextest/default/junit.xml" | sort -rn | head -10
+          out="${CARGO_TARGET_DIR:-target}"
+          mkdir -p "$out"
+          log="$out/nextest-output.txt"
+          rm -f "$log" "$log.exit"
+          { st=0; cargo nextest run --workspace --locked --color never --status-level pass 2>&1 || st=$?; echo $st > "$log.exit"; } | tee "$log"
+          status=$(cat "$log.exit" 2>/dev/null || echo 1)
+          scripts/slowest-tests.sh "$log" || [ "$status" -ne 0 ] || status=1
           exit $status
 
   check:types:
