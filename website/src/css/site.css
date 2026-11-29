@@ -1,0 +1,12 @@
+/* The site's own rules on top of the docs-system theme. */
+
+/* The domain index at the top of the Building blocks page: one compact line per layer, so every domain is in view. */
+.orgspec-domain-index ul {
+  margin: 0 0 1.25rem;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.orgspec-domain-index li + li {
+  margin-top: 0;
+}

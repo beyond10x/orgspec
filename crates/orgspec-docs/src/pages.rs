@@ -50,6 +50,17 @@ pub fn generate(root: &Path) -> Result<Files, String> {
 }
 
 fn page(title: &str, label: &str, slug: &str, lede: &str, source: &str) -> String {
+    page_with_toc(title, label, slug, lede, source, true)
+}
+
+fn page_with_toc(
+    title: &str,
+    label: &str,
+    slug: &str,
+    lede: &str,
+    source: &str,
+    toc: bool,
+) -> String {
     let source_url = if source.ends_with('/') {
         format!("{SOURCE}/tree/main/{}", source.trim_end_matches('/'))
     } else {
@@ -66,6 +77,9 @@ fn page(title: &str, label: &str, slug: &str, lede: &str, source: &str) -> Strin
         ("source_url", &source_url),
     ] {
         writeln!(body, "{key}: {}", json!(value)).unwrap();
+    }
+    if !toc {
+        writeln!(body, "hide_table_of_contents: true").unwrap();
     }
     writeln!(body, "mdx:\n  format: md\n---\n\n{STAMP}{source}. -->\n").unwrap();
     body
@@ -107,7 +121,8 @@ fn markdown_list<'a>(
 
 fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Vec<Value> {
     let count: usize = layers.iter().map(|layer| layer.domains.len()).sum();
-    let mut index = page(
+    // The domain index at the top names every layer and domain, so the page has no table of contents beside it.
+    let mut index = page_with_toc(
         "Building blocks",
         "Building blocks",
         "/blocks",
@@ -116,8 +131,9 @@ fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Ve
             layers.len()
         ),
         "blocks/",
+        false,
     );
-    writeln!(index, "[Understand the design](../../design/building-blocks.md) · [KPI catalogue](../kpis-catalogue.md)\n").unwrap();
+    domains_by_layer(&mut index, layers);
     let mut sidebar = Vec::new();
     let measured = catalogue
         .kpis
@@ -169,8 +185,27 @@ fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Ve
         }));
     }
 
+    writeln!(index, "## See also\n\n[Understand the design](../../design/building-blocks.md) · [KPI catalogue](../kpis-catalogue.md)\n").unwrap();
     files.insert("docs/blocks/index.md".into(), index);
     sidebar
+}
+
+/// One line per layer that names every domain of it, at the top of the index above the sections with the summaries,
+/// so a reader finds a domain without knowing its layer and without scrolling. The class sets the list compact
+/// (website/src/css/site.css); the Markdown inside the block is still Markdown.
+fn domains_by_layer(index: &mut String, layers: &[Layer]) {
+    writeln!(index, "<div class=\"orgspec-domain-index\">\n").unwrap();
+    for layer in layers {
+        let dir = &layer.directory;
+        let domains = layer
+            .domains
+            .iter()
+            .map(|domain| format!("[{}]({dir}/{}.md)", domain.data.domain, domain.slug))
+            .collect::<Vec<_>>()
+            .join(", ");
+        writeln!(index, "- **{}**: {domains}", layer.name).unwrap();
+    }
+    writeln!(index, "\n</div>\n").unwrap();
 }
 
 fn block_page(layer: &str, domain: &Source<Domain>, measured: bool) -> String {

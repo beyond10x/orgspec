@@ -45,6 +45,7 @@ const config: Config = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   plugins: ['./legacy-links.cjs'],
+  clientModules: ['./src/css/site.css'],
   markdown: {
     format: 'detect',
     hooks: {onBrokenMarkdownLinks: 'throw'},

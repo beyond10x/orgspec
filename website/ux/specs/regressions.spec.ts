@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import {expect, test, type Page} from '@playwright/test';
+import {adapter, repoRoot} from '../lib/adapter';
 import {blockExternal, settle} from '../lib/checks';
 
 // Regression assets of findings (ux/findings/UXF-nnn.md, field regression_asset): each test failed on the site before
@@ -54,3 +57,31 @@ test('UXF-004: the examples page has the name of its navbar item, sidebar catego
   }, NAME.toString());
   expect(names).toEqual({navbar: 'Example designs', sidebar: 'Example designs', breadcrumb: 'Example designs', h1: 'Example designs', title: 'Example designs'});
 });
+
+/** The domain names of blocks/: the `domain:` line of every block file. */
+function domainsOfBlocks(): string[] {
+  const root = path.join(repoRoot, 'blocks');
+  return fs.readdirSync(root).filter(d => /^\d+-/.test(d)).flatMap(d => fs.readdirSync(path.join(root, d))
+    .filter(f => f.endsWith('.yaml'))
+    .map(f => /^domain:\s*(\S+)/m.exec(fs.readFileSync(path.join(root, d, f), 'utf8'))?.[1] ?? `(no domain in ${d}/${f})`)).sort();
+}
+
+for (const vp of adapter.viewports.gating) {
+  test(`UXF-005: from the Building blocks index every domain of blocks/ has a link in view at ${vp.name}`, async ({page}) => {
+    await page.setViewportSize({width: vp.width, height: vp.height});
+    await open(page, '/orgspec/docs/blocks');
+    const domains = domainsOfBlocks();
+    expect(domains.length).toBeGreaterThan(30);
+    const missing: string[] = [];
+    for (const name of domains) {
+      const inView = await page.getByRole('link', {name, exact: true}).evaluateAll(els => els.some(el => {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > document.documentElement.clientWidth) return false;
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!hit && (hit === el || el.contains(hit));
+      }));
+      if (!inView) missing.push(name);
+    }
+    expect(missing, `domains without a link in view on /orgspec/docs/blocks at ${vp.name}`).toEqual([]);
+  });
+}
