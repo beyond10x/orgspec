@@ -107,3 +107,4 @@ This repository is public. That decides most of the rules below.
 - `scripts/`: the checks of the gate and their fixtures.
 - `.github/workflows/`: the CI gate and the caller of the shared source gates.
 - `design/`: the two design documents.
+- `.engineering/planning/`: the AEP planning store; write it only through `aep plan artifact`.
