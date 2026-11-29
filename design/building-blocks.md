@@ -561,7 +561,8 @@ Each reader of `held_by` and what it does with `service`:
 - `orgspec change`: a move to or from `service` is a `change_holder` move; `org.position`
   carries it out with `SetHeldBy`.
 - `orgspec simulate`: a deciding position held by a service takes the profile `service` (§
-  "The decision-queue model").
+  "The decision-queue model"), and so does a position held by a service that does the steps of
+  a process (§ "The work model").
 
 ## A change between two revisions
 
@@ -699,6 +700,108 @@ They are stated defaults, not measurements:
   defaults. The example pages run one seat that is always present and never wrong
   (`Profile::ALWAYS_PRESENT`).
 
+### The work model
+
+The decision-queue model reads one route, so a design that adds seats that do work and decide
+nothing would read the same as before. Beside it, `orgspec simulate` runs a work load through
+the processes of each design (`orgspec_sim::work`), the Load, Flow and Capacity above:
+
+- **Load**: `--items-per-day` work items (default 24, 0 to 100) arrive at each process that has
+  steps, at seeded minutes of each day. The arrivals of a process depend on the seed and the
+  process's name only, so two designs with a process of one name see the same items. Zero runs
+  no work, and the output is the decision table alone, as before the work model.
+- **Flow**: an item takes the steps of its process in order. A step goes to a position whose
+  `role` is the step's role: of those in the unit that owns the process if there are any, else
+  of all, the one with the least work per seat (queued and in hand); the first by name of
+  equals. A step at another position than the step before is a hand-off and is counted.
+- **Capacity and holders**: a position has its `seats`, and each seat handles one item at a time
+  with the profile of the position's `held_by`, the table above: a `do`, `decide` or `review`
+  step takes the profile's share of `--step-minutes` (default 30, 1 to 480, rounded up), inside
+  the profile's hours. Of every 1000 handlings at a position, the profile's share is wrong: the
+  item goes back into that position's queue and is handled again (`steps_reworked`). A `wait`
+  step holds the item for `--step-minutes` and takes no seat.
+- **Escalation**: a position's first `escalates` link with an `after` (at least one minute,
+  rounded up to whole minutes) is its time limit. An item that has waited that long in the
+  position's queue without being started moves to the end of the queue of the position the link
+  ends at, which handles the step; it may escalate again from there. When the link ends at a
+  part that is no position (a unit, a relationship), the item is counted as escalated and stays.
+- **Ownership**: the unit that owns a process is the unit its `accountable` position sits in.
+- A process without steps receives no items. A step whose role no position plays keeps its
+  items: they count under `backlog` of the design, the unit and the role.
+- `--days` and `--seed` are the decision load's; days end as there, and a step that finishes at
+  the end of the horizon counts.
+
+Readings, in a second table after an empty line, and under `work` of each design in `--json`
+(the load under `work_load`):
+
+| Reading                    | Design and unit                     | Role                                      |
+| -------------------------- | ----------------------------------- | ----------------------------------------- |
+| `arrived`                  | items that arrived                  | times an item came to one of its steps    |
+| `completed`                | items through their last step       | steps finished                            |
+| `throughput_per_day`       | completed per day                   | completed per day                         |
+| `backlog`                  | arrived and not completed           | items at one of its steps at the end      |
+| `lead_time_median_minutes` | arrival to completion, median       | coming to the step to leaving it, median  |
+| `lead_time_p90_minutes`    | the same, 90th percentile (rank)    | the same, 90th percentile (rank)          |
+| `escalation_rate`          | share of arrived that escalated     | share of its steps that escalated         |
+
+The design adds `processes`, `reworked` (`steps_reworked` in the table), `handoffs` and
+`escalations` (steps that escalated, each once). The median of an even count is the mean of the
+two middle values. Not read yet: the time a decision step waits for a forum or a decider's
+answer delay, `agent_share`, a review that sends an item back to an earlier step, and the seats
+a position spends on decisions (the two models do not share seat time).
+
+## Rendering a design
+
+`orgspec render <design.yaml>... --out <dir>` draws any design into a static site, wherever the
+design and its types are kept: the type path is the checker's (`--type-path`,
+`ORGSPEC_TYPE_PATH`, `./types`, `types` beside the design's directory). It writes:
+
+- `index.html`: one row per design with its types, counts and the verdict of the check.
+- `design-<n>-<file>.html` per design: the design as a graph of its parts and links, the
+  findings of `orgspec check` on the day `--today` (default: today in UTC), and the KPI
+  catalogue of its types (every KPI of each type, the extended types first, with the positions
+  its `owner` picks).
+- With `--simulate`, `simulate.html`: the decision table and the work table of
+  `orgspec simulate` under its default load, one column per design.
+- With `--transition <change.json>` (what `orgspec change --json` printed),
+  `step-0.html` to `step-<n>.html`: the first design, then the design after each step of the
+  change. The moves of the step are highlighted in the graph and in the list of moves; a part or
+  link the step took away is drawn faint. A slider and links lead from step to step. The moves
+  are applied to the first design given; a move that does not fit it ends the command with
+  exit 2.
+- `--assignments` is read as `orgspec check` reads it, for the design of its organization. The
+  site shows how many holders a position has, never a holder.
+
+The graph has a fixed layout, so one design gives one picture:
+
+| Column | Parts | Order |
+| --- | --- | --- |
+| 1 | organization, unit | the unit tree: each organization, the units `in` it depth first, indented, by name |
+| 2 | position | beside the unit it is `in`, by name; each unit with positions on a band of its rows |
+| 3 | role | by name |
+| 4 | decision class, forum, process, policy | by block, then by name |
+| 5 | offering, relationship, channel, agreement | by block, then by name |
+| 6 | every other part | by block, then by name |
+
+An empty column is left out. A link is a curve with an arrow head at `to`; `reports_to` is dark,
+`decides` and `delegates` violet, a link a default added dashed. A field that names another part
+(a position's `role`, a forum's `convenes`, a budget's `for`, the role of a process step) is a
+dotted line. A position is filled by its `held_by`: humans blue, agents violet, mixed amber, a
+service teal. A part or link that a violation names has a red outline and a badge with the
+count; one whose violation an exception valid on the day takes out of the gate has a dashed
+amber outline. A violation of the organization or of a name that is no part is listed only.
+
+The site holds only what its inputs hold, and no path: a file is named by its file name, and a
+path given on the command line is taken out of every message of the checker as well (a type file
+by its path in its type directory). Before it writes, the command removes from `--out` the pages
+an earlier render left (`index.html`, `simulate.html`, `design-*.html`, `step-*.html`) that this
+site does not have; every other file in `--out` stays. Every
+page carries its style inline and the graph as inline SVG; the step pages carry the slider's
+script inline. Each page's content security policy forbids every fetch (`default-src 'none'`),
+and a text with `://` is written with the colon as `&#58;`, so no file names a URL. The command
+writes the files into `--out` and publishes nothing. The same inputs on the same day give the
+same bytes.
+
 ## KPIs per block
 
 Every block has KPIs of three kinds, as in agenticspec:
@@ -732,7 +835,8 @@ scripts/                check-layers.sh, check-kpis.sh, check-public.sh, check-b
                         check-blocks-conform.sh, blocks-digest.sh, their fixtures and tests
 crates/orgspec/         the checker: `orgspec check`, `orgspec change`, `orgspec type check`,
                         `orgspec simulate`
-crates/orgspec-sim/     the decision-queue model of `orgspec simulate` and the example pages
+crates/orgspec-sim/     the decision-queue model of `orgspec simulate` and the example pages,
+                        and the work model of `orgspec simulate`
 ```
 
 Nothing in this repository describes a real organization. A real organization's type, design

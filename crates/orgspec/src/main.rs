@@ -1,4 +1,4 @@
-//! `orgspec check`, `orgspec change` and `orgspec type check`.
+//! `orgspec check`, `orgspec change`, `orgspec type check`, `orgspec simulate` and `orgspec render`.
 
 use clap::{Args, Parser, Subcommand};
 use orgspec::assignments::Assignments;
@@ -49,11 +49,75 @@ enum Command {
     /// The deciding part brings its `seats` (each decides in parallel) and its `held_by`, with
     /// the default behaviour profile of that holder kind: human 100 % of the handling time, 50
     /// wrong decisions in 1000, 8 h from 09:00; agent 25 %, 100 in 1000, 24 h; mixed 50 %, 20
-    /// in 1000, 12 h from 07:00. A wrong decision is handled again and counted as reworked.
+    /// in 1000, 12 h from 07:00; service 10 %, 10 in 1000, 24 h. A wrong decision is handled
+    /// again and counted as reworked.
     ///
-    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run, its decider
-    /// has a holder kind without a profile or seats out of range, or the load is out of range.
+    /// Then work items arrive at each process and take its steps, each at a position that plays
+    /// the step's role, with the profile of its holders; a second table reads throughput,
+    /// backlog, lead time and escalation rate of each design, unit and role.
+    ///
+    /// Exits 0 with the tables, 2 when a design cannot be read, has no route to run, its decider
+    /// or a position of a step has a holder kind without a profile or seats out of range, or the
+    /// load is out of range.
     Simulate(SimulateArgs),
+    /// Draw designs into a static site in `--out`: one page per design with its parts and
+    /// links as a graph, the findings of the check marked on the parts they name, and the KPI
+    /// catalogue of its types.
+    ///
+    /// Positions held by agents, by humans and agents, and by a service are coloured apart
+    /// from those held by humans. With `--transition` one page per step of the change, with the
+    /// moves of the step highlighted and a slider over the steps; with `--simulate` the readings
+    /// of `orgspec simulate` side by side. The pages load nothing from elsewhere and hold no
+    /// path of the machine; the command writes the files and publishes nothing. The same inputs
+    /// on the same `--today` give the same bytes.
+    ///
+    /// Exits 0 when the site is written, whatever the check finds; 2 when an input cannot be
+    /// read, the change does not fit the first design, or the site cannot be written.
+    Render(RenderArgs),
+}
+
+#[derive(Args)]
+struct RenderArgs {
+    /// A directory of type documents. Read as well: each entry of ORGSPEC_TYPE_PATH, ./types,
+    /// and for each design the directory `types` beside the design's directory.
+    #[arg(long = "type-path", value_name = "DIR")]
+    type_path: Vec<PathBuf>,
+    /// An assignments document (orgspec-assignments/1), read for the design of its
+    /// organization; a document for none of the designs is refused. The site shows the number
+    /// of holders of a position, never a holder.
+    #[arg(long, value_name = "FILE")]
+    assignments: Vec<PathBuf>,
+    /// What `orgspec change --json` printed for a change of the first design: one page per
+    /// step, `step-0.html` the first design.
+    #[arg(long, value_name = "FILE")]
+    transition: Option<PathBuf>,
+    /// Run `orgspec simulate` on the designs with its default load and add its readings.
+    #[arg(long)]
+    simulate: bool,
+    /// The day the exceptions are read on, as for `orgspec check`.
+    #[arg(long, value_name = "DATE", value_parser = day)]
+    today: Option<String>,
+    /// The directory the site is written to; made when missing. A page an earlier render left
+    /// there (index.html, simulate.html, design-*.html, step-*.html) is removed; other files stay.
+    #[arg(long, value_name = "DIR")]
+    out: PathBuf,
+    #[arg(required = true, value_name = "DESIGN")]
+    files: Vec<PathBuf>,
+}
+
+fn render(args: &RenderArgs) -> Result<usize, String> {
+    let input = orgspec::render::Input {
+        designs: args.files.clone(),
+        type_path: args.type_path.clone(),
+        env_type_path: std::env::var("ORGSPEC_TYPE_PATH").ok(),
+        assignments: args.assignments.clone(),
+        transition: args.transition.clone(),
+        simulate: args.simulate,
+        today: args.today.clone().unwrap_or_else(check::today),
+    };
+    let site = orgspec::render::render(&input)?;
+    orgspec::render::write(&site, &args.out)?;
+    Ok(site.len())
 }
 
 #[derive(Args)]
@@ -77,7 +141,15 @@ struct SimulateArgs {
     /// The seed of the arrivals, 0 to 1000000 [default: 42]. One seed gives the same output.
     #[arg(long, value_name = "N")]
     seed: Option<u32>,
-    /// Print one JSON object: the load and one reading per design.
+    /// Work items that arrive each day at each process, 0 to 100 [default: 24]. Zero runs no
+    /// work.
+    #[arg(long, value_name = "N")]
+    items_per_day: Option<u32>,
+    /// Minutes a human takes for one step of a process, 1 to 480 [default: 30]. Other holder
+    /// kinds take their profile's share of it; a `wait` step lasts this long.
+    #[arg(long, value_name = "N")]
+    step_minutes: Option<u32>,
+    /// Print one JSON object: the load, one reading per design and the work load.
     #[arg(long)]
     json: bool,
     #[arg(required = true, value_name = "DESIGN")]
@@ -96,6 +168,8 @@ fn simulate(args: &SimulateArgs) -> Result<String, String> {
         handling_minutes: args.handling_minutes,
         days: args.days,
         seed: args.seed,
+        items_per_day: args.items_per_day,
+        step_minutes: args.step_minutes,
     };
     let comparison = orgspec::simulate::compare(&designs, &routes, &args.decisions, load)?;
     Ok(if args.json {
@@ -389,6 +463,20 @@ fn main() -> ExitCode {
             }
             Err(error) => {
                 eprintln!("orgspec simulate: {error}");
+                ExitCode::from(2)
+            }
+        },
+        Command::Render(args) => match render(&args) {
+            Ok(files) => {
+                println!(
+                    "orgspec render: {} design(s), {files} file(s) in {}",
+                    args.files.len(),
+                    args.out.display()
+                );
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("orgspec render: {error}");
                 ExitCode::from(2)
             }
         },

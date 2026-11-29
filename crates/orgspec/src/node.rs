@@ -206,6 +206,27 @@ impl Node {
         }
     }
 
+    /// The value of a JSON value, as [`Node::json`] writes it: a whole number that fits is an
+    /// integer, any other number a float.
+    pub fn from_json(value: &serde_json::Value) -> Node {
+        use serde_json::Value;
+        match value {
+            Value::Null => Node::Null,
+            Value::Bool(v) => Node::Bool(*v),
+            Value::Number(n) => n
+                .as_i64()
+                .map_or_else(|| Node::Float(n.as_f64().unwrap_or(f64::NAN)), Node::Int),
+            Value::String(s) => Node::Str(s.clone()),
+            Value::Array(items) => Node::Seq(items.iter().map(Node::from_json).collect()),
+            Value::Object(entries) => Node::Map(
+                entries
+                    .iter()
+                    .map(|(k, v)| (k.clone(), Node::from_json(v)))
+                    .collect(),
+            ),
+        }
+    }
+
     /// Whether two scalars state the same value: numbers by value, durations by their seconds.
     pub fn same(&self, other: &Node) -> bool {
         match (self, other) {

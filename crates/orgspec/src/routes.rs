@@ -23,6 +23,15 @@ pub struct Part {
     /// The seats of a position, or `{ value, vary }`.
     #[serde(default)]
     pub seats: Option<Value>,
+    /// The role part a position plays.
+    #[serde(default)]
+    pub role: Option<Value>,
+    /// The unit a position sits in.
+    #[serde(default, rename = "in")]
+    pub within: Option<Value>,
+    /// The steps of a process.
+    #[serde(default)]
+    pub steps: Option<Value>,
 }
 
 /// A link of a design, as far as its route and its page read it.
@@ -35,6 +44,9 @@ pub struct Link {
     pub scope: Option<String>,
     #[serde(default)]
     pub mode: Option<String>,
+    /// The time limit of an escalation.
+    #[serde(default)]
+    pub after: Option<Value>,
 }
 
 /// The parts and links of a design document.

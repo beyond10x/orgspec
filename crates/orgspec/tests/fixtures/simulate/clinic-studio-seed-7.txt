@@ -13,3 +13,37 @@ pending                   13                         132
 reworked                  8                          1
 mean_wait_minutes         1427.1                     12676.3
 decision_latency_seconds  90600                      751560
+
+work: 24 items/day per process, 30 min a step, 14 days, seed 7
+design                                     organizations/clinic.yaml  organizations/studio.yaml
+processes                                  1                          0
+items_arrived                              336                        0
+items_completed                            323                        0
+throughput_per_day                         23.1                       0.0
+backlog                                    13                         0
+lead_time_median_minutes                   679.0                      -
+lead_time_p90_minutes                      1080                       -
+escalation_rate                            0.009                      -
+steps_reworked                             67                         0
+handoffs                                   978                        0
+escalations                                3                          0
+unit:board.throughput_per_day              23.1                       -
+unit:board.backlog                         13                         -
+unit:board.lead_time_median_minutes        679.0                      -
+unit:board.lead_time_p90_minutes           1080                       -
+unit:board.escalation_rate                 0.009                      -
+role:clerk_role.throughput_per_day         23.4                       -
+role:clerk_role.backlog                    8                          -
+role:clerk_role.lead_time_median_minutes   446.5                      -
+role:clerk_role.lead_time_p90_minutes      936                        -
+role:clerk_role.escalation_rate            0.000                      -
+role:doctor_role.throughput_per_day        46.4                       -
+role:doctor_role.backlog                   3                          -
+role:doctor_role.lead_time_median_minutes  30.0                       -
+role:doctor_role.lead_time_p90_minutes     53                         -
+role:doctor_role.escalation_rate           0.000                      -
+role:nurse_role.throughput_per_day         23.2                       -
+role:nurse_role.backlog                    2                          -
+role:nurse_role.lead_time_median_minutes   30.0                       -
+role:nurse_role.lead_time_p90_minutes      30                         -
+role:nurse_role.escalation_rate            0.009                      -
