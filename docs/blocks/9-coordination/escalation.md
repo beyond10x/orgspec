@@ -2,8 +2,8 @@
 title: "org.escalation"
 sidebar_label: "org.escalation"
 slug: "/blocks/9-coordination/escalation"
-description: "What happens when a work item or a decision is stuck. An escalation path is an ordered list of positions, each with a wait before the next one is asked. An escalation is one stuck subject on a path: raised at the first level, acknowledged and resolved there, or moved to the next level, and Exhausted when no level is left. A path with no level is refused."
-lede: "What happens when a work item or a decision is stuck. An escalation path is an ordered list of positions, each with a wait before the next one is asked. An escalation is one stuck subject on a path: raised at the first level, acknowledged and resolved there, or moved to the next level, and Exhausted when no level is left. A path with no level is refused."
+description: "What happens when a work item or a decision is stuck. An escalation path is an ordered list of levels, each a position or a party outside the organization (by its relationship: an arbiter, a regulator, a parent body), each with a wait before the next one is asked. An escalation is one stuck subject on a path: raised at the first level, acknowledged and resolved there, or moved to the next level, and Exhausted when no level is left. A path with no level is refused."
+lede: "What happens when a work item or a decision is stuck. An escalation path is an ordered list of levels, each a position or a party outside the organization (by its relationship: an arbiter, a regulator, a parent body), each with a wait before the next one is asked. An escalation is one stuck subject on a path: raised at the first level, acknowledged and resolved there, or moved to the next level, and Exhausted when no level is left. A path with no level is refused."
 source: "blocks/9-coordination/escalation.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/9-coordination/escalation.yaml"
 mdx:
@@ -16,23 +16,24 @@ mdx:
 
 ## Entities
 
-- `org.escalation.EscalationPath` — The positions to ask, in order, when something in a unit's scope is stuck. With a decision class it is the path of stuck decisions of that class; without one, of stuck work. Set until retired; a retired path stays on record, because escalations name it.
-- `org.escalation.Escalation` — One stuck subject on one path. Raised at level 1. The position of its level acknowledges and then resolves it; while it stays Raised it moves to the next level, and it is Exhausted when the path has no next level.
+- `org.escalation.EscalationPath` — Whom to ask, in order, when something in a unit's scope is stuck. With a decision class it is the path of stuck decisions of that class; without one, of stuck work. Set until retired; a retired path stays on record, because escalations name it.
+- `org.escalation.Escalation` — One stuck subject on one path. Raised at level 1. The one asked at its level acknowledges and then resolves it; while it stays Raised it moves to the next level, and it is Exhausted when the path has no next level.
 
 ## Types
 
+- `org.escalation.Asked` — Who is asked at a level: a position of the organization, or a party outside it, which is a relationship. Exactly one, by construction.
 - `org.escalation.PathLevel` — One level of an escalation path. The order of the list is the order of the levels.
 - `org.escalation.Subject` — What is stuck. Exactly one, by construction.
 
 ## Commands
 
 - `org.escalation.SetPath`
-- `org.escalation.ChangeLevels` — Replaces the positions and waits of a path. The event carries the levels before and after. An escalation already raised keeps its level number.
+- `org.escalation.ChangeLevels` — Replaces the levels of a path: whom to ask and the waits. The event carries the levels before and after. An escalation already raised keeps its level number.
 - `org.escalation.RetirePath`
 - `org.escalation.Raise` — A stuck work item or decision enters a path at its first level. The command gives the number of levels of the path.
-- `org.escalation.Acknowledge` — The position of the current level takes the escalation. It moves up no further.
+- `org.escalation.Acknowledge` — The one asked at the current level, a position or a party outside, takes the escalation. It moves up no further.
 - `org.escalation.EscalateFurther` — A Raised escalation that nobody acknowledged moves to the next level of its path. When the path has no next level it is Exhausted.
-- `org.escalation.Resolve` — The position that acknowledged it reports the subject is no longer stuck.
+- `org.escalation.Resolve` — The one that acknowledged it reports the subject is no longer stuck.
 
 ## Events
 

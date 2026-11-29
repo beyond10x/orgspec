@@ -2,6 +2,46 @@
 
 ## [Unreleased]
 
+- `defaults` take `direction: in`: the default adds a link from the part matching `from` into
+  each selected part that has no such link ending there. `direction: out` stays the default and
+  names the other end under `to`.
+- Selector key `in_kind`: picks a part whose `in` names a unit of that kind or of a kind that
+  refines it. A kind that is no kind of a unit is refused (`unknown_kind`).
+- Rule form `value` over links: with `carries` (and optionally `from` and `to`) in place of
+  `each`, it holds `after`, `limit` or `mode` of every link it picks; a violation names the
+  link.
+- KPIs of a type take `direction: none` with `beside`, the KPI of the set the measure is read
+  beside; `beside` is checked like `inputs` and `guardrails` (`unknown_kpi`,
+  `kpi_links_itself`).
+- A forum's `convenes` takes one part or a list, each the organization, a unit or a position,
+  and a forum that convenes a part is reached: one that settles no class only informs and is no
+  longer refused as `unreachable_parts`. A `parts` rule with `per` counts a forum of several
+  units in each. `org.forum`: `convenes` is a list of `Convened` (organization, unit or
+  position), and a forum of none of them is refused (`NobodyConvened`).
+- A forum convenes parties outside the organization beside its own parts: `outside` lists
+  relationship parts in a design, and `org.forum` holds `outside` (relationship ids; one named
+  twice is refused, `DuplicateOutsideParty`). A design names an outside party as a
+  `relationship` part, by its tie, never by who it is.
+- An escalation level may be a party outside the organization: `org.escalation.PathLevel`
+  holds `asks`, a position or a relationship (was `position_id`), and `escalation_dead_end`
+  takes a chain that ends at a relationship part as ended.
+- Scope of one outside relationship: a `decides` link and a policy part take a relationship part
+  as `scope` beside a unit, and an assignment of `orgspec-assignments/1` takes an optional
+  `scope` that names a relationship part (`unknown_assignment` otherwise). `org.design.AddLink`
+  takes a relationship part as scope; its error `ScopeNotUnit` is now
+  `ScopeNotUnitOrRelationship` (outcome `scope-not-unit-or-relationship`). `org.relationship`
+  holds a scope of an assignment, a decision right or a policy to one relationship
+  (`ScopeAssignment`, `ScopeDecisionRight`, `ScopePolicy`, `LiftScope`, view
+  `ScopesOfRelationship`).
+- `org.decision`: a decision right may name an `approver`. A taken decision under it waits for
+  a sign-off (`RequestSignOff`; Pending, Approved, Declined), which only the approver gives
+  (`ApproveDecision`) or refuses (`DeclineDecision`); any other position is refused
+  (`NotTheApprover`). View `SignOffsAwaiting`.
+- `org.assignment`: a rotation passes a position among a pool of members, one period each, in
+  the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
+  pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
+  `NotTheNextHolder`); view `UnacknowledgedHandovers`.
+
 ## [0.3.0] - 2026-11-29
 
 - Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,

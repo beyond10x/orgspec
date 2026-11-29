@@ -26,6 +26,12 @@ rules:
     each: { block: unit }
     field: floor_count
     min: 1
+  - id: curation_bounded
+    summary: A value rule over links reads a field no link has.
+    rule: value
+    carries: curates
+    field: seats
+    max: 2
   - id: curator_separate
     summary: A rule selector uses the key of a default.
     rule: forbid

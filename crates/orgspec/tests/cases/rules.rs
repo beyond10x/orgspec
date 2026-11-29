@@ -77,6 +77,23 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
             ("review_before_decision", "weeding"),
         ],
     ),
+    (
+        "in-kind",
+        &[
+            ("shelf_team_has_no_agent", "library"),
+            ("small_team_seats_few", "binder"),
+        ],
+    ),
+    (
+        "value-link",
+        &[
+            ("agent_escalates_within_a_day", "sorter->head:escalates"),
+            ("delegation_limit_bounded", "head->clerk:delegates"),
+            ("delegation_limit_bounded", "head->sorter:delegates"),
+            ("irreversible_decided_by_consent", "head->disposal:decides"),
+        ],
+    ),
+    ("forum", &[("line_unit_convened", "stacks")]),
 ];
 
 /// The design of a form that holds or breaks it, with its assignments when it has some.
@@ -117,7 +134,101 @@ fn every_rule_form_is_held_by_one_design_and_broken_by_another() {
 
 #[test]
 fn every_design_of_the_rule_fixtures_is_one_of_a_pair() {
-    assert_eq!(yaml_files("rules/designs").len(), 2 * (FORMS.len() + 1));
+    assert_eq!(yaml_files("rules/designs").len(), 2 * (FORMS.len() + 2));
+}
+
+#[test]
+fn the_in_kind_key_selects_by_the_kind_of_the_unit_a_part_is_in() {
+    let report = design("rules/designs/in-kind-breaks.yaml");
+    let message = |rule: &str| {
+        let found = report.violations.iter().find(|v| v.rule == rule);
+        found.unwrap_or_else(|| panic!("{rule}")).message.clone()
+    };
+    assert_eq!(
+        message("shelf_team_has_no_agent"),
+        "has 1 part(s) matching {block: position, held_by: agent|mixed, in_kind: shelf_team}, more than max 0"
+    );
+    assert_eq!(message("small_team_seats_few"), "`seats: 3` is above max 2");
+}
+
+#[test]
+fn a_value_rule_over_links_names_the_link_and_its_field() {
+    let report = design("rules/designs/value-link-breaks.yaml");
+    let message = |subject: &str| {
+        let found = report.violations.iter().find(|v| v.subject == subject);
+        found.unwrap_or_else(|| panic!("{subject}")).message.clone()
+    };
+    assert_eq!(
+        message("head->clerk:delegates"),
+        "`limit: 900` is above max 500"
+    );
+    assert_eq!(message("head->sorter:delegates"), "states no `limit`");
+    assert_eq!(
+        message("sorter->head:escalates"),
+        "`after: 3d` is above max 1d"
+    );
+    assert_eq!(
+        message("head->disposal:decides"),
+        "`mode: sole` is none of consent, unanimous"
+    );
+}
+
+#[test]
+fn a_default_with_direction_in_adds_the_link_into_the_part() {
+    let report = design("rules/designs/default-in-holds.yaml");
+    assert!(report.valid, "{:#?}", report.violations);
+    assert!(report.violations.is_empty(), "{:#?}", report.violations);
+    assert_eq!(
+        report.defaults["arbiter_decides"],
+        ["judge->lending:decides", "judge->disposal:decides"]
+    );
+    assert_eq!(report.links, 5);
+    assert_eq!(report.kpis["class_without_decider"], 0);
+}
+
+#[test]
+fn a_default_with_direction_in_adds_nothing_when_two_parts_match() {
+    let report = design("rules/designs/default-in-breaks.yaml");
+    assert_eq!(violated(&report), [("class_without_decider", "lending")]);
+    assert!(report.defaults["arbiter_decides"].is_empty());
+    assert_eq!(report.links, 4);
+    assert_eq!(report.exit_code(), 1);
+}
+
+#[test]
+fn a_rule_or_default_of_the_wrong_shape_for_its_direction_or_target_is_not_read() {
+    use orgspec::node::parse;
+    use orgspec::types::read;
+    use std::path::Path;
+    let read_type = |body: &str| {
+        let text = format!("format: orgspec-type/1\ntype: t\n{body}");
+        read(&parse(&text).unwrap(), "t", Path::new("t.yaml")).map(|_| ())
+    };
+    for (body, wanted) in [
+        (
+            "defaults:\n  - { id: d, each: {}, carries: decides, direction: in, to: {} }\n",
+            "defaults[0]: `direction: in` names the other end under `from`, not `to`",
+        ),
+        (
+            "defaults:\n  - { id: d, each: {}, carries: decides, from: {} }\n",
+            "defaults[0]: `direction: out` names the other end under `to`, not `from`",
+        ),
+        (
+            "defaults:\n  - { id: d, each: {}, carries: decides, direction: sideways, to: {} }\n",
+            "defaults[0].direction: `sideways` is none of in, out",
+        ),
+        (
+            "rules:\n  - { id: r, rule: value, each: {}, carries: decides, field: mode }\n",
+            "rules[0]: `each` picks parts and `carries` picks links; a value rule takes one",
+        ),
+        (
+            "rules:\n  - { id: r, rule: value, from: {}, field: limit }\n",
+            "rules[0]: `from` and `to` pick the ends of links and need `carries`",
+        ),
+    ] {
+        let error = read_type(body).expect_err(body);
+        assert!(error.contains(wanted), "{body}: {error}");
+    }
 }
 
 #[test]
@@ -243,7 +354,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 19);
+    assert_eq!(checked, 23);
 }
 
 #[test]
@@ -259,6 +370,6 @@ fn a_type_that_uses_every_key_is_read() {
             report.defaults,
             report.kpis
         ),
-        (2, 1, 4, 1, 2)
+        (2, 1, 5, 1, 3)
     );
 }

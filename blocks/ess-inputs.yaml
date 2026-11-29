@@ -37,9 +37,11 @@ specification:
   - 12-evaluation/kpi.yaml
   - 12-evaluation/experiment.yaml
 scenarios:
+  - scenarios/assignment/clinic-on-call-rotation.yaml
   - scenarios/decision/bakery-decision-decided.yaml
   - scenarios/decision/bakery-decision-superseded.yaml
   - scenarios/decision/bakery-decision-taken-on-default.yaml
+  - scenarios/decision/bakery-decision-signed-off.yaml
   - scenarios/change/bakery-change-ordered.yaml
   - scenarios/change/bakery-change-carried.yaml
   - scenarios/design/bakery-agent-without-answers-to.yaml
@@ -47,6 +49,7 @@ scenarios:
   - scenarios/design/bakery-class-without-decider.yaml
   - scenarios/design/bakery-class-with-two-deciders.yaml
   - scenarios/design/bakery-committed.yaml
+  - scenarios/design/bakery-decides-for-a-relationship.yaml
   - scenarios/design/bakery-delegation-without-right.yaml
   - scenarios/design/bakery-demand-without-offering.yaml
   - scenarios/design/bakery-empty.yaml
@@ -60,6 +63,7 @@ scenarios:
   - scenarios/design/bakery-unit-outside-organization.yaml
   - scenarios/grant/workshop-grant-revoked.yaml
   - scenarios/policy/library-policy-adopted.yaml
+  - scenarios/relationship/printer-scoped-to-a-school.yaml
   - scenarios/type/clinic-declared-twice.yaml
   - scenarios/type/clinic-gate-loosened.yaml
   - scenarios/type/clinic-kind-declared-twice.yaml
@@ -71,3 +75,5 @@ scenarios:
   - scenarios/kpi/library-objective-ratchet.yaml
   - scenarios/initiative/bakery-initiative-delivered.yaml
   - scenarios/capacity/bakery-capacity-allocated.yaml
+  - scenarios/forum/workshop-forum-convenes-several.yaml
+  - scenarios/escalation/workshop-escalation-outside-level.yaml

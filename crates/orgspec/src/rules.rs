@@ -29,6 +29,10 @@ pub fn matches(m: &Model, selector: &Selector, part: &Part) -> bool {
         .all(|(key, wanted)| match key.as_str() {
             "kind" => of_kind(m, part, wanted),
             "role_kind" => role_of_kind(m, m.text(part, "role"), wanted),
+            "in_kind" => m
+                .text(part, "in")
+                .and_then(|unit| m.part(&unit))
+                .is_some_and(|unit| unit.block() == Some("unit") && of_kind(m, unit, wanted)),
             "border" => {
                 let listed = m.design.border.contains(&part.name);
                 wanted.iter().any(|w| w.as_bool() == Some(listed))
@@ -72,6 +76,8 @@ fn same_parent(m: &Model, a: &str, b: &str) -> bool {
 }
 
 /// Applies every default once, in the order of their ids, and returns the links each added.
+/// A default with `direction: in` looks for a link that ends at the part and adds one from the
+/// other end; one with `direction: out` looks for one that starts there and adds one to it.
 pub fn apply_defaults(m: &mut Model) -> BTreeMap<String, Vec<String>> {
     let (design, set) = (m.design, m.set);
     let mut added = BTreeMap::new();
@@ -79,28 +85,31 @@ pub fn apply_defaults(m: &mut Model) -> BTreeMap<String, Vec<String>> {
         let mut links = Vec::new();
         for part in &design.parts {
             let carries_already = m.links.iter().any(|link| {
-                link.from.as_deref() == Some(part.name.as_str())
+                let end = match default.direction {
+                    Direction::In => &link.to,
+                    Direction::Out => &link.from,
+                };
+                end.as_deref() == Some(part.name.as_str())
                     && link.carries.as_deref() == Some(default.carries.as_str())
             });
             if carries_already || !matches(m, &default.each, part) {
                 continue;
             }
-            let targets: Vec<&Part> = design
+            let others: Vec<&Part> = design
                 .parts
                 .iter()
                 .filter(|other| {
                     other.name != part.name
-                        && matches(m, &default.to, other)
-                        && placed(m, default.to.same, part, other)
+                        && matches(m, &default.other, other)
+                        && placed(m, default.other.same, part, other)
                 })
                 .collect();
-            if let [target] = targets.as_slice() {
-                links.push(Link::added(
-                    &part.name,
-                    &target.name,
-                    &default.carries,
-                    &default.id,
-                ));
+            if let [other] = others.as_slice() {
+                let (from, to) = match default.direction {
+                    Direction::In => (&other.name, &part.name),
+                    Direction::Out => (&part.name, &other.name),
+                };
+                links.push(Link::added(from, to, &default.carries, &default.id));
             }
         }
         added.insert(default.id.clone(), links.iter().map(Link::name).collect());
@@ -183,7 +192,7 @@ pub fn check(m: &Model) -> Vec<Violation> {
                         p.name != holder.name
                             && blocks::PLACING
                                 .iter()
-                                .any(|f| m.text(p, f).as_deref() == Some(holder.name.as_str()))
+                                .any(|f| m.names(p, f).contains(&holder.name))
                     };
                     let n = picked.iter().filter(inside).count() as u64;
                     if let Some(fault) = count_fault(n, *min, *max) {
@@ -434,18 +443,33 @@ pub fn check(m: &Model) -> Vec<Violation> {
             }
             Form::Value {
                 each,
+                links,
                 field,
                 limits,
                 required,
             } => {
-                for part in parts.iter().filter(|p| matches(m, each, p)) {
-                    match m.value(part, field) {
-                        None if *required => add(&part.name, format!("states no `{field}`")),
+                let read: Vec<(String, Option<Node>)> = match links {
+                    Some(pick) => carrying(&pick.carries)
+                        .into_iter()
+                        .filter(|(from, to, _)| {
+                            matches(m, &pick.from, from) && matches(m, &pick.to, to)
+                        })
+                        .map(|(_, _, link)| (link.name(), link.get(field).cloned()))
+                        .collect(),
+                    None => parts
+                        .iter()
+                        .filter(|p| matches(m, each, p))
+                        .map(|part| (part.name.clone(), m.value(part, field)))
+                        .collect(),
+                };
+                for (subject, value) in read {
+                    match value {
+                        None if *required => add(&subject, format!("states no `{field}`")),
                         None => {}
                         Some(value) => {
                             if let Some(fault) = limits.fault(&value) {
                                 let message = format!("`{field}: {}` {fault}", value.text());
-                                add(&part.name, message);
+                                add(&subject, message);
                             }
                         }
                     }

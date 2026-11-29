@@ -1,0 +1,18 @@
+format: orgspec-organization/1
+organization: library
+type: convened
+origin: invented
+summary: "Two line units meet in one forum that settles nothing, and the whole library meets its readers once a year."
+parts:
+  library:   { block: organization }
+  board:     { block: unit, nature: governing, in: library }
+  desk:      { block: unit, nature: line, in: library }
+  stacks:    { block: unit, nature: line, in: library }
+  head:      { block: position, in: desk }
+  shelver:   { block: position, in: stacks }
+  readers:   { block: relationship, tie: beneficiary }
+  huddle:    { block: forum, convenes: [desk, stacks], every: 1w }
+  open_day:  { block: forum, convenes: library, outside: [readers], every: 52w }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: shelver, to: head, carries: reports_to }

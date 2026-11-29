@@ -47,6 +47,7 @@ const REFUSED: &[(&str, &[&str])] = &[
             "museum",
             "museum.asset_has_curator",
             "museum.curates",
+            "museum.curation_bounded",
             "museum.curator_answers",
             "museum.curator_separate",
             "museum.guides_not_alone",
@@ -66,6 +67,8 @@ const REFUSED: &[(&str, &[&str])] = &[
         &[
             "museum.guide_answers",
             "museum.guided_tours",
+            "museum.guides_in_guides",
+            "museum.guides_in_halls",
             "museum.tour_reviewed",
             "museum.wings_are_few",
             "museum.wings_open",

@@ -72,7 +72,7 @@ mdx:
 - `org.design.PlacementNotAllowed` — Only a unit part and a position part lie in another part, and nothing changed.
 - `org.design.RoleNeedsPosition` — Only a position part plays a role, and nothing changed.
 - `org.design.LinkExists` — The revision already has this link, and nothing was added.
-- `org.design.ScopeNotUnit` — The scope of a link is a unit part, and the part named is not one; nothing was added.
+- `org.design.ScopeNotUnitOrRelationship` — The scope of a link is a unit part or a relationship part, and the part named is neither; nothing was added.
 - `org.design.ClassNotDecisionClass` — The class of a link is a decision class part, and the part named is not one; nothing was added.
 - `org.design.EmptyDesign` — The revision has no part, so it was not committed.
 - `org.design.UnknownLinkParts` — `unknown_link_parts`: a link's from, to, scope or class names no part of the revision, and nothing was added.

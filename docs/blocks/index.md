@@ -68,7 +68,7 @@ mdx:
 
 - [org.channel](9-coordination/channel.md) — A path for messages between positions and units, with a form and an audience.
 - [org.escalation](9-coordination/escalation.md) — What happens when a work item or a decision is stuck.
-- [org.forum](9-coordination/forum.md) — A recurring meeting of a unit or of named positions, with a purpose, a cadence and the decision classes it may settle.
+- [org.forum](9-coordination/forum.md) — A recurring meeting of parts of the organization (the whole organization, units, positions) and of parties outside it, with a purpose, a cadence and the decision classes it may settle.
 
 ## [Layer 10 · control](10-control/index.md)
 

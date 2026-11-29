@@ -1,0 +1,388 @@
+# An invented bakery sets prices under a right that the owner signs off: the head baker decides,
+# and the decision waits for the owner's sign-off. A sign-off is asked only of a taken decision
+# and only under a right that names an approver. The counter position holds no right to approve
+# and is refused; the owner approves one decision and declines another. A third decision waits.
+#
+#   0c01 party, 0c02 organization, 0c03 unit `shop`, 0c04 class `prices`, 0c05 right with an
+#   approver, 0c06 decision approved, 0c07 decision declined, 0c08 decision waiting,
+#   0c14 class `hours`, 0c15 right without an approver, 0c16 decision under it,
+#   0c11 position head baker, 0c12 position counter, 0c13 position owner, 0c26 to 0c28 the
+#   sign-offs of 0c06 to 0c08, 0c29 a sign-off that is refused
+type: ess-scenario/7
+domain: org.decision
+scenario: bakery-decision-signed-off
+summary: A taken decision waits for its sign-off; only the approver signs it off (NotTheApprover), once (SignOffStateConflict).
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000c01
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      party_id: 00000000-0000-4000-8000-000000000c01
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000c03
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      name: shop
+      nature: Line
+      basis: Offering
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000c04
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      name: prices
+      reversible: true
+      at: 2026-11-27T09:00:03Z
+    outcome: declared
+  - at: 2026-11-27T09:00:04Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000c05
+      class_id: 00000000-0000-4000-8000-000000000c04
+      scope: 00000000-0000-4000-8000-000000000c03
+      decider: {position: 00000000-0000-4000-8000-000000000c11}
+      approver: 00000000-0000-4000-8000-000000000c13
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: [00000000-0000-4000-8000-000000000c12]
+      at: 2026-11-27T09:00:04Z
+    outcome: proposed
+    events:
+      - event: org.decision.DecisionRightProposed
+        payload:
+          right_id: 00000000-0000-4000-8000-000000000c05
+          class_id: 00000000-0000-4000-8000-000000000c04
+          scope: 00000000-0000-4000-8000-000000000c03
+          decider: {position: 00000000-0000-4000-8000-000000000c11}
+          approver: 00000000-0000-4000-8000-000000000c13
+          mode: Sole
+          consulted: []
+          informed: [00000000-0000-4000-8000-000000000c12]
+          at: 2026-11-27T09:00:04Z
+  - at: 2026-11-27T09:00:05Z
+    command: org.decision.EnactDecisionRight
+    input: {right_id: 00000000-0000-4000-8000-000000000c05, at: 2026-11-27T09:00:05Z}
+    outcome: enacted
+  - at: 2026-11-27T09:00:06Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000c14
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      name: hours
+      reversible: true
+      at: 2026-11-27T09:00:06Z
+    outcome: declared
+  - at: 2026-11-27T09:00:07Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000c15
+      class_id: 00000000-0000-4000-8000-000000000c14
+      scope: 00000000-0000-4000-8000-000000000c03
+      decider: {position: 00000000-0000-4000-8000-000000000c11}
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: []
+      at: 2026-11-27T09:00:07Z
+    outcome: proposed
+  - at: 2026-11-27T09:00:08Z
+    command: org.decision.EnactDecisionRight
+    input: {right_id: 00000000-0000-4000-8000-000000000c15, at: 2026-11-27T09:00:08Z}
+    outcome: enacted
+
+  # the first price decision: an open decision takes no sign-off yet
+  - at: 2026-11-27T09:01:00Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      right_id: 00000000-0000-4000-8000-000000000c05
+      question: What does a loaf cost from Monday?
+      options: ["3.20", "3.50"]
+      at: 2026-11-27T09:01:00Z
+    outcome: opened
+  - at: 2026-11-27T09:01:01Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c29
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      at: 2026-11-27T09:01:01Z
+    outcome: decision-not-taken
+    error:
+      name: org.decision.DecisionNotTaken
+      fields: {decision_id: 00000000-0000-4000-8000-000000000c06}
+    no_events: [org.decision.SignOffRequested]
+  - at: 2026-11-27T09:01:02Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      chosen: "3.50"
+      decided_by: 00000000-0000-4000-8000-000000000c11
+      at: 2026-11-27T09:01:02Z
+    outcome: decided
+  - at: 2026-11-27T09:01:03Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c26
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      at: 2026-11-27T09:01:03Z
+    outcome: requested
+    events:
+      - event: org.decision.SignOffRequested
+        payload:
+          sign_off_id: 00000000-0000-4000-8000-000000000c26
+          decision_id: 00000000-0000-4000-8000-000000000c06
+          approver: 00000000-0000-4000-8000-000000000c13
+          at: 2026-11-27T09:01:03Z
+  - at: 2026-11-27T09:01:04Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c26
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      at: 2026-11-27T09:01:04Z
+    outcome: already-requested
+    error:
+      name: org.decision.SignOffExists
+      fields: {sign_off_id: 00000000-0000-4000-8000-000000000c26}
+    no_events: [org.decision.SignOffRequested]
+
+  # the counter holds no right to approve
+  - at: 2026-11-27T09:02:00Z
+    command: org.decision.ApproveDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c26
+      approved_by: 00000000-0000-4000-8000-000000000c12
+      at: 2026-11-27T09:02:00Z
+    outcome: not-the-approver
+    error:
+      name: org.decision.NotTheApprover
+      fields:
+        decision_id: 00000000-0000-4000-8000-000000000c06
+        position_id: 00000000-0000-4000-8000-000000000c12
+    no_events: [org.decision.DecisionApproved]
+  - at: 2026-11-27T09:02:01Z
+    command: org.decision.ApproveDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c26
+      approved_by: 00000000-0000-4000-8000-000000000c13
+      at: 2026-11-27T09:02:01Z
+    outcome: approved
+    events:
+      - event: org.decision.DecisionApproved
+        payload:
+          sign_off_id: 00000000-0000-4000-8000-000000000c26
+          decision_id: 00000000-0000-4000-8000-000000000c06
+          approved_by: 00000000-0000-4000-8000-000000000c13
+          at: 2026-11-27T09:02:01Z
+  - at: 2026-11-27T09:02:02Z
+    command: org.decision.DeclineDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c26
+      declined_by: 00000000-0000-4000-8000-000000000c13
+      at: 2026-11-27T09:02:02Z
+    outcome: wrong-state
+    error:
+      name: org.decision.SignOffStateConflict
+      fields: {sign_off_id: 00000000-0000-4000-8000-000000000c26, state: Approved}
+    no_events: [org.decision.DecisionDeclined]
+
+  # the second price decision is declined, by the approver only
+  - at: 2026-11-27T09:03:00Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c07
+      right_id: 00000000-0000-4000-8000-000000000c05
+      question: What does a roll cost from Monday?
+      options: ["0.60", "0.80"]
+      at: 2026-11-27T09:03:00Z
+    outcome: opened
+  - at: 2026-11-27T09:03:01Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c07
+      chosen: "0.80"
+      decided_by: 00000000-0000-4000-8000-000000000c11
+      at: 2026-11-27T09:03:01Z
+    outcome: decided
+  - at: 2026-11-27T09:03:02Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c27
+      decision_id: 00000000-0000-4000-8000-000000000c07
+      at: 2026-11-27T09:03:02Z
+    outcome: requested
+  - at: 2026-11-27T09:03:03Z
+    command: org.decision.DeclineDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c27
+      declined_by: 00000000-0000-4000-8000-000000000c12
+      at: 2026-11-27T09:03:03Z
+    outcome: not-the-approver
+    error:
+      name: org.decision.NotTheApprover
+      fields:
+        decision_id: 00000000-0000-4000-8000-000000000c07
+        position_id: 00000000-0000-4000-8000-000000000c12
+    no_events: [org.decision.DecisionDeclined]
+  - at: 2026-11-27T09:03:04Z
+    command: org.decision.DeclineDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c27
+      declined_by: 00000000-0000-4000-8000-000000000c13
+      at: 2026-11-27T09:03:04Z
+    outcome: declined
+    events:
+      - event: org.decision.DecisionDeclined
+        payload:
+          sign_off_id: 00000000-0000-4000-8000-000000000c27
+          decision_id: 00000000-0000-4000-8000-000000000c07
+          declined_by: 00000000-0000-4000-8000-000000000c13
+          at: 2026-11-27T09:03:04Z
+
+  - at: 2026-11-27T09:03:05Z
+    command: org.decision.ApproveDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c27
+      approved_by: 00000000-0000-4000-8000-000000000c13
+      at: 2026-11-27T09:03:05Z
+    outcome: wrong-state
+    error:
+      name: org.decision.SignOffStateConflict
+      fields: {sign_off_id: 00000000-0000-4000-8000-000000000c27, state: Declined}
+    no_events: [org.decision.DecisionApproved]
+
+  # a sign-off nobody asked for
+  - at: 2026-11-27T09:03:06Z
+    command: org.decision.ApproveDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c99
+      approved_by: 00000000-0000-4000-8000-000000000c13
+      at: 2026-11-27T09:03:06Z
+    outcome: no-such-sign-off
+    error:
+      name: org.decision.SignOffNotFound
+      fields: {sign_off_id: 00000000-0000-4000-8000-000000000c99}
+    no_events: [org.decision.DecisionApproved]
+  - at: 2026-11-27T09:03:07Z
+    command: org.decision.DeclineDecision
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c99
+      declined_by: 00000000-0000-4000-8000-000000000c13
+      at: 2026-11-27T09:03:07Z
+    outcome: no-such-sign-off
+    error:
+      name: org.decision.SignOffNotFound
+      fields: {sign_off_id: 00000000-0000-4000-8000-000000000c99}
+    no_events: [org.decision.DecisionDeclined]
+
+  # the third price decision waits for the owner
+  - at: 2026-11-27T09:04:00Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c08
+      right_id: 00000000-0000-4000-8000-000000000c05
+      question: What does a cake cost from Monday?
+      options: ["12.00", "14.00"]
+      at: 2026-11-27T09:04:00Z
+    outcome: opened
+  - at: 2026-11-27T09:04:01Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c08
+      chosen: "14.00"
+      decided_by: 00000000-0000-4000-8000-000000000c11
+      at: 2026-11-27T09:04:01Z
+    outcome: decided
+  - at: 2026-11-27T09:04:02Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c28
+      decision_id: 00000000-0000-4000-8000-000000000c08
+      at: 2026-11-27T09:04:02Z
+    outcome: requested
+
+  # a right without an approver asks for no sign-off; nor does a decision nobody opened
+  - at: 2026-11-27T09:05:00Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c16
+      right_id: 00000000-0000-4000-8000-000000000c15
+      question: Does the shop open at seven from Monday?
+      options: ["yes", "no"]
+      at: 2026-11-27T09:05:00Z
+    outcome: opened
+  - at: 2026-11-27T09:05:01Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000c16
+      chosen: "yes"
+      decided_by: 00000000-0000-4000-8000-000000000c11
+      at: 2026-11-27T09:05:01Z
+    outcome: decided
+  - at: 2026-11-27T09:05:02Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c29
+      decision_id: 00000000-0000-4000-8000-000000000c16
+      at: 2026-11-27T09:05:02Z
+    outcome: no-approver
+    error:
+      name: org.decision.NoApprover
+      fields: {decision_id: 00000000-0000-4000-8000-000000000c16}
+    no_events: [org.decision.SignOffRequested]
+  - at: 2026-11-27T09:05:03Z
+    command: org.decision.RequestSignOff
+    input:
+      sign_off_id: 00000000-0000-4000-8000-000000000c29
+      decision_id: 00000000-0000-4000-8000-000000000c99
+      at: 2026-11-27T09:05:03Z
+    outcome: no-such-decision
+    error:
+      name: org.decision.DecisionNotFound
+      fields: {decision_id: 00000000-0000-4000-8000-000000000c99}
+    no_events: [org.decision.SignOffRequested]
+
+assert:
+  - view: org.decision.SignOffs
+    contains:
+      sign_off_id: 00000000-0000-4000-8000-000000000c26
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      approver: 00000000-0000-4000-8000-000000000c13
+      signed_by: 00000000-0000-4000-8000-000000000c13
+      signed_at: 2026-11-27T09:02:01Z
+      state: Approved
+  - view: org.decision.SignOffs
+    contains:
+      decision_id: 00000000-0000-4000-8000-000000000c07
+      signed_by: 00000000-0000-4000-8000-000000000c13
+      state: Declined
+  - view: org.decision.SignOffsAwaiting
+    contains:
+      decision_id: 00000000-0000-4000-8000-000000000c08
+      approver: 00000000-0000-4000-8000-000000000c13
+  - view: org.decision.SignOffsAwaiting
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: org.decision.Decisions
+    contains:
+      decision_id: 00000000-0000-4000-8000-000000000c06
+      approver: 00000000-0000-4000-8000-000000000c13
+      state: Decided

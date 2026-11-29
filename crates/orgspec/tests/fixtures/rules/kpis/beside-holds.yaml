@@ -1,0 +1,18 @@
+format: orgspec-type/1
+type: paired
+origin: invented
+summary: A KPI with no direction, read beside the KPI it explains. KPI direction none and beside.
+kpis:
+  - id: loans_per_day
+    summary: Loans per day of the lending desk.
+    block: offering
+    measures: quality
+    unit: loans
+    direction: higher
+  - id: loans_by_hand
+    summary: Share of loans made at the counter, read beside the loans per day.
+    block: offering
+    measures: quality
+    unit: share
+    direction: none
+    beside: loans_per_day

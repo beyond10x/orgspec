@@ -168,13 +168,15 @@ type it extends into `true`, never the reverse.
 A selector picks parts. Its keys: `block`; `kind` (a part of that kind or of a kind that
 refines it); `role` (the name of the role part a position plays); `role_kind` (the kind of that
 role part); `border` (`true`: the design's `border` lists the part; `false`: it does not);
-`where`, a map of field or attribute values; and any other key, read as one more field of the
+`in_kind` (the part's `in` names a unit of that kind or of a kind that refines it; a kind
+that is no kind of a unit is refused, `unknown_kind`); `where`, a map of field or attribute
+values; and any other key, read as one more field of the
 part (`held_by: agent` is `where: { held_by: agent }`). All given keys must match. A value may
 be a list, meaning any of them. An empty selector matches every part.
 
 - `parts`: the number of parts matching `match` lies in `min`..`max`. With `per`, the count is
   taken inside each part matching `per`: positions `in` that unit, units `in` that unit or
-  organization.
+  organization, forums that convene it (a forum of several units counts in each).
 - `links`: for each part matching `each`, the number of links that carry `carries` in
   `direction` (`in` or `out`), with the other end matching `other` if given, lies in
   `min`..`max`.
@@ -188,7 +190,21 @@ be a list, meaning any of them. An empty selector matches every part.
 - `span`: no position has more than `max` positions reporting to it.
 - `depth`: no chain of `reports_to` is longer than `max`.
 - `value`: for each part matching `each`, the field or attribute `field` lies in `min`..`max`
-  or is one of `one_of`.
+  or is one of `one_of`; with `required: true` a part that states no `field` is a violation.
+  With `carries` in place of `each`, the rule reads links: for each link carrying `carries`
+  from a part matching `from` to a part matching `to` (both optional), the link's `field`
+  (`after`, `limit` or `mode`) holds the same bounds, and a violation names the link. A rule
+  with both `each` and `carries`, or with `from` or `to` and no `carries`, cannot be read.
+
+  ```yaml
+  - id: delegation_limit_bounded
+    summary: Every delegation states a limit of at most 500.
+    rule: value
+    carries: delegates
+    field: limit
+    max: 500
+    required: true
+  ```
 - `chain`: for each part matching `each`, every chain of links carrying `carries` that starts
   there ends at a part matching `ends`. A chain ends at a part with no such link of its own. A
   chain that reaches a cycle has no end and is a violation. A part with no such link starts no
@@ -226,13 +242,18 @@ origin: invented
 assignments:
   - { position: lead,  holder: p1 }
   - { position: maker, holder: p2 }
+  - { position: maker, holder: p3, scope: users }
 ```
 
 - `organization` is the organization of the design; a document for another one is refused.
 - A `holder` is a handle the organization chooses. The checker compares handles and reads
   nothing else about them; the mapping to parties stays with the organization.
+- `scope`, optional, limits an assignment to one outside relationship: a relationship part of
+  the design, as a seller holds a position for one customer. Without it the assignment holds
+  for the whole position. A `decides` link and a policy part take a relationship part as their
+  `scope` the same way, beside a unit.
 - `orgspec check --assignments <file> <design>` reads it. An assignment that names no position
-  of the design is refused (`unknown_assignment`).
+  of the design, or a `scope` that is no relationship part, is refused (`unknown_assignment`).
 - The document belongs to the restricted tier (§ "What stays private").
 
 A rule form that cannot be written with these is a reason to add a form here, in public, in
@@ -267,10 +288,23 @@ exceptions:
 
 ### `defaults`
 
-A default adds a link the design did not write. For each part matching `each` with no link
-carrying `carries` (out), it adds one to the part matching `to`. `same: unit` restricts `to` to
-the unit of the part, `same: parent` to units with the same parent. When no part or more than
-one part matches `to`, nothing is added and the rule that needs the link reports as usual.
+A default adds a link the design did not write. `direction` is `out` (the default) or `in`.
+Out: for each part matching `each` with no link carrying `carries` that starts there, it adds
+one to the part matching `to`. In: for each part matching `each` with no link carrying
+`carries` that ends there, it adds one from the part matching `from`. A default names the
+other end under `to` when out and under `from` when in; the other key cannot be read.
+`same: unit` restricts the other end to the unit of the part, `same: parent` to units with the
+same parent. When no part or more than one part matches the other end, nothing is added and
+the rule that needs the link reports as usual.
+
+```yaml
+- id: arbiter_decides
+  summary: A decision class no position decides is decided by the arbiter.
+  each: { block: decision_class }
+  carries: decides
+  direction: in
+  from: { block: position, role_kind: arbiter }
+```
 
 Defaults are applied first; the completed design is then checked against every rule, the
 structural rules included. So a default can satisfy a structural rule: the `answers_to` link a
@@ -281,8 +315,12 @@ Default ids share one pool with rule ids.
 ### `kpis`
 
 KPIs of the type: `id`, `summary`, `block`, optionally `of_kind` (a kind of that block),
-`measures` (correctness, completeness or quality), `unit`, `direction` and optionally `target`.
-A target is not a rule. How a KPI is read and held, each key optional:
+`measures` (correctness, completeness or quality), `unit`, `direction` (`higher`, `lower`,
+`target` or `none`) and optionally `target`. A target is not a rule. `direction: none` is a
+measure read only beside another one: it is not moved by itself, and `beside` names the KPI of
+the set it is read beside (`unknown_kpi` when none of the set has that id, `kpi_links_itself`
+when it names itself). `direction: none` needs `beside`, and `beside` needs `direction: none`.
+How a KPI is read and held, each key optional:
 
 - `window` (a duration), `aggregation` (sum, mean, median, p90, p95, p99, min, max, count,
   share) and `min_samples` (a whole number of at least 1): a reading over fewer samples has no
@@ -367,7 +405,9 @@ The line is between a kind of organization and one organization.
 
 - **A design names no party.** `held_by` says human, agent or mixed. Who holds a seat is an
   assignment, a separate document (`orgspec-assignments/1`) in the restricted tier. So a design
-  can be read by everyone inside the organization, and the assignments by fewer.
+  can be read by everyone inside the organization, and the assignments by fewer. A party outside
+  the organization (a supplier a forum convenes, an arbiter an escalation ends at) is a
+  `relationship` part: the kind of its tie, never who it is.
 - **References point one way.** A private type extends public types by name. A public file
   never names a private type, a private path, a host or a person.
 - **The tools read private files; they never write them into this repository.** The type path
@@ -433,14 +473,9 @@ The line is between a kind of organization and one organization.
 ## Gaps found by a first private type
 
 A first organization wrote a private type and design against `orgspec-type/1` and reported these
-gaps. Each is stated without the organization. G3 (selector key `border`), G4 (rule form
-`steps`) and G5 (rule form `holders` and the assignments document) are built and left this
-list; the rest is not built. The planning store holds one story per gap
-(`epic:gaps-first-private-description`).
-
-- G1 `defaults`: a default adds a link out of the selected part only. Wanted: `direction: in`.
-- G2 Selectors: no key selects a part by the kind of the unit it sits in. Wanted: `in_kind`.
-- G6 `forum`: `convenes` takes one unit, and a forum that settles no class is refused as
-  unreachable. A meeting of several units that only informs cannot be written.
-- G7 `value` reads the fields of a part, not of a link (`after`, `limit`, `mode`).
-- G8 `kpis`: `direction` has no value for a measure that is read only beside another one.
+gaps. Each is stated without the organization. All eight are built and left this list: G1
+(`defaults` with `direction: in`), G2 (selector key `in_kind`), G3 (selector key `border`), G4
+(rule form `steps`), G5 (rule form `holders` and the assignments document), G6 (a forum
+`convenes` a list of parts, names parties outside in `outside`, and is reached when it only
+informs), G7 (rule form `value` over the fields of a link) and G8 (KPI `direction: none` with
+`beside`). The planning store holds one story per gap (`epic:gaps-first-private-description`).

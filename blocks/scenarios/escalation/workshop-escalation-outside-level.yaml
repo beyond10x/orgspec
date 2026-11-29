@@ -1,0 +1,132 @@
+# An invented workshop sets an escalation path for stuck orders: first its lead, then an arbiter
+# outside the workshop, named by its relationship. An order gets stuck, the lead lets the wait
+# run out, and the escalation moves to the arbiter, who takes it and resolves it. Past the
+# arbiter there is no level, so a second stuck order that nobody takes is exhausted there.
+#
+#   0c01 party, 0c02 organization, 0c03 unit `bench`, 0c04 position `lead` (not on record; the
+#   path names it only), 0c05 relationship `arbiter` (not on record either), 0c06 and 0c07 work
+#   items (named only), 0c11 path, 0c21 and 0c22 escalations
+type: ess-scenario/7
+domain: org.escalation
+scenario: workshop-escalation-outside-level
+summary: A level of an escalation path may be a party outside the organization; the escalation moves to it, is resolved there, and is exhausted past it.
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000c01
+      kind: Organization
+      name: workshop
+      at: 2026-11-29T09:00:00Z
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      party_id: 00000000-0000-4000-8000-000000000c01
+      name: workshop
+      purpose: Builds furniture to order.
+      form: Company
+      at: 2026-11-29T09:00:01Z
+    outcome: founded
+  - at: 2026-11-29T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000c03
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      name: bench
+      nature: Line
+      basis: Function
+      at: 2026-11-29T09:00:02Z
+    outcome: formed
+
+  # level 1 the lead, level 2 a party outside the workshop
+  - at: 2026-11-29T09:00:03Z
+    command: org.escalation.SetPath
+    input:
+      path_id: 00000000-0000-4000-8000-000000000c11
+      organization_id: 00000000-0000-4000-8000-000000000c02
+      scope: 00000000-0000-4000-8000-000000000c03
+      levels:
+        - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000c04}
+          wait: P1D
+        - asks: {kind: Relationship, value: 00000000-0000-4000-8000-000000000c05}
+          wait: P5D
+      at: 2026-11-29T09:00:03Z
+    outcome: set
+    events:
+      - event: org.escalation.PathSet
+        payload:
+          path_id: 00000000-0000-4000-8000-000000000c11
+          organization_id: 00000000-0000-4000-8000-000000000c02
+          scope: 00000000-0000-4000-8000-000000000c03
+          levels:
+            - asks: {kind: Position, value: 00000000-0000-4000-8000-000000000c04}
+              wait: P1D
+            - asks: {kind: Relationship, value: 00000000-0000-4000-8000-000000000c05}
+              wait: P5D
+          at: 2026-11-29T09:00:03Z
+
+  # the lead lets the wait run out; the arbiter takes it and resolves it
+  - at: 2026-11-29T10:00:00Z
+    command: org.escalation.Raise
+    input:
+      escalation_id: 00000000-0000-4000-8000-000000000c21
+      path_id: 00000000-0000-4000-8000-000000000c11
+      subject: {kind: WorkItem, value: 00000000-0000-4000-8000-000000000c06}
+      level_count: 2
+      at: 2026-11-29T10:00:00Z
+    outcome: raised
+  - at: 2026-11-30T10:00:00Z
+    command: org.escalation.EscalateFurther
+    input: {escalation_id: 00000000-0000-4000-8000-000000000c21, at: 2026-11-30T10:00:00Z}
+    outcome: moved-up
+    events:
+      - event: org.escalation.EscalationMovedUp
+        payload:
+          escalation_id: 00000000-0000-4000-8000-000000000c21
+          path_id: 00000000-0000-4000-8000-000000000c11
+          from_level: 1
+          level: 2
+          at: 2026-11-30T10:00:00Z
+  - at: 2026-12-01T10:00:00Z
+    command: org.escalation.Acknowledge
+    input: {escalation_id: 00000000-0000-4000-8000-000000000c21, at: 2026-12-01T10:00:00Z}
+    outcome: acknowledged
+  - at: 2026-12-02T10:00:00Z
+    command: org.escalation.Resolve
+    input: {escalation_id: 00000000-0000-4000-8000-000000000c21, at: 2026-12-02T10:00:00Z}
+    outcome: resolved
+    events:
+      - event: org.escalation.EscalationResolved
+        payload:
+          escalation_id: 00000000-0000-4000-8000-000000000c21
+          level: 2
+          at: 2026-12-02T10:00:00Z
+
+  # nobody takes the second order; past the outside level the path is exhausted
+  - at: 2026-12-03T10:00:00Z
+    command: org.escalation.Raise
+    input:
+      escalation_id: 00000000-0000-4000-8000-000000000c22
+      path_id: 00000000-0000-4000-8000-000000000c11
+      subject: {kind: WorkItem, value: 00000000-0000-4000-8000-000000000c07}
+      level_count: 2
+      at: 2026-12-03T10:00:00Z
+    outcome: raised
+  - at: 2026-12-04T10:00:00Z
+    command: org.escalation.EscalateFurther
+    input: {escalation_id: 00000000-0000-4000-8000-000000000c22, at: 2026-12-04T10:00:00Z}
+    outcome: moved-up
+  - at: 2026-12-09T10:00:00Z
+    command: org.escalation.EscalateFurther
+    input: {escalation_id: 00000000-0000-4000-8000-000000000c22, at: 2026-12-09T10:00:00Z}
+    outcome: exhausted
+    events:
+      - event: org.escalation.EscalationExhausted
+        payload:
+          escalation_id: 00000000-0000-4000-8000-000000000c22
+          path_id: 00000000-0000-4000-8000-000000000c11
+          level: 2
+          at: 2026-12-09T10:00:00Z

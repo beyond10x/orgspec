@@ -15,6 +15,16 @@ rules:
     rule: steps
     first: { activity: review, role_kind: curator }
     then: { activity: decide }
+  - id: guides_in_halls
+    summary: A selector names a unit kind outside the set.
+    rule: parts
+    match: { block: position, in_kind: hall }
+    max: 4
+  - id: guides_in_guides
+    summary: A selector names a kind of a role as the kind of a unit.
+    rule: parts
+    match: { block: position, in_kind: guide }
+    max: 4
 defaults:
   - id: guide_answers
     summary: A guide answers to the curator of the unit.

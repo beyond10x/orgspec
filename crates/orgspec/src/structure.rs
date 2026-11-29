@@ -4,7 +4,7 @@
 
 use crate::blocks::{self, Block, Field, Ty};
 use crate::check::Violation;
-use crate::design::{Link, Model, Part};
+use crate::design::{Link, Model, Part, names};
 use crate::graph;
 use crate::node::Node;
 use std::collections::{BTreeMap, BTreeSet};
@@ -209,9 +209,11 @@ fn check_field(m: &Model, part: &Part, block: &Block, field: &Field, value: &Nod
         return;
     }
     match (&field.ty, value) {
-        (Ty::Ref(allowed), target) => {
-            let target = target.text();
-            if !names_part(m, &target, allowed) {
+        (Ty::Ref(allowed) | Ty::Refs(allowed), targets) => {
+            for target in names(targets) {
+                if names_part(m, &target, allowed) {
+                    continue;
+                }
                 let message = format!(
                     "`{}` names `{target}`, which is no {}",
                     field.name,
@@ -293,15 +295,15 @@ fn check_link(m: &Model, link: &Link, carried: &BTreeSet<&str>, out: &mut Out) {
             );
         }
     }
-    for (key, block) in [
-        ("scope", "unit"),
-        ("class", "decision_class"),
-        ("via", "channel"),
+    for (key, allowed) in [
+        ("scope", &["unit", "relationship"][..]),
+        ("class", &["decision_class"][..]),
+        ("via", &["channel"][..]),
     ] {
         if let Some(target) = link.text(key)
-            && !m.is(&target, block)
+            && !names_part(m, &target, allowed)
         {
-            let message = format!("`{key}` names `{target}`, which is no {block} part");
+            let message = format!("`{key}` names `{target}`, which is no {}", wanted(allowed));
             out.add("unknown_reference", &name, message);
         }
     }
@@ -479,8 +481,10 @@ fn escalations(m: &Model, out: &mut Out) {
         out.add("escalation_dead_end", &group[0], message);
     }
     for (name, next) in &escalates {
-        if next.is_empty() && !holders.contains(name) {
-            let message = "escalations end here and it holds no decision class";
+        // A relationship part is a party outside the organization: an escalation may end there.
+        if next.is_empty() && !holders.contains(name) && !m.is(name, "relationship") {
+            let message = "escalations end here, it holds no decision class and it is no party \
+                           outside the organization (a relationship part)";
             out.add("escalation_dead_end", name, message);
         }
     }
@@ -513,8 +517,14 @@ fn unreachable(m: &Model, out: &mut Out) {
         };
         for (key, value) in &part.fields {
             match (block.field(key).map(|f| &f.ty), value) {
-                (Some(Ty::Ref(_)), target) => {
-                    named.extend(target.scalar_text().filter(|t| *t != part.name));
+                (Some(Ty::Ref(_) | Ty::Refs(_)), targets) => {
+                    let targets = names(targets);
+                    // A forum is where the parts it convenes meet: it is reached through them,
+                    // whether or not it settles a class.
+                    if block.name == "forum" && !targets.is_empty() {
+                        named.insert(part.name.clone());
+                    }
+                    named.extend(targets.into_iter().filter(|t| *t != part.name));
                 }
                 (Some(Ty::Steps), Node::Seq(steps)) => {
                     named.extend(
@@ -585,5 +595,22 @@ fn assigned(m: &Model, out: &mut Out) {
             None => "an assignment names it and it is no part".to_string(),
         };
         out.add("unknown_assignment", position, message);
+    }
+    let scoped: BTreeSet<(&str, &str)> = assignments
+        .entries
+        .iter()
+        .filter_map(|a| Some((a.scope.as_deref()?, a.position.as_str())))
+        .collect();
+    for (scope, position) in scoped {
+        let message = match m.part(scope).and_then(|p| p.block()) {
+            Some("relationship") => continue,
+            Some(block) => format!(
+                "an assignment of `{position}` names it as its scope and it is a `{block}`, not a relationship"
+            ),
+            None => {
+                format!("an assignment of `{position}` names it as its scope and it is no part")
+            }
+        };
+        out.add("unknown_assignment", scope, message);
     }
 }

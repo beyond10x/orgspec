@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:kpi-baseline-unmeasured-status
 kind: story
-status: draft
+status: active
 title: Unmeasured baseline and target status on a type KPI
 summary: 'G44: baseline unmeasured; status draft, report or enforce, with since.'
 tags:
@@ -10,7 +10,10 @@ tags:
 - gaps-2026-11-29b
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 3
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T16:51:46Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T16:51:46Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 
