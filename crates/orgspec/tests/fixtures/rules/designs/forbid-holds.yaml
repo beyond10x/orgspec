@@ -11,9 +11,12 @@ parts:
   sorter:    { block: position, in: desk, role: librarian, held_by: agent }
   shelving:  { block: decision_class }
   disposal:  { block: decision_class, reversible: false }
+  stamping:  { block: decision_class }
 links:
   - { from: head, to: board, carries: reports_to }
   - { from: sorter, to: head, carries: reports_to }
   - { from: sorter, to: head, carries: answers_to }
   - { from: sorter, to: shelving, carries: decides }
   - { from: head, to: disposal, carries: decides }
+  - { from: head, to: stamping, carries: decides }
+  - { from: head, to: sorter, carries: delegates, class: stamping }

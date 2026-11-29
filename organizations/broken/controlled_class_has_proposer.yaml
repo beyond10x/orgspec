@@ -1,0 +1,34 @@
+format: orgspec-organization/1
+organization: broken-controlled_class_has_proposer
+type: regulated
+origin: invented
+summary: "Valid except for a controlled decision class that no part proposes."
+
+parts:
+  shop:   { block: organization, form: company }
+  owners: { block: unit, nature: governing, in: shop }
+  floor:  { block: unit, nature: line, basis: function, in: shop }
+  lead:   { block: position, in: floor }
+  hand:   { block: position, in: floor, seats: 3 }
+  goods:  { block: offering, audience: external }
+  buyers: { block: relationship, tie: customer }
+  spend:  { block: decision_class }
+  officer_role: { block: role, kind: compliance_officer }
+  officer:   { block: position, in: floor, role: officer_role }
+  inspector: { block: relationship, tie: regulator }
+  duty:      { block: obligation, source: law, about: goods }
+  payment:   { block: decision_class, kind: controlled }
+
+links:
+  - { from: hand,   to: lead,   carries: reports_to }
+  - { from: lead,   to: owners, carries: reports_to }
+  - { from: officer, to: owners,    carries: reports_to }
+  - { from: officer, to: duty,      carries: accountable }
+  - { from: officer, to: inspector, carries: serves }
+  - { from: lead,   to: goods,  carries: accountable }
+  - { from: buyers, to: goods,  carries: demand }
+  - { from: owners, to: spend,  carries: decides, mode: consent }
+  - { from: lead,   to: payment, carries: approves }
+  - { from: lead,   to: payment, carries: decides, mode: sole }
+
+border: [lead]

@@ -82,4 +82,22 @@ grep -q '^deny-name design/millstone-plan.md:0$' "$work/out" || fail "deny file 
 d=$(tree deny-missing)
 ORGSPEC_DENYLIST=$work/none.txt expect 2 "deny list missing" "$d"
 
-echo "check-public.test: 11 cases passed"
+# a git checkout lists its files through git; a name git would quote is still checked
+d=$(tree git-names)
+git -C "$d" init -q
+printf 'see %s/someone/notes\n' /home > "$d/design/caf$(printf '\303\251').md"
+printf 'format: orgspec-type/1\ntype: other\n' > "$d/types/$(printf '\303\274').yaml"
+printf 'nothing\n' > "$d/design/tab$(printf '\t')name.md"
+expect 1 "names git quotes" "$d"
+grep -q "^home design/caf$(printf '\303\251').md:1\$" "$work/out" || fail "names git quotes: home finding not printed"
+grep -q "^origin types/$(printf '\303\274').yaml:1\$" "$work/out" || fail "names git quotes: origin finding not printed"
+[ "$(wc -l < "$work/out")" -eq 3 ] || { cat "$work/out" >&2; fail "names git quotes: wanted 2 findings and the summary"; }
+
+d=$(tree git-newline)
+git -C "$d" init -q
+printf 'nothing\n' > "$d/design/two
+lines.md"
+expect 1 "name with a newline" "$d"
+grep -q '^name design/two?lines.md:0$' "$work/out" || fail "name with a newline: finding not printed"
+
+echo "check-public.test: 13 cases passed"

@@ -11,6 +11,7 @@
 #   mail      no e-mail address outside example.org, example.com and users.noreply.github.com
 #   address   no IPv4 address outside 127.0.0.0/8, 0.0.0.0 and the documentation ranges
 #   deny      no term of the deny list, in a file or in a file name
+#   name      no file name with a newline in it (such a file could not be checked)
 #
 # The deny list is the file ORGSPEC_DENYLIST names. It lives outside this repository. One term
 # per line, matched as fixed text without regard to case. A line starting with `=` matches the
@@ -42,13 +43,18 @@ cd "$path"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/check-public.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
+# Names are read NUL-separated, so git quotes none of them. A newline inside a name becomes
+# \001; such a name cannot be read line by line and is a finding of its own.
 if git rev-parse --show-toplevel >/dev/null 2>&1 && [ "$(git rev-parse --show-toplevel)" = "$(pwd -P)" ]; then
-  git ls-files -co --exclude-standard
+  git ls-files -z -co --exclude-standard
 else
-  find . -type f ! -path './.git/*' ! -path './target/*' | sed 's|^\./||'
-fi | grep -v -e '^LICENSE$' -e '^Cargo\.lock$' | sort > "$tmp/files"
+  find . -type f ! -path './.git/*' ! -path './target/*' -print0
+fi | tr '\n\000' '\001\n' | sed 's|^\./||' | grep -v -e '^LICENSE$' -e '^Cargo\.lock$' | sort > "$tmp/all"
 
+soh=$(printf '\001')
 : > "$tmp/found"
+grep -v -e "$soh" "$tmp/all" > "$tmp/files" || true
+grep -e "$soh" "$tmp/all" | tr '\001' '?' | sed 's|^|name |; s|$|:0|' >> "$tmp/found" || true
 
 # report <check> : reads `file:line:text` on stdin
 report() {

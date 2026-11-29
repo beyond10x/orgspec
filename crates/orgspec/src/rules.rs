@@ -99,6 +99,7 @@ fn count_fault(n: u64, min: Option<u64>, max: Option<u64>) -> Option<String> {
 pub fn check(m: &Model) -> Vec<Violation> {
     let mut out = Vec::new();
     let parts = &m.design.parts;
+    let mut holdings = None;
     for (_, rule, gate) in m.set.rules() {
         let mut add = |subject: &str, message: String| {
             out.push(Violation {
@@ -191,6 +192,27 @@ pub fn check(m: &Model) -> Vec<Violation> {
                         let message = format!(
                             "no link carrying {} may run from {} to {}",
                             carries.join(" or "),
+                            from.text(),
+                            to.text()
+                        );
+                        add(&link.name(), message);
+                    }
+                }
+                if !carries.iter().any(|c| c == "decides") {
+                    continue;
+                }
+                let held = holdings.get_or_insert_with(|| m.holdings());
+                for (_, receiver, link) in carrying(&["delegates".to_string()]) {
+                    let Some(class) = link.text("class").and_then(|c| m.part(&c)) else {
+                        continue;
+                    };
+                    let holds = held.contains_key(&(receiver.name.clone(), class.name.clone()));
+                    if holds && matches(m, from, receiver) && matches(m, to, class) {
+                        let message = format!(
+                            "delegates `{}` to `{}`: no part matching {} may decide a class \
+                             matching {}",
+                            class.name,
+                            receiver.name,
                             from.text(),
                             to.text()
                         );

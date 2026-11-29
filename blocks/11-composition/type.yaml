@@ -69,7 +69,7 @@ entities:
       - {name: summary, type: String}
       - name: extends
         type: List<org.shared.TypeId>
-        summary: The types this type narrows. An organization of this type is a valid organization of each.
+        summary: The types this type narrows. An organization of this type breaks no rule of each, once its defaults and the dimensions of its kinds are written out.
       - {name: declared_at, type: Timestamp}
     relations:
       - {name: extended, kind: references, target: org.type.Type, cardinality: many, via: extends}

@@ -358,6 +358,16 @@ fn type_check_json_prints_the_refusals() {
 }
 
 #[test]
+fn type_check_json_lists_the_gated_rules_of_the_set() {
+    let out = orgspec(&["type", "check", "--json", "accepted/full.yaml"]);
+    assert_eq!(out.status.code(), Some(0));
+    let all = json(&out);
+    let mut want: Vec<&str> = orgspec::structure::RULES.to_vec();
+    want.extend(["rare_book_catalogued", "room_seats", "room_seats_at_least"]);
+    assert_eq!(all[0]["gated_rules"], serde_json::json!(want));
+}
+
+#[test]
 fn a_command_without_a_file_is_a_usage_error() {
     assert_eq!(orgspec(&["check"]).status.code(), Some(2));
     assert_eq!(orgspec(&["type", "check"]).status.code(), Some(2));
