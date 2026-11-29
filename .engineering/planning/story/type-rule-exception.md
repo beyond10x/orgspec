@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:type-rule-exception
 kind: story
-status: active
+status: implemented
 title: Dated exception from a type rule
 summary: 'G10: An exception names a rule, a subject, a reason and an expiry.'
 tags:
@@ -15,10 +15,11 @@ scope:
   path: crates/orgspec/src/check.rs
 - confidence: cited
   path: crates/orgspec/src/design.rs
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T16:11:09Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T16:11:09Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T16:28:26Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
