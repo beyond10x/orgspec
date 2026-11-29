@@ -1,0 +1,24 @@
+---
+format: aep.planning-md/3
+id: story:simulation-compare-cli
+kind: story
+status: draft
+title: Compare designs under one load on the command line
+summary: 'G40: Run the simulation on two or more designs and print KPI readings side by side.'
+tags:
+- G40
+- gaps-2026-11-29
+relations:
+- decomposes: epic:gaps-first-private-description
+revision: 1
+---
+## Outcome
+
+The example pages run the decision-queue model of `crates/orgspec-sim/` in the browser only.
+Wanted: a command that runs it on two or more designs (current, each intermediate step, target)
+under one load and prints the KPI readings side by side.
+
+## Acceptance
+
+- The command prints one column per design and one row per KPI; one seed gives the same bytes.
+- `task check` passes, with the command's test under the 60 s bound.

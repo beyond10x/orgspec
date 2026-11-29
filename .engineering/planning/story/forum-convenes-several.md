@@ -1,0 +1,24 @@
+---
+format: aep.planning-md/3
+id: story:forum-convenes-several
+kind: story
+status: draft
+title: A forum convenes several parts
+summary: 'G6: convenes takes the organization or a list, and such a forum is reached.'
+tags:
+- G6
+- gaps-2026-11-29
+relations:
+- decomposes: epic:gaps-first-private-description
+revision: 1
+---
+## Outcome
+
+Stated in `design/organization-types.md:352` (G6, § "Gaps found by a first private type"). That text is the outcome; it is not repeated here.
+Wanted beyond that text: the checker accepts the organization or a list of parts in `convenes` (the block already allows a list), and a forum with `convenes` counts as reached.
+
+## Acceptance
+
+- `design/organization-types.md` documents the addition, and the gap leaves § "Gaps found by a first private type".
+- A fixture pair under `crates/orgspec/tests/fixtures/rules/` holds it and breaks it, and the integration test names both.
+- `task check` passes.
