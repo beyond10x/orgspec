@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:agent-irreversible-delegation-refused
 kind: story
-status: draft
+status: active
 title: Agent-operated type refuses delegating an irreversible class to an agent
 summary: 'G11: Close the delegation path to an irreversible class in the agent-operated type.'
 tags:
@@ -10,7 +10,10 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 3
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T17:35:57Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T17:35:57Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 
