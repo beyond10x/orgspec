@@ -1,0 +1,36 @@
+format: orgspec-organization/1
+organization: kiosk
+type: base
+origin: invented
+summary: A coffee kiosk with a lead and two baristas. The revision before the change.
+
+parts:
+  kiosk:        { block: organization, form: company }
+  owners:       { block: unit, nature: governing, in: kiosk }
+  counter:      { block: unit, nature: line, basis: function, in: kiosk }
+  lead_role:    { block: role, purpose: "Runs the counter." }
+  barista_role: { block: role, purpose: "Makes and sells coffee." }
+  lead:         { block: position, in: owners, role: lead_role }
+  barista:      { block: position, in: counter, role: barista_role, seats: 3, held_by: mixed, agent_share: 0.5 }
+  coffee:       { block: offering, audience: external }
+  tea:          { block: offering, audience: external }
+  guests:       { block: relationship, tie: customer }
+  roastery:     { block: unit, nature: line, basis: function, in: kiosk }
+  roaster_role: { block: role, purpose: "Roasts the beans the kiosk sells." }
+  roaster:      { block: position, in: roastery, role: roaster_role }
+  beans:        { block: offering, audience: external }
+
+links:
+  - { from: lead,    to: owners, carries: reports_to }
+  - { from: barista, to: lead,   carries: reports_to }
+  - { from: barista, to: lead,   carries: answers_to }
+  - { from: lead,    to: coffee, carries: accountable }
+  - { from: lead,    to: tea,    carries: accountable }
+  - { from: barista, to: tea,    carries: responsible }
+  - { from: guests,  to: coffee, carries: demand }
+  - { from: guests,  to: tea,    carries: demand }
+  - { from: roaster, to: lead,   carries: reports_to }
+  - { from: roaster, to: beans,  carries: accountable }
+  - { from: guests,  to: beans,  carries: demand }
+
+border: [lead]

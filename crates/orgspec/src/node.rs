@@ -190,6 +190,22 @@ impl Node {
         }
     }
 
+    /// The value as JSON, keys in the order they are written.
+    pub fn json(&self) -> serde_json::Value {
+        use serde_json::Value;
+        match self {
+            Node::Null => Value::Null,
+            Node::Bool(v) => Value::Bool(*v),
+            Node::Int(v) => Value::from(*v),
+            Node::Float(v) => Value::from(*v),
+            Node::Str(s) => Value::String(s.clone()),
+            Node::Seq(items) => Value::Array(items.iter().map(Node::json).collect()),
+            Node::Map(entries) => {
+                Value::Object(entries.iter().map(|(k, v)| (k.clone(), v.json())).collect())
+            }
+        }
+    }
+
     /// Whether two scalars state the same value: numbers by value, durations by their seconds.
     pub fn same(&self, other: &Node) -> bool {
         match (self, other) {

@@ -49,7 +49,7 @@ The first two commands exit 0. The last exits 1 and names the rule
 
 ## What is in the repository
 
-- **Blocks** (`blocks/`): 31 ESS domains in 13 layers, from `party` and `organization` up to
+- **Blocks** (`blocks/`): 32 ESS domains in 13 layers, from `party` and `organization` up to
   `responsibility`, `design` and `kpi`. Dependencies point down only.
   [Building blocks](https://beyond10x.github.io/orgspec/docs/design/building-blocks)
 - **Organization types** (`types/`): what holds for every organization of one kind. A type adds
@@ -60,7 +60,7 @@ The first two commands exit 0. The last exits 1 and names the rule
   open-source project, a product company, a shop run mostly by agents, a design agency and a
   town office. All invented.
   [Example designs](https://beyond10x.github.io/orgspec/docs/organizations)
-- **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`.
+- **A checker** (`crates/orgspec`): `orgspec check`, `orgspec change` and `orgspec type check`.
 - **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
   [KPI catalogue](https://beyond10x.github.io/orgspec/docs/kpis-catalogue)
 

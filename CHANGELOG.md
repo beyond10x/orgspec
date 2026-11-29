@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Block `change` (`org.change`): a reorganization as the typed moves between two revisions of
+  one design (add or remove a part or a link, re-home a part, change who holds a position, set a
+  field, re-link a link, put a part on the border or take it off), each in a step; a change is
+  ordered, or blocked by a named rule. Three KPIs in the catalogue.
+- `orgspec change <from> <to>` prints those moves in steps such that every design between the
+  two passes `orgspec check` under the design's types, or exits 1 and names the rule and the
+  move that block. The search checks at most 10000 designs; `--json` prints one object.
 - Block `grant` (`org.grant`): a membership or a position is given an action on a resource,
   reviewed and revoked. The KPI catalogue counts grants still open after their membership ended.
 - `orgspec check --assignments <file>` reads who holds which position

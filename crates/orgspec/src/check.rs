@@ -227,7 +227,29 @@ pub fn check_design_with(
     assignments: Option<&Assignments>,
 ) -> Result<DesignReport, String> {
     let doc = load(file, design::FORMAT)?;
-    let design = Design::read(&doc)?;
+    check_design_doc(&file.display().to_string(), &doc, dirs, assignments)
+}
+
+/// Applies the defaults of the model's types and every rule to it: the links each default
+/// added, and every violation, sorted. The one check of a design that [`check_design_with`]
+/// and `orgspec change` run.
+pub fn violations(model: &mut Model) -> (BTreeMap<String, Vec<String>>, Vec<Violation>) {
+    let defaults = rules::apply_defaults(model);
+    let mut found = structure::check(model);
+    found.extend(rules::check(model));
+    found.sort();
+    (defaults, found)
+}
+
+/// Checks a design document that is already read, as [`check_design_with`] checks a file;
+/// `file` names it in the report.
+pub fn check_design_doc(
+    file: &str,
+    doc: &Node,
+    dirs: &[PathBuf],
+    assignments: Option<&Assignments>,
+) -> Result<DesignReport, String> {
+    let design = Design::read(doc)?;
     let named_by = format!("the design `{}`", design.organization);
     let resolution = TypePath::scan(dirs)?.resolve(&design.types, &named_by)?;
     if let Some(read) = assignments
@@ -243,7 +265,7 @@ pub fn check_design_with(
     let mut model = Model::new(&design, &resolution.set);
     model.assignments = assignments;
     let mut report = DesignReport {
-        file: file.display().to_string(),
+        file: file.to_string(),
         organization: design.organization.clone(),
         declared: design.types.clone(),
         types: resolution.set.names(),
@@ -262,11 +284,8 @@ pub fn check_design_with(
         report.measures = measures(&model);
         return Ok(report);
     }
-    report.defaults = rules::apply_defaults(&mut model);
+    (report.defaults, report.violations) = violations(&mut model);
     report.links = model.links.len();
-    report.violations = structure::check(&model);
-    report.violations.extend(rules::check(&model));
-    report.violations.sort();
     let type_rules = resolution.set.rules();
     if assignments.is_none() {
         report.unread = type_rules
