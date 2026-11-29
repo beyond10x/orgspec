@@ -1,0 +1,174 @@
+# An invented bakery asks the miller for advice before it decides which flour to buy. The miller
+# is a party outside the bakery; it is asked through the buyer's seat the mill holds in the
+# bakery's kitchen (position 0254, a seat a design marks `outside`). The mill answers once; a
+# second answer, a second consultation of the same identity and a consultation on a decided
+# decision are refused.
+#
+#   0251 party, 0252 organization, 0253 unit `kitchen`, 0255 decision class `flour`,
+#   0256 decision right, 0257 decision, 0258 consultation, 0259 second consultation,
+#   0254 position held by the mill, 0260 position head baker
+type: ess-scenario/7
+domain: org.decision
+scenario: bakery-decision-consults-outside
+summary: A seat an outside organization holds is consulted on an open decision and answers once (ConsultationStateConflict); a decided decision asks nobody (DecisionNotOpen).
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000251
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000252
+      party_id: 00000000-0000-4000-8000-000000000251
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000253
+      organization_id: 00000000-0000-4000-8000-000000000252
+      name: kitchen
+      nature: Line
+      basis: Function
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000255
+      organization_id: 00000000-0000-4000-8000-000000000252
+      name: flour
+      reversible: true
+      at: 2026-11-27T09:00:03Z
+    outcome: declared
+  - at: 2026-11-27T09:00:04Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000256
+      class_id: 00000000-0000-4000-8000-000000000255
+      scope: 00000000-0000-4000-8000-000000000253
+      decider: {position: 00000000-0000-4000-8000-000000000260}
+      class_reversible: true
+      mode: Advice
+      consulted: [00000000-0000-4000-8000-000000000254]
+      informed: []
+      at: 2026-11-27T09:00:04Z
+    outcome: proposed
+  - at: 2026-11-27T09:00:05Z
+    command: org.decision.EnactDecisionRight
+    input: {right_id: 00000000-0000-4000-8000-000000000256, at: 2026-11-27T09:00:05Z}
+    outcome: enacted
+  - at: 2026-11-27T09:00:06Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000257
+      right_id: 00000000-0000-4000-8000-000000000256
+      question: Which flour do we buy for the winter?
+      options: [rye, spelt]
+      at: 2026-11-27T09:00:06Z
+    outcome: opened
+
+  # the mill's seat is asked
+  - at: 2026-11-27T09:00:07Z
+    command: org.decision.ConsultOnDecision
+    input:
+      consultation_id: 00000000-0000-4000-8000-000000000258
+      decision_id: 00000000-0000-4000-8000-000000000257
+      position_id: 00000000-0000-4000-8000-000000000254
+      at: 2026-11-27T09:00:07Z
+    outcome: asked
+    events:
+      - event: org.decision.DecisionConsulted
+        payload:
+          consultation_id: 00000000-0000-4000-8000-000000000258
+          decision_id: 00000000-0000-4000-8000-000000000257
+          position_id: 00000000-0000-4000-8000-000000000254
+          at: 2026-11-27T09:00:07Z
+  - at: 2026-11-27T09:00:08Z
+    command: org.decision.ConsultOnDecision
+    input:
+      consultation_id: 00000000-0000-4000-8000-000000000258
+      decision_id: 00000000-0000-4000-8000-000000000257
+      position_id: 00000000-0000-4000-8000-000000000254
+      at: 2026-11-27T09:00:08Z
+    outcome: already-asked
+    error:
+      name: org.decision.ConsultationExists
+      fields: {consultation_id: 00000000-0000-4000-8000-000000000258}
+    no_events: [org.decision.DecisionConsulted]
+
+  # the mill answers once
+  - at: 2026-11-27T09:00:09Z
+    command: org.decision.GiveAdvice
+    input:
+      consultation_id: 00000000-0000-4000-8000-000000000258
+      advice: Spelt keeps better over the winter.
+      at: 2026-11-27T09:00:09Z
+    outcome: answered
+    events:
+      - event: org.decision.AdviceGiven
+        payload:
+          consultation_id: 00000000-0000-4000-8000-000000000258
+          decision_id: 00000000-0000-4000-8000-000000000257
+          advice: Spelt keeps better over the winter.
+          at: 2026-11-27T09:00:09Z
+  - at: 2026-11-27T09:00:10Z
+    command: org.decision.GiveAdvice
+    input:
+      consultation_id: 00000000-0000-4000-8000-000000000258
+      advice: Rye after all.
+      at: 2026-11-27T09:00:10Z
+    outcome: wrong-state
+    error:
+      name: org.decision.ConsultationStateConflict
+      fields: {consultation_id: 00000000-0000-4000-8000-000000000258, state: Answered}
+    no_events: [org.decision.AdviceGiven]
+  - at: 2026-11-27T09:00:11Z
+    command: org.decision.GiveAdvice
+    input:
+      consultation_id: 00000000-0000-4000-8000-000000000259
+      advice: Nobody asked.
+      at: 2026-11-27T09:00:11Z
+    outcome: no-such-consultation
+    error:
+      name: org.decision.ConsultationNotFound
+      fields: {consultation_id: 00000000-0000-4000-8000-000000000259}
+    no_events: [org.decision.AdviceGiven]
+
+  # the head baker decides; a decided decision asks nobody
+  - at: 2026-11-27T09:00:12Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000257
+      chosen: spelt
+      decided_by: 00000000-0000-4000-8000-000000000260
+      at: 2026-11-27T09:00:12Z
+    outcome: decided
+  - at: 2026-11-27T09:00:13Z
+    command: org.decision.ConsultOnDecision
+    input:
+      consultation_id: 00000000-0000-4000-8000-000000000259
+      decision_id: 00000000-0000-4000-8000-000000000257
+      position_id: 00000000-0000-4000-8000-000000000254
+      at: 2026-11-27T09:00:13Z
+    outcome: decision-not-open
+    error:
+      name: org.decision.DecisionNotOpen
+      fields: {decision_id: 00000000-0000-4000-8000-000000000257}
+    no_events: [org.decision.DecisionConsulted]
+
+assert:
+  - view: org.decision.Consultations
+    contains:
+      consultation_id: 00000000-0000-4000-8000-000000000258
+      advice: Spelt keeps better over the winter.
+      state: Answered

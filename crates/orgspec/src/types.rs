@@ -386,10 +386,15 @@ pub enum Form {
         min: Option<u64>,
         max: Option<u64>,
     },
+    /// No link carrying `carries` runs from a part matching `from` to one matching `to`. With
+    /// `class`, only a delegation that passes a class matching it. With `delegated` (only over
+    /// `decides`), a delegation that gives a part matching `from` such a class is refused too.
     Forbid {
         carries: Vec<String>,
         from: Selector,
         to: Selector,
+        class: Option<Selector>,
+        delegated: bool,
     },
     Separate {
         carries: Vec<String>,
@@ -460,7 +465,7 @@ impl Form {
         let keys: &'static [&'static str] = match name {
             "parts" => &["match", "per", "min", "max"],
             "links" => &["each", "carries", "direction", "other", "min", "max"],
-            "forbid" => &["carries", "from", "to"],
+            "forbid" => &["carries", "from", "to", "class", "delegated"],
             "separate" => &["carries", "to"],
             "within" => &["carries", "scope"],
             "span" => &["each", "max", "count"],
@@ -480,7 +485,9 @@ impl Form {
         match self {
             Form::Parts { matching, per, .. } => std::iter::once(matching).chain(per).collect(),
             Form::Links { each, other, .. } => std::iter::once(each).chain(other).collect(),
-            Form::Forbid { from, to, .. } => vec![from, to],
+            Form::Forbid {
+                from, to, class, ..
+            } => [from, to].into_iter().chain(class).collect(),
             Form::Separate { to, .. } => to.iter().collect(),
             Form::Span { each, .. } => each.iter().collect(),
             Form::Value {
@@ -1034,15 +1041,36 @@ impl Reader<'_> {
                 min: count(node, "min", at)?,
                 max: count(node, "max", at)?,
             },
-            "forbid" => Form::Forbid {
-                carries: carries(1)?,
-                from: self
-                    .optional_selector(node, "from", at, &id)?
-                    .unwrap_or_default(),
-                to: self
-                    .optional_selector(node, "to", at, &id)?
-                    .unwrap_or_default(),
-            },
+            "forbid" => {
+                let carried = carries(1)?;
+                let class = self.optional_selector(node, "class", at, &id)?;
+                if class.is_some() && carried != ["delegates"] {
+                    return Err(format!(
+                        "{at}: `class` picks the class a delegation passes and needs `carries: delegates`"
+                    ));
+                }
+                let delegated = match node.get("delegated") {
+                    None => true,
+                    Some(_) if !carried.iter().any(|c| c == "decides") => {
+                        return Err(format!(
+                            "{at}: `delegated` says whether a delegation is held to a forbid over \
+                             `decides` and needs `carries: decides`"
+                        ));
+                    }
+                    Some(v) => boolean(v, &format!("{at}.delegated"))?,
+                };
+                Form::Forbid {
+                    carries: carried,
+                    from: self
+                        .optional_selector(node, "from", at, &id)?
+                        .unwrap_or_default(),
+                    to: self
+                        .optional_selector(node, "to", at, &id)?
+                        .unwrap_or_default(),
+                    class,
+                    delegated,
+                }
+            }
             "separate" => Form::Separate {
                 carries: carries(2)?,
                 to: self.optional_selector(node, "to", at, &id)?,

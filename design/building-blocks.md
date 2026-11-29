@@ -151,12 +151,19 @@ Each line: the block and what it is from first principles.
 
 ### 4 authority
 
-- `decision`: a class of decisions (spend, hire, price, release), the right to take it (who,
-  in which unit's scope, in which mode: sole, advice, consent, majority, unanimous), and the
+- `decision`: a class of decisions (spend, hire, price, release), the right to take it (who:
+  a position, a body or any one of several positions; in which unit's scope; in which mode:
+  sole, advice, consent, majority, unanimous), and the
   record of a decision taken: the options, the one chosen, who decided, what it supersedes. A
   right may name an approver: a decision taken under it waits for a sign-off (pending, approved
   or declined), and an approval or a refusal by any other position is refused
-  (`NotTheApprover`).
+  (`NotTheApprover`). A reversible class may name a default wait: how long a decision of the
+  class waits for its decider before its default option is taken. Whether a default may be
+  taken still needs a reversible class; the wait says when. An irreversible class with a wait
+  is refused (`DefaultWaitOnIrreversibleClass`). A decision asks for advice before it is
+  taken: a consultation names the seat asked and records its answer once. A party outside the
+  organization is asked through the seat it holds; the relationship lies in a higher layer,
+  so a design, not this block, names it.
 - `delegation`: a position passes a decision class to another position, with a limit and an
   end. A delegation never exceeds what the delegating position holds.
 - `policy`: a statement that binds a scope: a rule, a principle or a standard. Adopted by a
@@ -177,6 +184,9 @@ Each line: the block and what it is from first principles.
   A scope limits one assignment, one decision right or one policy to one relationship: a seller
   for one customer, a price right for one customer, payment terms for one supplier. The three
   lie in lower layers, so the relationship holds the scope.
+  A relationship is assessed (`AssessRelationship`): healthy, at risk or unhappy, with the
+  evidence for it. Each assessment is an event (`RelationshipAssessed`); the row keeps the latest,
+  which the view `LatestAssessment` shows. An ended relationship is not assessed.
 
 ### 6 direction
 
@@ -202,7 +212,12 @@ Each line: the block and what it is from first principles.
   is doing, deciding, reviewing or waiting.
 - `work`: demand and its fulfilment. A request from a relationship or a unit, a work item at a
   position, a hand-off between positions, a commitment with a due date that is kept, broken or
-  renegotiated.
+  renegotiated. A finished work item may be reopened (`ReopenWorkItem`, event
+  `WorkItemReopened`): it is Open again at its position. An output of a work item (a quote, a
+  report) leaves the organization only when a position approved it as it stands: sending a
+  Drafted output is refused (`OutputNotApproved`), and a change of an Approved output voids
+  the approval (event `OutputApprovalVoided`), so the changed output is approved again before
+  it is sent.
 - `agreement`: what one unit provides to another unit or to a relationship, with terms: a
   measure and a target. An agreement is the contract at a seam.
 
@@ -215,7 +230,12 @@ Each line: the block and what it is from first principles.
   internal, external).
 - `escalation`: what happens when a work item or a decision is stuck: a path of levels, each a
   position or a party outside the organization (by its relationship: an arbiter, a regulator),
-  each with a time limit, and the record of one escalation moving along it.
+  each with a time limit, and the record of one escalation moving along it. A level may ask
+  whoever holds the stuck subject at that moment (`asks: {kind: Holder, value: Current}`) and
+  may name the channel it is reached through (`via`); one seat may be asked again at a later
+  level, through another channel. An escalation may be raised at the request of a party
+  outside the organization (`requested_by`, its relationship), and a resolved one is reopened
+  at the level that resolved it (`Reopen`, event `EscalationReopened`).
 
 ### 10 control
 
@@ -228,7 +248,14 @@ Each line: the block and what it is from first principles.
   record that nobody answers. The other three duties are rows beside it.
 - `risk`: what could go wrong with a subject, how likely, how bad, and the treatment.
 - `obligation`: a duty from outside (a law, a contract, a standard) and the control that meets
-  it, with its evidence.
+  it, with its evidence. An obligation may be knowingly not complied with: the outcome
+  `NonComplianceAccepted` (`AcceptNonCompliance`) names the decision not to comply and the
+  consequence it accepts, and is refused without a decision on record and taken
+  (`NonComplianceWithoutDecision`). The organization may comply again (met) or the obligation
+  may stop applying. A policy control meets one of the organization's own policies the same
+  way, with no obligation behind it (`SetPolicyControl`, `RecordPolicyEvidence`,
+  `RetirePolicyControl`, view `ControlsOfPolicy`); a policy that is unknown or retired takes
+  none.
 
 ### 11 composition
 
@@ -394,14 +421,24 @@ border: [lead]
   assignment, a separate document.
   A party outside the organization is a `relationship` part, written by the kind of its tie
   (`tie: regulator`), never by who it is. A forum's `outside` and the end of an escalation name
-  such a part.
+  such a part. A position's `outside` names the relationship part of the organization that
+  holds the seat (a bookkeeper's seat an accounting firm holds): the seat is ours, its holder
+  is not. A `consulted` link from a relationship part to a decision class says that a
+  decision of the class asks that party for advice.
 - What a link carries: `reports_to`, `answers_to`, `accountable`, `responsible`, `consulted`,
   `informed`, `decides`, `delegates`, `settles`, `demand`, `serves`, `hands_off`, `escalates`,
   `funds`, and the links the design's type adds.
 - Other fields of a link: `scope` (the unit or the relationship part a decision right is
   limited to), `class` (the
   decision class a delegation passes), `limit` (an amount), `mode` (`sole`, `advice`, `consent`,
-  `majority`, `unanimous`), `after` (a duration) and `via` (the channel part it runs through).
+  `majority`, `unanimous`), `after` (a duration), `via` (the channel part it runs through) and
+  `any_of` (`true` on a `decides` link: the part is one of several that each may decide the
+  class in the scope; on any other link it is `bad_value`).
+  On an `escalates` link `after` is the wait before that level is asked and `via` the channel
+  it is asked through. One part may escalate to the same seat more than once, each link with
+  its own `after` and `via`:
+  `{ from: maker, to: lead, carries: escalates, via: chat, after: 1h }` and later
+  `{ from: maker, to: lead, carries: escalates, via: phone, after: 1d }`.
 - `reports_to` ends at a position or at a unit: a lead reports to a board.
 - `border` lists the parts a party outside the organization reaches: a position, an external
   channel, an offering.
@@ -419,8 +456,11 @@ brackets is a reference to another part of that block.
 - `unit`: `in` [organization, unit], `nature` (line, governing, community, temporary), `basis`
   (function, offering, market, region, process, project), `purpose`
 - `role`: `purpose`, `expects`
-- `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`
-- `decision_class`: `reversible`, `impact` (low, medium, high, critical)
+- `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`,
+  `outside` [relationship]
+- `decision_class`: `reversible`, `impact` (low, medium, high, critical), `default_wait` (a
+  duration: how long a decision of the class waits for its decider before its default option
+  is taken; only on a reversible class, else `bad_value`)
 - `policy`: `category` (rule, principle, standard), `scope` [organization, unit, relationship]
 - `offering`: `audience` (internal, external)
 - `relationship`: `tie` (customer, supplier, partner, regulator, funder, beneficiary)
@@ -466,7 +506,9 @@ Structural rules of every design, whatever its type:
   has no `answers_to` chain that ends at a position held by humans.
 - `class_without_decider`: a decision class part has no incoming `decides` link.
 - `class_with_two_deciders`: two `decides` links to one class have the same `scope` (a unit
-  part; none means the whole organization).
+  part; none means the whole organization). The links of one scope marked `any_of: true` and
+  stating one `mode` are one decider: any one of their parts decides. Beside another link of
+  the scope, or in two modes, they count as more than one.
 - `decider_not_allowed`: a `decides` link starts at a part that is neither a position nor a
   governing unit.
 - `delegation_without_right`: a `delegates` link names a `class` that its `from` part neither
@@ -508,9 +550,10 @@ Each reader of `held_by` and what it does with `service`:
 - A `value` rule over `field: held_by` compares the value: `one_of: [human]` refuses a
   service.
 - A kind of `position` may fix `held_by: service`.
-- The rules of type `agent-operated` name `agent` and `mixed` only (`agent_decides_only_reversible`,
-  `agent_not_accountable`, `agent_position_escalates`, `agent_escalation_ends_at_human`,
-  `agent_share_bounded`, and the default `steward_answers`): none picks a service. Its `value`
+- The rules of type `agent-operated` name `agent` and `mixed` only
+  (`agent_decides_only_reversible`, `agent_not_delegated_irreversible`, `agent_not_accountable`,
+  `agent_position_escalates`, `agent_escalation_ends_at_human`, `agent_share_bounded`, and the
+  default `steward_answers`): none picks a service. Its `value`
   rule `steward_is_human`, like `compliance_officer_is_human` of `regulated` and
   `engagement_lead_is_human` of `professional-services`, refuses a service.
 - `holders` reads the assignments document, not `held_by`: a service position counts its
@@ -823,7 +866,8 @@ file, with the code ESS printed and what was taken instead.
   subject, and a unit that makes an agreement with itself is not refused.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
   So a unit under a parent of another organization, a position whose role and unit belong to
-  two organizations, and a change between revisions of two designs are not refused.
+  two organizations, a change between revisions of two designs, and two `decides` links marked
+  `any_of` of one class and scope in two modes are not refused.
 - An entity keyed by the identifier of another entity is read through that identifier by no
   command (`ESS-COMMAND-004`): a sign-off of a decision has an identity of its own, and that a
   decision has at most one sign-off is not held.
@@ -851,16 +895,18 @@ file, with the code ESS printed and what was taken instead.
 - No element of a list at a stored index, no time plus duration, no order on durations
   (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level, the cadence of a forum and
   the review interval of a grant are stored and not held, and neither are the length of a turn
-  of a rotation and which member of its pool is next.
+  of a rotation and which member of its pool is next. The channel of an escalation level is
+  stored as given: a guard reads no element of the list of levels. A decision class's default
+  wait is stored and not held: the consumer computes a decision's due instant from it.
 - Some rules validate and get no synthesized scenario (`ESS-SYNTH-001`, `-003`, `-004`, `-008`):
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under
   `blocks/scenarios/`.
-- Synthesis writes 25 scenarios that the interpreter refuses (`ESS-CF-OUTCOME`). A command that
+- Synthesis writes 32 scenarios that the interpreter refuses (`ESS-CF-OUTCOME`). A command that
   reads a related row through a stored field is arranged with the compared inputs left at their
   defaults: the chosen option is no member of the stored options, the instant is before the due
   instant, the position is not the one the work item is at. The three guards stay.
-  `blocks/known-failing.txt` names the 25 scenarios under their cause, seven hand-written
+  `blocks/known-failing.txt` names the 32 scenarios under their cause, hand-written
   scenarios under `blocks/scenarios/` reach the same outcomes, and
   `scripts/check-blocks-conform.sh` fails on a failure that is not listed and on a listed
   scenario that passes. Not held yet: a floor for the number of scenarios.

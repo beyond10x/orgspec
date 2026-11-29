@@ -31,6 +31,7 @@ expect 1 organizations/bakery-cooperative.yaml
 expect 1 kpis/catalogue.yaml
 expect 1 .github/workflows/gate.yml
 expect 1 Taskfile.yml
+expect 1 blocks-suite.digest
 expect 1 scripts/planning-only.sh
 expect 1 docs/getting-started.md
 expect 1 design/building-blocks.md design/organization-types.md

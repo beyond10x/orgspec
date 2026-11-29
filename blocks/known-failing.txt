@@ -9,7 +9,8 @@
 # The run fails when a scenario that is not listed fails, and it is refused (exit 2) when a
 # listed scenario passes or is no longer in the suite: take the id off the list then. Each
 # outcome a listed scenario was written for is reached by a hand-written scenario under
-# blocks/scenarios/decision/, blocks/scenarios/policy/ or blocks/scenarios/work/.
+# blocks/scenarios/decision/, blocks/scenarios/obligation/, blocks/scenarios/policy/ or
+# blocks/scenarios/work/.
 #
 # The three roots have one cause. A command that reads a related row through a stored field of
 # the row it addresses (`when_related: {via: <stored field>}`) is synthesized by the strategy
@@ -21,6 +22,7 @@
 # then answered by a refusal where the scenario expects the accepting branch (ESS-CF-OUTCOME).
 
 # root: ESS-CF-OUTCOME beside ESS-SYNTH-008: org.decision.DecideDecision is sent a `chosen` that is none of the stored `options`, and `chosen-not-an-option` answers where the scenario expects `decided` or `not-the-decider`.
+org.decision.ConsultOnDecision/outcome/decision-not-open
 org.decision.DecideDecision/outcome/not-the-decider
 org.decision.Decision/invariant/after/org.decision.DecideDecision/decided
 org.decision.Decision/invariant/after/org.decision.OpenSupersedingDecision/opened
@@ -29,6 +31,12 @@ org.decision.Decision/state/Decided/refuses/org.decision.TakeDecisionOnDefault
 org.decision.Decision/state/Decided/refuses/org.decision.WithdrawDecision
 org.decision.Decision/transition/decide/by/org.decision.DecideDecision/decided
 org.decision.OpenSupersedingDecision/outcome/opened
+org.obligation.AcceptNonCompliance/outcome/accepted
+org.obligation.Obligation/state/NonComplianceAccepted/refuses/org.obligation.AcceptNonCompliance
+org.obligation.Obligation/state/NonComplianceAccepted/refuses/org.obligation.RecordObligationBreached
+org.obligation.Obligation/transition/accept_noncompliance/by/org.obligation.AcceptNonCompliance/accepted
+org.obligation.Obligation/transition/cease/by/org.obligation.DeclareObligationNotApplicable/ceased
+org.obligation.Obligation/transition/meet/by/org.obligation.RecordObligationMet/met
 org.policy.AdoptPolicy/outcome/adopted
 org.policy.Policy/state/InForce/refuses/org.policy.AdoptPolicy
 org.policy.Policy/state/InForce/refuses/org.policy.RedraftPolicy

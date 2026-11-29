@@ -38,6 +38,7 @@ types:
   - {name: org.shared.WaiverId, kind: newtype, of: Uuid}
   - {name: org.shared.GrantId, kind: newtype, of: Uuid}
   - {name: org.shared.SignOffId, kind: newtype, of: Uuid}
+  - {name: org.shared.ConsultationId, kind: newtype, of: Uuid}
 
   # 5 value
   - {name: org.shared.OfferingId, kind: newtype, of: Uuid}
@@ -62,6 +63,7 @@ types:
   - {name: org.shared.RequestId, kind: newtype, of: Uuid}
   - {name: org.shared.WorkItemId, kind: newtype, of: Uuid}
   - {name: org.shared.HandoffId, kind: newtype, of: Uuid}
+  - {name: org.shared.OutputId, kind: newtype, of: Uuid}
   - {name: org.shared.CommitmentId, kind: newtype, of: Uuid}
   - {name: org.shared.AgreementId, kind: newtype, of: Uuid}
   - {name: org.shared.TermId, kind: newtype, of: Uuid}
@@ -79,6 +81,7 @@ types:
   - {name: org.shared.RiskId, kind: newtype, of: Uuid}
   - {name: org.shared.ObligationId, kind: newtype, of: Uuid}
   - {name: org.shared.ControlId, kind: newtype, of: Uuid}
+  - {name: org.shared.PolicyControlId, kind: newtype, of: Uuid}
 
   # 11 composition
   - {name: org.shared.TypeId, kind: newtype, of: Uuid}

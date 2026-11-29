@@ -1,0 +1,76 @@
+# An invented bakery declares a reversible class whose decisions wait two days before their
+# default is taken, and is refused a wait on a class nobody takes back.
+#
+#   0221 party, 0222 organization, 0223 decision class `flour`, 0224 decision class `closing`
+type: ess-scenario/7
+domain: org.decision
+scenario: bakery-decision-class-waits
+summary: A reversible class carries the wait before a default is taken; an irreversible class with a wait is refused (DefaultWaitOnIrreversibleClass).
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000221
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000222
+      party_id: 00000000-0000-4000-8000-000000000221
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+
+  # a reversible class with a wait of two days
+  - at: 2026-11-27T09:00:02Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000223
+      organization_id: 00000000-0000-4000-8000-000000000222
+      name: flour
+      reversible: true
+      default_wait: P2D
+      at: 2026-11-27T09:00:02Z
+    outcome: declared
+    events:
+      - event: org.decision.DecisionClassDeclared
+        payload:
+          class_id: 00000000-0000-4000-8000-000000000223
+          organization_id: 00000000-0000-4000-8000-000000000222
+          name: flour
+          reversible: true
+          default_wait: P2D
+          at: 2026-11-27T09:00:02Z
+
+  # an irreversible class names no wait
+  - at: 2026-11-27T09:00:03Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000224
+      organization_id: 00000000-0000-4000-8000-000000000222
+      name: closing
+      reversible: false
+      default_wait: P7D
+      at: 2026-11-27T09:00:03Z
+    outcome: default-wait-on-irreversible-class
+    error:
+      name: org.decision.DefaultWaitOnIrreversibleClass
+      fields: {class_id: 00000000-0000-4000-8000-000000000224}
+    no_events: [org.decision.DecisionClassDeclared]
+
+  # without the wait it is declared
+  - at: 2026-11-27T09:00:04Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000224
+      organization_id: 00000000-0000-4000-8000-000000000222
+      name: closing
+      reversible: false
+      at: 2026-11-27T09:00:04Z
+    outcome: declared

@@ -236,19 +236,33 @@ pub fn check(m: &Model) -> Vec<Violation> {
                     }
                 }
             }
-            Form::Forbid { carries, from, to } => {
+            Form::Forbid {
+                carries,
+                from,
+                to,
+                class,
+                delegated,
+            } => {
                 for (source, target, link) in carrying(carries) {
-                    if matches(m, from, source) && matches(m, to, target) {
-                        let message = format!(
-                            "no link carrying {} may run from {} to {}",
-                            carries.join(" or "),
-                            from.text(),
-                            to.text()
-                        );
-                        add(&link.name(), message);
+                    if !(matches(m, from, source) && matches(m, to, target)) {
+                        continue;
                     }
+                    let mut message = format!(
+                        "no link carrying {} may run from {} to {}",
+                        carries.join(" or "),
+                        from.text(),
+                        to.text()
+                    );
+                    if let Some(class) = class {
+                        let passed = link.text("class").and_then(|c| m.part(&c));
+                        if !passed.is_some_and(|passed| matches(m, class, passed)) {
+                            continue;
+                        }
+                        message += &format!(" passing a class matching {}", class.text());
+                    }
+                    add(&link.name(), message);
                 }
-                if !carries.iter().any(|c| c == "decides") {
+                if !*delegated || !carries.iter().any(|c| c == "decides") {
                     continue;
                 }
                 let held = holdings.get_or_insert_with(|| m.holdings());

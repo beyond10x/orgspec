@@ -36,6 +36,7 @@ mdx:
 - `org.shared.WaiverId`
 - `org.shared.GrantId`
 - `org.shared.SignOffId`
+- `org.shared.ConsultationId`
 - `org.shared.OfferingId`
 - `org.shared.RelationshipId`
 - `org.shared.EngagementId`
@@ -52,6 +53,7 @@ mdx:
 - `org.shared.RequestId`
 - `org.shared.WorkItemId`
 - `org.shared.HandoffId`
+- `org.shared.OutputId`
 - `org.shared.CommitmentId`
 - `org.shared.AgreementId`
 - `org.shared.TermId`
@@ -65,6 +67,7 @@ mdx:
 - `org.shared.RiskId`
 - `org.shared.ObligationId`
 - `org.shared.ControlId`
+- `org.shared.PolicyControlId`
 - `org.shared.TypeId`
 - `org.shared.TypeRevisionId`
 - `org.shared.DesignId`

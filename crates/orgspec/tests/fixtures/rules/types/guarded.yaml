@@ -9,3 +9,16 @@ rules:
     carries: decides
     from: { block: position, held_by: agent }
     to: { block: decision_class, where: { reversible: false } }
+  - id: agent_decides_directly_only_reversible
+    summary: No `decides` link runs from a position held by agents to an irreversible class; a delegation is left to the rule below.
+    rule: forbid
+    carries: decides
+    delegated: false
+    from: { block: position, held_by: agent }
+    to: { block: decision_class, where: { reversible: false } }
+  - id: agent_receives_no_irreversible
+    summary: No delegation passes an irreversible decision class to a position held by agents.
+    rule: forbid
+    carries: delegates
+    to: { block: position, held_by: agent }
+    class: { block: decision_class, where: { reversible: false } }

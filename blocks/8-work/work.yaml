@@ -3,9 +3,10 @@ domain: org.work
 summary: >-
   Demand and its fulfilment. A request comes from a relationship or a unit and asks for an
   offering. A work item sits at one position at a time. A hand-off carries a work item across
-  the seam between two positions, and the receiving position accepts or refuses it. A commitment
-  is a promise of one position to a beneficiary with a due date: it is met, it slips, it is
-  renegotiated or released.
+  the seam between two positions, and the receiving position accepts or refuses it. A finished
+  work item may be reopened. An output of a work item leaves the organization only when it is
+  approved, and a change after the approval voids it. A commitment is a promise of one position
+  to a beneficiary with a due date: it is met, it slips, it is renegotiated or released.
 
 naming:
   wire: work
@@ -128,6 +129,10 @@ entities:
         type: Timestamp
       - name: closed_at
         type: Optional<Timestamp>
+        summary: When it was completed or dropped; cleared when it is reopened.
+      - name: reopened_at
+        type: Optional<Timestamp>
+        summary: When it was reopened last.
     relations:
       - name: request
         kind: references
@@ -160,18 +165,22 @@ entities:
         - {name: Open, summary: "At a position, not started."}
         - {name: InProgress, summary: "Being worked on."}
         - {name: Blocked, summary: "Started and waiting for something outside the position."}
-        - {name: Done, summary: "Finished."}
+        - {name: Done, summary: "Finished. It may be reopened."}
         - {name: Dropped, summary: "Given up before it was finished."}
-      terminal: [Done, Dropped]
+      terminal: [Dropped]
       # UNMAPPED: the lifecycle is Open → InProgress ⇄ Blocked, then Done or Dropped; which
       # states Done and Dropped are reached from is not stated. Taken: Done from InProgress
       # only; Dropped from Open, InProgress and Blocked.
+      # UNMAPPED: where a reopened work item goes is not stated. Taken: a Done item is reopened
+      # to Open at the position it is at, and is started again from there; a Dropped item was
+      # given up and is not reopened (a new work item is opened instead).
       transitions:
         - {name: start, from: [Open], to: InProgress}
         - {name: block, from: [InProgress], to: Blocked}
         - {name: unblock, from: [Blocked], to: InProgress}
         - {name: complete, from: [InProgress], to: Done}
         - {name: drop, from: [Open, InProgress, Blocked], to: Dropped}
+        - {name: reopen, from: [Done], to: Open}
 
   - name: org.work.Handoff
     naming:
@@ -221,6 +230,72 @@ entities:
       transitions:
         - {name: accept, from: [Offered], to: Accepted}
         - {name: refuse, from: [Offered], to: Refused}
+
+  # UNMAPPED: who approves an output (a role, a position other than the one the work item is
+  # at) is not stated, and the party it goes to is a relationship this block names by
+  # identifier. Taken: the approving position and `to` are stored as given, as `at_position`
+  # of a work item is; the relations declare what they name. A type that wants a second pair
+  # of eyes adds the rule.
+  - name: org.work.Output
+    naming:
+      summary: >-
+        What a work item delivers to a party outside the organization: a quote, a report, a
+        reply. It is Drafted, Approved by a position and then Sent; only an Approved output is
+        sent. A change voids an approval: the output is Drafted again and is approved anew
+        before it leaves.
+    identity:
+      name: output_id
+      type: org.shared.OutputId
+    fields:
+      - name: work_item_id
+        type: org.shared.WorkItemId
+      - name: to
+        type: org.shared.RelationshipId
+        summary: The party outside the organization it goes to, by its relationship.
+      - name: what
+        type: String
+        summary: What the output says or holds, as it stands now.
+      - name: drafted_at
+        type: Timestamp
+      - name: changed_at
+        type: Optional<Timestamp>
+        summary: When it was changed last.
+      - name: approved_by
+        type: Optional<org.shared.PositionId>
+        summary: The position whose approval holds; cleared when a change voids it.
+      - name: approved_at
+        type: Optional<Timestamp>
+        summary: When the approval that holds was given; cleared with it.
+      - name: sent_at
+        type: Optional<Timestamp>
+    relations:
+      - name: work_item
+        kind: references
+        target: org.work.WorkItem
+        cardinality: one
+        via: work_item_id
+      - name: recipient
+        kind: references
+        target: org.relationship.Relationship
+        cardinality: one
+        via: to
+      - name: approver
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: approved_by
+    lifecycle:
+      initial: Drafted
+      states:
+        - {name: Drafted, summary: "Written or changed, and not approved as it stands."}
+        - {name: Approved, summary: "Approved as it stands; it may leave the organization."}
+        - {name: Sent, summary: "It left the organization. It is not changed any more."}
+      terminal: [Sent]
+      transitions:
+        - {name: change, from: [Drafted], to: Drafted}
+        - {name: approve, from: [Drafted], to: Approved}
+        - {name: void, from: [Approved], to: Drafted}
+        - {name: send, from: [Approved], to: Sent}
 
   # UNMAPPED: what `recurring` changes is not stated. It is stored and shown; no command reads
   # it, and a recurring commitment that is Met opens no next one.
@@ -392,6 +467,24 @@ errors:
       - {name: handoff_id, type: org.shared.HandoffId}
       - {name: position_id, type: org.shared.PositionId}
 
+  - name: org.work.OutputNotFound
+    summary: No output of this identity exists, and nothing changed.
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+
+  - name: org.work.OutputStateConflict
+    summary: The output is not in a state this command acts from, and nothing changed.
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: state, type: org.work.Output.State}
+
+  - name: org.work.OutputNotApproved
+    summary: >-
+      An output leaves the organization only when it is approved as it stands; this one is not,
+      and nothing was sent.
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+
   - name: org.work.CommitmentNotFound
     summary: No commitment of this identity exists, and nothing changed.
     fields:
@@ -489,6 +582,13 @@ events:
       - {name: reason, type: String}
       - {name: at, type: Timestamp}
 
+  - name: org.work.WorkItemReopened
+    fields:
+      - {name: work_item_id, type: org.shared.WorkItemId}
+      - {name: at_position, type: org.shared.PositionId}
+      - {name: reason, type: String}
+      - {name: at, type: Timestamp}
+
   - name: org.work.HandoffOffered
     fields:
       - {name: handoff_id, type: org.shared.HandoffId}
@@ -512,6 +612,41 @@ events:
       - {name: from, type: org.shared.PositionId}
       - {name: to, type: org.shared.PositionId}
       - {name: reason, type: String}
+      - {name: at, type: Timestamp}
+
+  - name: org.work.OutputDrafted
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: work_item_id, type: org.shared.WorkItemId}
+      - {name: to, type: org.shared.RelationshipId}
+      - {name: what, type: String}
+      - {name: at, type: Timestamp}
+
+  - name: org.work.OutputChanged
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: what, type: String}
+      - {name: at, type: Timestamp}
+
+  - name: org.work.OutputApprovalVoided
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: approved_by, type: Optional<org.shared.PositionId>}
+      - {name: approved_at, type: Optional<Timestamp>}
+      - {name: at, type: Timestamp}
+
+  - name: org.work.OutputApproved
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: approved_by, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+
+  - name: org.work.OutputSent
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: work_item_id, type: org.shared.WorkItemId}
+      - {name: to, type: org.shared.RelationshipId}
+      - {name: approved_by, type: Optional<org.shared.PositionId>}
       - {name: at, type: Timestamp}
 
   - name: org.work.CommitmentMade
@@ -995,6 +1130,50 @@ commands:
             state: {subject: state}
         summary: A Done or Dropped work item is not dropped.
 
+  # Synthesis arranges no hand-off beside a reopened work item and writes no
+  # `org.work.Handoff/invariant/after/org.work.ReopenWorkItem/reopened` (ESS-SYNTH-001); the
+  # command changes no hand-off. blocks/scenarios/work/clinic-work-item-reopened.yaml reaches
+  # both outcomes.
+  - name: org.work.ReopenWorkItem
+    naming:
+      wire: reopen-work-item
+      display: Reopen a finished work item
+      summary: >-
+        A Done work item turns out not to be finished. It is Open again at the position it is
+        at, its closing time is cleared, and the event says why.
+    input:
+      - {name: work_item_id, type: org.shared.WorkItemId}
+      - {name: reason, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-work-item
+        unknown_instance: true
+        error: org.work.WorkItemNotFound
+        payload:
+          org.work.WorkItemNotFound: {work_item_id: input.work_item_id}
+      - name: reopened
+        moves: org.work.WorkItem.reopen
+        instance: work_item_id
+        sets:
+          closed_at: {cleared: true}
+          reopened_at: input.at
+        emits: [org.work.WorkItemReopened]
+        payload:
+          org.work.WorkItemReopened:
+            work_item_id: input.work_item_id
+            at_position: {subject: at_position}
+            reason: input.reason
+            at: input.at
+        summary: The work item is Open again at its position.
+      - name: wrong-state
+        wrong_state: true
+        error: org.work.WorkItemStateConflict
+        payload:
+          org.work.WorkItemStateConflict:
+            work_item_id: input.work_item_id
+            state: {subject: state}
+        summary: Only a Done work item is reopened; a Dropped one was given up.
+
   # UNMAPPED: "a work item has at most one hand-off that waits" is not refused. A row-set guard
   # on OfferHandoff (`when_related: {entity: org.work.Handoff, where: ..., exists: true}`)
   # validates, and synthesis then finds no witness for the accepting branch (ESS-SYNTH-003).
@@ -1221,6 +1400,178 @@ commands:
             handoff_id: input.handoff_id
             state: {subject: state}
         summary: A hand-off is answered once.
+
+  - name: org.work.DraftOutput
+    naming:
+      wire: draft-output
+      display: Draft an output of a work item
+    input:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: work_item_id, type: org.shared.WorkItemId}
+      - {name: to, type: org.shared.RelationshipId}
+      - {name: what, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-work-item
+        when_related: {via: input.work_item_id, exists: false}
+        error: org.work.WorkItemNotFound
+        payload:
+          org.work.WorkItemNotFound: {work_item_id: input.work_item_id}
+      - name: drafted
+        creates: org.work.Output
+        instance: output_id
+        sets:
+          work_item_id: input.work_item_id
+          to: input.to
+          what: input.what
+          drafted_at: input.at
+        emits: [org.work.OutputDrafted]
+        payload:
+          org.work.OutputDrafted:
+            output_id: input.output_id
+            work_item_id: input.work_item_id
+            to: input.to
+            what: input.what
+            at: input.at
+        summary: The output is Drafted; it is approved before it is sent.
+
+  - name: org.work.ChangeOutput
+    naming:
+      wire: change-output
+      display: Change an output
+      summary: >-
+        The output gets new content. A change of an Approved output voids the approval: the
+        output is Drafted again and is approved anew before it is sent.
+    input:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: what, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-output
+        unknown_instance: true
+        error: org.work.OutputNotFound
+        payload:
+          org.work.OutputNotFound: {output_id: input.output_id}
+      - name: approval-voided
+        when_subject: {predicate: state == Approved}
+        moves: org.work.Output.void
+        instance: output_id
+        sets:
+          what: input.what
+          changed_at: input.at
+          approved_by: {cleared: true}
+          approved_at: {cleared: true}
+        emits: [org.work.OutputChanged, org.work.OutputApprovalVoided]
+        payload:
+          org.work.OutputChanged:
+            output_id: input.output_id
+            what: input.what
+            at: input.at
+          org.work.OutputApprovalVoided:
+            output_id: input.output_id
+            approved_by: {subject: approved_by}
+            approved_at: {subject: approved_at}
+            at: input.at
+        summary: The output is changed and Drafted again; the approval it had no longer holds.
+      - name: changed
+        moves: org.work.Output.change
+        instance: output_id
+        sets:
+          what: input.what
+          changed_at: input.at
+        emits: [org.work.OutputChanged]
+        payload:
+          org.work.OutputChanged:
+            output_id: input.output_id
+            what: input.what
+            at: input.at
+        summary: The draft is changed; it had no approval to void.
+      - name: wrong-state
+        wrong_state: true
+        error: org.work.OutputStateConflict
+        payload:
+          org.work.OutputStateConflict:
+            output_id: input.output_id
+            state: {subject: state}
+        summary: A Sent output has left the organization and is not changed.
+
+  - name: org.work.ApproveOutput
+    naming:
+      wire: approve-output
+      display: Approve an output
+    input:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: approved_by, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-output
+        unknown_instance: true
+        error: org.work.OutputNotFound
+        payload:
+          org.work.OutputNotFound: {output_id: input.output_id}
+      - name: approved
+        moves: org.work.Output.approve
+        instance: output_id
+        sets:
+          approved_by: input.approved_by
+          approved_at: input.at
+        emits: [org.work.OutputApproved]
+        payload:
+          org.work.OutputApproved:
+            output_id: input.output_id
+            approved_by: input.approved_by
+            at: input.at
+        summary: The output is Approved as it stands and may leave the organization.
+      - name: wrong-state
+        wrong_state: true
+        error: org.work.OutputStateConflict
+        payload:
+          org.work.OutputStateConflict:
+            output_id: input.output_id
+            state: {subject: state}
+        summary: Only a Drafted output is approved.
+
+  - name: org.work.SendOutput
+    naming:
+      wire: send-output
+      display: Send an output out of the organization
+    input:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-output
+        unknown_instance: true
+        error: org.work.OutputNotFound
+        payload:
+          org.work.OutputNotFound: {output_id: input.output_id}
+      - name: not-approved
+        when_subject: {predicate: state == Drafted}
+        error: org.work.OutputNotApproved
+        payload:
+          org.work.OutputNotApproved: {output_id: input.output_id}
+        summary: A Drafted output, never approved or changed since its approval, does not leave.
+      - name: sent
+        moves: org.work.Output.send
+        instance: output_id
+        sets:
+          sent_at: input.at
+        emits: [org.work.OutputSent]
+        payload:
+          org.work.OutputSent:
+            output_id: input.output_id
+            work_item_id: {subject: work_item_id}
+            to: {subject: to}
+            approved_by: {subject: approved_by}
+            at: input.at
+        summary: The output left the organization, as it was approved.
+      - name: wrong-state
+        wrong_state: true
+        error: org.work.OutputStateConflict
+        payload:
+          org.work.OutputStateConflict:
+            output_id: input.output_id
+            state: {subject: state}
+        summary: A Sent output is sent once.
 
   # UNMAPPED: no source says who records that a commitment is met, slipped, renegotiated or
   # released (the promising position, the beneficiary, or anyone accountable). The beneficiary
@@ -1451,6 +1802,7 @@ views:
       - {name: kind, type: Optional<org.shared.KindName>}
       - {name: opened_at, type: Timestamp}
       - {name: closed_at, type: Optional<Timestamp>}
+      - {name: reopened_at, type: Optional<Timestamp>}
       - {name: state, type: org.work.WorkItem.State}
     naming:
       wire: work-items
@@ -1513,6 +1865,24 @@ views:
     naming:
       wire: handoffs-awaiting
       display: Hand-offs awaiting a position
+
+  - name: org.work.Outputs
+    source: org.work.Output
+    consistency: read_your_writes
+    fields:
+      - {name: output_id, type: org.shared.OutputId}
+      - {name: work_item_id, type: org.shared.WorkItemId}
+      - {name: to, type: org.shared.RelationshipId}
+      - {name: what, type: String}
+      - {name: drafted_at, type: Timestamp}
+      - {name: changed_at, type: Optional<Timestamp>}
+      - {name: approved_by, type: Optional<org.shared.PositionId>}
+      - {name: approved_at, type: Optional<Timestamp>}
+      - {name: sent_at, type: Optional<Timestamp>}
+      - {name: state, type: org.work.Output.State}
+    naming:
+      wire: outputs
+      display: Outputs
 
   - name: org.work.Commitments
     source: org.work.Commitment

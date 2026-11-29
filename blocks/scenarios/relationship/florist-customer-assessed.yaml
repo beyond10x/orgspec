@@ -1,0 +1,147 @@
+# An invented florist supplies a hotel. The account lead assesses the relationship three times,
+# each with its evidence: healthy, then at risk, then unhappy. The view of the latest assessment
+# shows the last one only. An unknown relationship and an ended one take no assessment.
+#
+#   0e01 party florist, 0e02 organization, 0e04 party hotel, 0e05 relationship,
+#   0e99 an identifier nobody recorded
+type: ess-scenario/7
+domain: org.relationship
+scenario: florist-customer-assessed
+summary: A relationship is assessed healthy, at risk and unhappy, each with its evidence; the latest assessment is the one shown; an unknown or ended relationship is refused.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000e01
+      kind: Organization
+      name: florist
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      party_id: 00000000-0000-4000-8000-000000000e01
+      name: florist
+      purpose: Grows and arranges flowers for homes, shops and hotels.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000e04
+      kind: Organization
+      name: hotel
+      at: 2026-11-27T09:00:02Z
+    outcome: registered
+  - at: 2026-11-27T09:00:03Z
+    command: org.relationship.OpenRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      counterparty: 00000000-0000-4000-8000-000000000e04
+      tie: Customer
+      at: 2026-11-27T09:00:03Z
+    outcome: opened
+  - at: 2026-11-27T09:00:04Z
+    command: org.relationship.ActivateRelationship
+    input: {relationship_id: 00000000-0000-4000-8000-000000000e05, at: 2026-11-27T09:00:04Z}
+    outcome: activated
+
+  # three assessments, each with its evidence
+  - at: 2026-11-27T10:00:00Z
+    command: org.relationship.AssessRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+      health: Healthy
+      evidence: Orders every week and pays within ten days.
+      at: 2026-11-27T10:00:00Z
+    outcome: assessed
+    events:
+      - event: org.relationship.RelationshipAssessed
+        payload:
+          relationship_id: 00000000-0000-4000-8000-000000000e05
+          health: Healthy
+          evidence: Orders every week and pays within ten days.
+          at: 2026-11-27T10:00:00Z
+  - at: 2026-11-27T11:00:00Z
+    command: org.relationship.AssessRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+      health: AtRisk
+      evidence: Two late deliveries this month; orders halved.
+      at: 2026-11-27T11:00:00Z
+    outcome: assessed
+    events:
+      - event: org.relationship.RelationshipAssessed
+        payload:
+          relationship_id: 00000000-0000-4000-8000-000000000e05
+          health: AtRisk
+          evidence: Two late deliveries this month; orders halved.
+          at: 2026-11-27T11:00:00Z
+  - at: 2026-11-27T12:00:00Z
+    command: org.relationship.AssessRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+      health: Unhappy
+      evidence: A written complaint from the hotel's manager about wilted flowers.
+      at: 2026-11-27T12:00:00Z
+    outcome: assessed
+    events:
+      - event: org.relationship.RelationshipAssessed
+        payload:
+          relationship_id: 00000000-0000-4000-8000-000000000e05
+          health: Unhappy
+          evidence: A written complaint from the hotel's manager about wilted flowers.
+          at: 2026-11-27T12:00:00Z
+
+  # default deny: only a relationship on record is assessed
+  - at: 2026-11-27T12:01:00Z
+    command: org.relationship.AssessRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000e99
+      health: Healthy
+      evidence: Nothing.
+      at: 2026-11-27T12:01:00Z
+    outcome: no-such-relationship
+    error:
+      name: org.relationship.NoSuchRelationship
+      fields: {relationship_id: 00000000-0000-4000-8000-000000000e99}
+    no_events: [org.relationship.RelationshipAssessed]
+
+  # an ended relationship takes no assessment
+  - at: 2026-11-27T13:00:00Z
+    command: org.relationship.EndRelationship
+    input: {relationship_id: 00000000-0000-4000-8000-000000000e05, at: 2026-11-27T13:00:00Z}
+    outcome: ended
+  - at: 2026-11-27T13:00:01Z
+    command: org.relationship.AssessRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+      health: Healthy
+      evidence: The hotel says it is happy again.
+      at: 2026-11-27T13:00:01Z
+    outcome: relationship-ended
+    error:
+      name: org.relationship.RelationshipAlreadyEnded
+      fields: {relationship_id: 00000000-0000-4000-8000-000000000e05}
+    no_events: [org.relationship.RelationshipAssessed]
+
+assert:
+  - view: org.relationship.LatestAssessment
+    params:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: org.relationship.LatestAssessment
+    params:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+    contains:
+      relationship_id: 00000000-0000-4000-8000-000000000e05
+      health: Unhappy
+      health_evidence: A written complaint from the hotel's manager about wilted flowers.
+      assessed_at: 2026-11-27T12:00:00Z
+      state: Ended

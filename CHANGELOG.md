@@ -2,6 +2,80 @@
 
 ## [Unreleased]
 
+- Gate: the conformance suite of `blocks/` is synthesized only in the slow lane
+  (`task slow:blocks`), which writes the committed record `blocks-suite.digest` (digest of the
+  sources, SHA-256 of the suite). `task check` runs the cached suite the record names and
+  refuses, naming the slow lane, when the record is stale or the suite is not cached; it runs
+  `check:blocks` beside the other parts. CI synthesizes in the job `blocks-suite` only when
+  `actions/cache` holds no suite of the digest. A synthesis inside the gate took the gate to
+  117-172 s on a cache miss.
+- `org.work`: an output of a work item (`Output`, `org.shared.OutputId`) goes to a party
+  outside the organization (`to`, a relationship). It is drafted (`DraftOutput`), approved by a
+  position (`ApproveOutput`) and sent (`SendOutput`); sending a Drafted output is refused
+  (`OutputNotApproved`). A change of an Approved output (`ChangeOutput`, outcome
+  `approval-voided`) clears the approval and emits `OutputApprovalVoided` beside
+  `OutputChanged`; a Sent output is not changed. View `Outputs`.
+- `org.work`: a Done work item is reopened (`ReopenWorkItem`, event `WorkItemReopened`, field
+  `reopened_at`): it is Open again at its position and its `closed_at` is cleared. Done is no
+  longer a terminal state; a Dropped item is not reopened.
+- `org.escalation`: a level names the channel it is reached through (`PathLevel.via`, optional),
+  and one seat may be asked again at a later level. In a design, `via` on an `escalates` link
+  names a channel part, and one part may escalate to the same seat on several links.
+- `org.escalation`: a level may ask whoever holds the stuck subject at that moment (`Asked`
+  variant `Holder`, value `Current`). An escalation may be raised at the request of a party
+  outside the organization (`requested_by` on `Raise`, `EscalationRaised`, the entity and its
+  views). A Resolved escalation is reopened at the level that resolved it (`Reopen`, event
+  `EscalationReopened`, field `reopened_at`); Resolved is no longer a terminal state.
+- `org.relationship`: an assessment of a relationship, `org.relationship.Health` (healthy, at
+  risk, unhappy) with its evidence (`AssessRelationship`, event `RelationshipAssessed`). The row
+  keeps the latest (`health`, `health_evidence`, `assessed_at`, also in the `Relationships`
+  view), which the view `LatestAssessment` shows for one relationship; an ended relationship is
+  refused (`RelationshipAlreadyEnded`).
+- `org.obligation`: a state `NonComplianceAccepted`, an obligation the organization decided not
+  to comply with, accepting the consequence (`AcceptNonCompliance`, event
+  `NonComplianceAccepted`, fields `noncompliance_decision` and `accepted_consequence`, also in
+  the `Obligations` view). It is refused without a decision on record and taken
+  (`NonComplianceWithoutDecision`); from it the obligation is met again or stops applying. Six
+  synthesized scenarios through the accepting branch join the known failures under the existing
+  root (`ESS-CF-OUTCOME` beside `ESS-SYNTH-008`: the arranged decision is never decided); the
+  hand-written scenario `cafe-noncompliance-accepted` reaches each of their outcomes.
+- `org.obligation`: a policy control meets one of the organization's own policies, with no
+  obligation behind it (`org.obligation.PolicyControl`, identifier
+  `org.shared.PolicyControlId`; `SetPolicyControl`, `RecordPolicyEvidence`,
+  `RetirePolicyControl`; events `PolicyControlSet`, `PolicyEvidenceRecorded`,
+  `PolicyControlRetired`; views `PolicyControls` and `ControlsOfPolicy`). An unknown or retired
+  policy takes none (`PolicyNotFound`, `PolicyRetired`).
+- Rule form `forbid` takes `class`, beside `carries: delegates`: a selector of the decision
+  class a delegation passes; only a delegation of such a class is refused. `delegated: false`,
+  beside `carries: decides`, leaves delegations out of the rule. The type `agent-operated`
+  refuses a delegation of an irreversible class to a position held only by agents with a rule
+  of its own, `agent_not_delegated_irreversible`; `agent_decides_only_reversible` now refuses
+  only a `decides` link, so a design names the path that broke it.
+- A decision class carries a default wait: how long a decision of the class waits for its
+  decider before its default option is taken. `org.decision`: `default_wait` on
+  `DecisionClass`, on `DeclareDecisionClass`, on `DecisionClassDeclared` and in the
+  `DecisionClasses` view; an irreversible class with a wait is refused
+  (`DefaultWaitOnIrreversibleClass`). That a decision is due the wait after it is opened is
+  not held (no time plus duration in a guard). In a design, `decision_class` takes
+  `default_wait`, a duration; on a class that is not reversible it is `bad_value`.
+- A decision right may be held by any one of several positions. `org.decision`: the decider
+  takes `any_of`, a list of two or more positions, beside `position` and `body` (exactly one
+  of the three, `DeciderNotExactlyOne`); a decision under such a right is decided by one of
+  them, and by another position is refused (`NotTheDecider`). In a design, `decides` links
+  marked `any_of: true` to one class in one scope and of one mode count as one decider for
+  `class_with_two_deciders`; `any_of` on another link is `bad_value`. `org.design` holds
+  `any_of` on a link and adds a second such link of the scope.
+- A decision asks for advice, and a seat may be held by an outside organization.
+  `org.decision`: a consultation (`ConsultOnDecision`, event `DecisionConsulted`; id
+  `org.shared.ConsultationId`) asks the holder of one seat for advice on an open decision
+  (`DecisionNotOpen` otherwise), and `GiveAdvice` (event `AdviceGiven`) records the answer
+  once (`ConsultationStateConflict`); view `Consultations`. A party outside the organization is
+  asked through the seat it holds. In a design, a position takes `outside`, the relationship
+  part of the organization that holds the seat, and a `consulted` link may run from a
+  relationship part to a decision class. One more synthesized scenario fails for the known
+  cause of `DecideDecision` (`ESS-CF-OUTCOME` beside `ESS-SYNTH-008`) and is listed; the
+  authored scenario reaches the outcome.
+
 ## [0.6.0] - 2026-11-29
 
 - `orgspec render <design.yaml>... --out <dir>` draws designs kept anywhere into a static site

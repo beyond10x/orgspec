@@ -1,0 +1,258 @@
+# An invented cafe belongs to a trade association whose standard asks for a monthly report of
+# its suppliers. The owner decides not to comply and accepts the consequence: the association
+# lists the cafe as not reporting. Without a decision on record, and with a decision that is
+# still open, the outcome is refused. Once accepted, it is not accepted twice and not recorded
+# as a breach. A second obligation, accepted the same way, is met again later: the cafe
+# complies again. A third stops applying after it was accepted.
+#
+#   0f01 party, 0f02 organization, 0f03 unit `front`, 0f04 decision class `memberships`,
+#   0f05 decision right, 0f06 decision, 0f07 to 0f09 obligations, 0f11 position owner,
+#   0f99 an identifier nobody recorded
+type: ess-scenario/7
+domain: org.obligation
+scenario: cafe-noncompliance-accepted
+summary: An obligation is recorded as not complied with and its consequence accepted only under a taken decision; it is not accepted twice and may be met again.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000f01
+      kind: Organization
+      name: cafe
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000f02
+      party_id: 00000000-0000-4000-8000-000000000f01
+      name: cafe
+      purpose: Serves coffee and cake to the people of one street.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000f03
+      organization_id: 00000000-0000-4000-8000-000000000f02
+      name: front
+      nature: Line
+      basis: Offering
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000f04
+      organization_id: 00000000-0000-4000-8000-000000000f02
+      name: memberships
+      reversible: true
+      at: 2026-11-27T09:00:03Z
+    outcome: declared
+  - at: 2026-11-27T09:00:04Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000f05
+      class_id: 00000000-0000-4000-8000-000000000f04
+      scope: 00000000-0000-4000-8000-000000000f03
+      decider: {position: 00000000-0000-4000-8000-000000000f11}
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: []
+      at: 2026-11-27T09:00:04Z
+    outcome: proposed
+  - at: 2026-11-27T09:00:05Z
+    command: org.decision.EnactDecisionRight
+    input: {right_id: 00000000-0000-4000-8000-000000000f05, at: 2026-11-27T09:00:05Z}
+    outcome: enacted
+  - at: 2026-11-27T09:00:06Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      right_id: 00000000-0000-4000-8000-000000000f05
+      question: Do we keep sending the monthly supplier report?
+      options: ["keep sending", "stop sending"]
+      default_option: "keep sending"
+      due: 2026-11-30T12:00:00Z
+      at: 2026-11-27T09:00:06Z
+    outcome: opened
+  - at: 2026-11-27T09:00:07Z
+    command: org.obligation.RegisterObligation
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      organization_id: 00000000-0000-4000-8000-000000000f02
+      source: {kind: Named, value: the trade association's standard}
+      statement: Send the association a report of all suppliers every month.
+      due_every: P30D
+      at: 2026-11-27T09:00:07Z
+    outcome: registered
+  - at: 2026-11-27T09:00:08Z
+    command: org.obligation.RegisterObligation
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f08
+      organization_id: 00000000-0000-4000-8000-000000000f02
+      source: {kind: Named, value: the trade association's standard}
+      statement: Show the association's seal at the door.
+      at: 2026-11-27T09:00:08Z
+    outcome: registered
+
+  # default deny: no decision on record, and a decision not yet taken, accept nothing
+  - at: 2026-11-27T09:01:00Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      decision_id: 00000000-0000-4000-8000-000000000f99
+      consequence: The association lists the cafe as not reporting.
+      at: 2026-11-27T09:01:00Z
+    outcome: no-such-decision
+    error:
+      name: org.obligation.NonComplianceWithoutDecision
+      fields:
+        obligation_id: 00000000-0000-4000-8000-000000000f07
+        decision_id: 00000000-0000-4000-8000-000000000f99
+    no_events: [org.obligation.NonComplianceAccepted]
+  - at: 2026-11-27T09:01:01Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      consequence: The association lists the cafe as not reporting.
+      at: 2026-11-27T09:01:01Z
+    outcome: decision-not-taken
+    error:
+      name: org.obligation.NonComplianceWithoutDecision
+      fields:
+        obligation_id: 00000000-0000-4000-8000-000000000f07
+        decision_id: 00000000-0000-4000-8000-000000000f06
+    no_events: [org.obligation.NonComplianceAccepted]
+
+  # the owner decides, and the outcome names the decision
+  - at: 2026-11-27T09:02:00Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      chosen: "stop sending"
+      decided_by: 00000000-0000-4000-8000-000000000f11
+      at: 2026-11-27T09:02:00Z
+    outcome: decided
+  - at: 2026-11-27T09:02:01Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      consequence: The association lists the cafe as not reporting.
+      at: 2026-11-27T09:02:01Z
+    outcome: accepted
+    events:
+      - event: org.obligation.NonComplianceAccepted
+        payload:
+          obligation_id: 00000000-0000-4000-8000-000000000f07
+          decision_id: 00000000-0000-4000-8000-000000000f06
+          consequence: The association lists the cafe as not reporting.
+          at: 2026-11-27T09:02:01Z
+
+  # accepted once; an unknown obligation is refused
+  - at: 2026-11-27T09:03:00Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      consequence: The association lists the cafe as not reporting.
+      at: 2026-11-27T09:03:00Z
+    outcome: wrong-state
+    error:
+      name: org.obligation.ObligationStateConflict
+      fields: {state: NonComplianceAccepted}
+    no_events: [org.obligation.NonComplianceAccepted]
+  - at: 2026-11-27T09:03:01Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f99
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      consequence: Nothing.
+      at: 2026-11-27T09:03:01Z
+    outcome: no-such-obligation
+    error:
+      name: org.obligation.ObligationNotFound
+      fields: {obligation_id: 00000000-0000-4000-8000-000000000f99}
+    no_events: [org.obligation.NonComplianceAccepted]
+  # not complying is what was decided, so it is not recorded as a breach
+  - at: 2026-11-27T09:03:02Z
+    command: org.obligation.RecordObligationBreached
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      reason: No report this month.
+      at: 2026-11-27T09:03:02Z
+    outcome: wrong-state
+    error:
+      name: org.obligation.ObligationStateConflict
+      fields: {state: NonComplianceAccepted}
+    no_events: [org.obligation.ObligationBreached]
+
+  # the third obligation: accepted, then it stops applying
+  - at: 2026-11-27T09:03:03Z
+    command: org.obligation.RegisterObligation
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f09
+      organization_id: 00000000-0000-4000-8000-000000000f02
+      source: {kind: Named, value: the trade association's standard}
+      statement: Attend the association's yearly meeting.
+      at: 2026-11-27T09:03:03Z
+    outcome: registered
+  - at: 2026-11-27T09:03:04Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f09
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      consequence: The cafe has no vote at the meeting.
+      at: 2026-11-27T09:03:04Z
+    outcome: accepted
+  - at: 2026-11-27T09:03:05Z
+    command: org.obligation.DeclareObligationNotApplicable
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f09
+      reason: The association dropped the meeting from its standard.
+      at: 2026-11-27T09:03:05Z
+    outcome: ceased
+
+  # the second obligation: accepted, then met again
+  - at: 2026-11-27T09:04:00Z
+    command: org.obligation.AcceptNonCompliance
+    input:
+      obligation_id: 00000000-0000-4000-8000-000000000f08
+      decision_id: 00000000-0000-4000-8000-000000000f06
+      consequence: Guests do not see the seal.
+      at: 2026-11-27T09:04:00Z
+    outcome: accepted
+  - at: 2026-11-27T09:05:00Z
+    command: org.obligation.RecordObligationMet
+    input: {obligation_id: 00000000-0000-4000-8000-000000000f08, at: 2026-11-27T09:05:00Z}
+    outcome: met
+    events:
+      - event: org.obligation.ObligationMet
+        payload:
+          obligation_id: 00000000-0000-4000-8000-000000000f08
+          at: 2026-11-27T09:05:00Z
+
+assert:
+  - view: org.obligation.Obligations
+    contains:
+      obligation_id: 00000000-0000-4000-8000-000000000f07
+      noncompliance_decision: 00000000-0000-4000-8000-000000000f06
+      accepted_consequence: The association lists the cafe as not reporting.
+      changed_at: 2026-11-27T09:02:01Z
+      state: NonComplianceAccepted
+  - view: org.obligation.Obligations
+    contains:
+      obligation_id: 00000000-0000-4000-8000-000000000f08
+      changed_at: 2026-11-27T09:05:00Z
+      state: Met
+  - view: org.obligation.Obligations
+    contains:
+      obligation_id: 00000000-0000-4000-8000-000000000f09
+      noncompliance_decision: 00000000-0000-4000-8000-000000000f06
+      changed_at: 2026-11-27T09:03:05Z
+      state: NotApplicable

@@ -88,7 +88,7 @@ Run from the unpacked directory. On Windows use `.\orgspec.exe` in place of `./o
 $ ./orgspec check organizations/studio.yaml
 orgspec check: organizations/studio.yaml: type base, 12 parts, 11 links, 0 violation(s) in 0 gate(s), 0 not gated
 $ ./orgspec type check types/agent-operated.yaml
-orgspec type check: types/agent-operated.yaml: type agent-operated, set base+agent-operated, 3 kinds, 0 links, 6 rules, 1 defaults, 2 kpis, 0 refusals
+orgspec type check: types/agent-operated.yaml: type agent-operated, set base+agent-operated, 3 kinds, 0 links, 8 rules, 1 defaults, 2 kpis, 0 refusals
 $ ./orgspec check organizations/broken/agent_without_accountable_human.yaml
 agent_without_accountable_human hand no chain of `answers_to` links ends at a position held by humans
 orgspec check: organizations/broken/agent_without_accountable_human.yaml: type base, 8 parts, 5 links, 1 violation(s) in 1 gate(s), 0 not gated

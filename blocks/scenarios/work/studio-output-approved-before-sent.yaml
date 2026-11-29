@@ -1,0 +1,145 @@
+# The invented studio drafts a quote for a customer. Sent unapproved, it is refused. The lead
+# approves it; the maker then changes the price, and the change voids the approval: the quote is
+# a draft again, and sending it is refused once more. The lead approves the changed quote, and
+# it leaves the studio. A sent quote is not changed.
+#
+#   0f01 work item, 0f02 output (the quote), 0f03 relationship (the customer, named only),
+#   0f04 position maker, 0f05 position lead
+type: ess-scenario/7
+domain: org.work
+scenario: studio-output-approved-before-sent
+summary: An output leaves the organization only when approved; a change after the approval voids it, and the changed output is approved again before it is sent.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.work.OpenWorkItem
+    input:
+      work_item_id: 00000000-0000-4000-8000-000000000f01
+      at_position: 00000000-0000-4000-8000-000000000f04
+      at: 2026-11-27T09:00:00Z
+    outcome: opened
+  - at: 2026-11-27T09:30:00Z
+    command: org.work.DraftOutput
+    input:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      work_item_id: 00000000-0000-4000-8000-000000000f01
+      to: 00000000-0000-4000-8000-000000000f03
+      what: Quote for a website, 4000.
+      at: 2026-11-27T09:30:00Z
+    outcome: drafted
+    events:
+      - event: org.work.OutputDrafted
+        payload:
+          output_id: 00000000-0000-4000-8000-000000000f02
+          work_item_id: 00000000-0000-4000-8000-000000000f01
+          to: 00000000-0000-4000-8000-000000000f03
+          what: Quote for a website, 4000.
+          at: 2026-11-27T09:30:00Z
+
+  # sent before anybody approved it: refused
+  - at: 2026-11-27T09:31:00Z
+    command: org.work.SendOutput
+    input: {output_id: 00000000-0000-4000-8000-000000000f02, at: 2026-11-27T09:31:00Z}
+    outcome: not-approved
+    error:
+      name: org.work.OutputNotApproved
+      fields: {output_id: 00000000-0000-4000-8000-000000000f02}
+    no_events: [org.work.OutputSent]
+
+  - at: 2026-11-27T10:00:00Z
+    command: org.work.ApproveOutput
+    input:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      approved_by: 00000000-0000-4000-8000-000000000f05
+      at: 2026-11-27T10:00:00Z
+    outcome: approved
+    events:
+      - event: org.work.OutputApproved
+        payload:
+          output_id: 00000000-0000-4000-8000-000000000f02
+          approved_by: 00000000-0000-4000-8000-000000000f05
+          at: 2026-11-27T10:00:00Z
+
+  # a change after the approval voids it
+  - at: 2026-11-27T10:15:00Z
+    command: org.work.ChangeOutput
+    input:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      what: Quote for a website, 4500.
+      at: 2026-11-27T10:15:00Z
+    outcome: approval-voided
+    events:
+      - event: org.work.OutputChanged
+        payload:
+          output_id: 00000000-0000-4000-8000-000000000f02
+          what: Quote for a website, 4500.
+          at: 2026-11-27T10:15:00Z
+      - event: org.work.OutputApprovalVoided
+        payload:
+          output_id: 00000000-0000-4000-8000-000000000f02
+          approved_by: 00000000-0000-4000-8000-000000000f05
+          approved_at: 2026-11-27T10:00:00Z
+          at: 2026-11-27T10:15:00Z
+  - at: 2026-11-27T10:16:00Z
+    command: org.work.SendOutput
+    input: {output_id: 00000000-0000-4000-8000-000000000f02, at: 2026-11-27T10:16:00Z}
+    outcome: not-approved
+    error:
+      name: org.work.OutputNotApproved
+      fields: {output_id: 00000000-0000-4000-8000-000000000f02}
+    no_events: [org.work.OutputSent]
+
+  # a change of a draft voids nothing
+  - at: 2026-11-27T10:20:00Z
+    command: org.work.ChangeOutput
+    input:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      what: Quote for a website, 4400.
+      at: 2026-11-27T10:20:00Z
+    outcome: changed
+    no_events: [org.work.OutputApprovalVoided]
+
+  - at: 2026-11-27T11:00:00Z
+    command: org.work.ApproveOutput
+    input:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      approved_by: 00000000-0000-4000-8000-000000000f05
+      at: 2026-11-27T11:00:00Z
+    outcome: approved
+  - at: 2026-11-27T11:05:00Z
+    command: org.work.SendOutput
+    input: {output_id: 00000000-0000-4000-8000-000000000f02, at: 2026-11-27T11:05:00Z}
+    outcome: sent
+    events:
+      - event: org.work.OutputSent
+        payload:
+          output_id: 00000000-0000-4000-8000-000000000f02
+          work_item_id: 00000000-0000-4000-8000-000000000f01
+          to: 00000000-0000-4000-8000-000000000f03
+          approved_by: 00000000-0000-4000-8000-000000000f05
+          at: 2026-11-27T11:05:00Z
+
+  # it has left; it is not changed
+  - at: 2026-11-27T12:00:00Z
+    command: org.work.ChangeOutput
+    input:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      what: Quote for a website, 3900.
+      at: 2026-11-27T12:00:00Z
+    outcome: wrong-state
+    error:
+      name: org.work.OutputStateConflict
+      fields: {output_id: 00000000-0000-4000-8000-000000000f02, state: Sent}
+    no_events: [org.work.OutputChanged]
+
+assert:
+  - view: org.work.Outputs
+    contains:
+      output_id: 00000000-0000-4000-8000-000000000f02
+      work_item_id: 00000000-0000-4000-8000-000000000f01
+      to: 00000000-0000-4000-8000-000000000f03
+      what: Quote for a website, 4400.
+      approved_by: 00000000-0000-4000-8000-000000000f05
+      approved_at: 2026-11-27T11:00:00Z
+      sent_at: 2026-11-27T11:05:00Z
+      state: Sent

@@ -171,6 +171,11 @@ entities:
       - name: after
         type: Optional<Duration>
         summary: How long an `escalates` link waits before it is taken.
+      - name: any_of
+        type: Optional<Boolean>
+        summary: >-
+          On a `decides` link: the from part is one of several that each may decide the class in
+          the scope. The `decides` links marked so to one class in one scope are one decider.
     relations:
       - {name: from, kind: references, target: org.design.Part, cardinality: one, via: from_part_id}
       - {name: to, kind: references, target: org.design.Part, cardinality: one, via: to_part_id}
@@ -232,7 +237,7 @@ errors:
   - name: org.design.ClassWithoutDecider
     summary: "`class_without_decider`: a decision class part has no incoming decides link, so the revision was not committed."
   - name: org.design.ClassWithTwoDeciders
-    summary: "`class_with_two_deciders`: the class already has a decides link of the same scope, and no second one was added."
+    summary: "`class_with_two_deciders`: the class already has a decides link of the same scope, and no second one was added. Two links both marked `any_of` are one decider and are both added."
   - name: org.design.DeciderNotAllowed
     summary: "`decider_not_allowed`: a decides link starts at a position part or a unit part, and the part named is neither; nothing was added."
   - name: org.design.DelegationWithoutRight
@@ -604,6 +609,7 @@ commands:
       - {name: limit, type: Optional<org.shared.Money>}
       - {name: mode, type: Optional<org.design.DecisionMode>}
       - {name: after, type: Optional<Duration>}
+      - {name: any_of, type: Optional<Boolean>}
       - {name: at, type: Timestamp}
     outcomes:
       - name: reports-to-itself
@@ -680,6 +686,11 @@ commands:
               - carries == "accountable"
           exists: true
         error: org.design.SubjectWithTwoAccountables
+      # Two `decides` links of one scope to one class are refused unless both are marked
+      # `any_of`: those are one decider, any one of their parts.
+      # UNMAPPED: that the links marked `any_of` of one class and scope state one mode is not
+      # held here: a guard compares no field of a related row with a field of another one
+      # (ESS-COMMAND-003). `orgspec check` counts links of two modes as two deciders.
       - name: second-decider-of-the-whole
         when:
           all:
@@ -692,6 +703,7 @@ commands:
               - to_part_id == input.to_part_id
               - carries == "decides"
               - not defined(scope_part_id)
+              - any: [not defined(any_of), any_of == false, not defined(input.any_of), input.any_of == false]
           exists: true
         error: org.design.ClassWithTwoDeciders
       - name: second-decider-of-the-scope
@@ -707,6 +719,7 @@ commands:
               - carries == "decides"
               - defined(scope_part_id)
               - scope_part_id == input.scope_part_id
+              - any: [not defined(any_of), any_of == false, not defined(input.any_of), input.any_of == false]
           exists: true
         error: org.design.ClassWithTwoDeciders
       - name: exists
@@ -732,6 +745,7 @@ commands:
           limit: input.limit
           mode: input.mode
           after: input.after
+          any_of: input.any_of
         emits: [org.design.LinkAdded]
         payload:
           org.design.LinkAdded:
@@ -995,3 +1009,4 @@ views:
       - {name: limit, type: Optional<org.shared.Money>}
       - {name: mode, type: Optional<org.design.DecisionMode>}
       - {name: after, type: Optional<Duration>}
+      - {name: any_of, type: Optional<Boolean>}

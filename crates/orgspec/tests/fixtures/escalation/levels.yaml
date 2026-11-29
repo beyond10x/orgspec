@@ -1,0 +1,29 @@
+format: orgspec-organization/1
+organization: workshop
+type: base
+origin: invented
+summary: "A hand escalates to the lead through the chat, then to the owner, then to the lead again by phone."
+parts:
+  workshop:  { block: organization, form: company }
+  owners:    { block: unit, nature: governing, in: workshop }
+  bench:     { block: unit, nature: line, basis: function, in: workshop }
+  owner:     { block: position, in: owners }
+  lead:      { block: position, in: bench }
+  hand:      { block: position, in: bench, seats: 3 }
+  goods:     { block: offering, audience: external }
+  buyers:    { block: relationship, tie: customer }
+  plan:      { block: decision_class }
+  spend:     { block: decision_class }
+  chat:      { block: channel, form: broadcast, audience: internal }
+  phone:     { block: channel, form: direct, audience: restricted }
+links:
+  - { from: hand,   to: lead,    carries: reports_to }
+  - { from: lead,   to: owner,   carries: reports_to }
+  - { from: lead,   to: goods,   carries: accountable }
+  - { from: buyers, to: goods,   carries: demand }
+  - { from: lead,   to: plan,    carries: decides, mode: sole }
+  - { from: owner,  to: spend,   carries: decides, mode: sole }
+  - { from: hand,   to: lead,    carries: escalates, via: chat, after: 1h }
+  - { from: hand,   to: owner,   carries: escalates, after: 4h }
+  - { from: hand,   to: lead,    carries: escalates, via: phone, after: 1d }
+border: [lead]

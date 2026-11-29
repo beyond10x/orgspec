@@ -42,6 +42,9 @@ scenarios:
   - scenarios/decision/bakery-decision-superseded.yaml
   - scenarios/decision/bakery-decision-taken-on-default.yaml
   - scenarios/decision/bakery-decision-signed-off.yaml
+  - scenarios/decision/bakery-decision-class-waits.yaml
+  - scenarios/decision/bakery-decision-any-of.yaml
+  - scenarios/decision/bakery-decision-consults-outside.yaml
   - scenarios/change/bakery-change-ordered.yaml
   - scenarios/change/bakery-change-carried.yaml
   - scenarios/design/bakery-agent-without-answers-to.yaml
@@ -61,6 +64,7 @@ scenarios:
   - scenarios/design/bakery-subject-without-accountable.yaml
   - scenarios/design/bakery-under-type.yaml
   - scenarios/design/bakery-unit-outside-organization.yaml
+  - scenarios/design/bakery-decides-any-of.yaml
   - scenarios/grant/workshop-grant-revoked.yaml
   - scenarios/policy/library-policy-adopted.yaml
   - scenarios/relationship/printer-scoped-to-a-school.yaml
@@ -72,11 +76,15 @@ scenarios:
   - scenarios/work/clinic-handoff-accepted.yaml
   - scenarios/work/clinic-handoff-work-item-closed.yaml
   - scenarios/work/clinic-handoff-work-item-moved.yaml
+  - scenarios/work/clinic-work-item-reopened.yaml
+  - scenarios/work/studio-output-approved-before-sent.yaml
   - scenarios/kpi/library-objective-ratchet.yaml
   - scenarios/initiative/bakery-initiative-delivered.yaml
   - scenarios/capacity/bakery-capacity-allocated.yaml
   - scenarios/forum/workshop-forum-convenes-several.yaml
   - scenarios/escalation/workshop-escalation-outside-level.yaml
+  - scenarios/escalation/workshop-escalation-level-channel.yaml
+  - scenarios/escalation/workshop-escalation-reopened.yaml
   - scenarios/organization/workshop-organization-wound-down.yaml
   - scenarios/position/bakery-position-held-by-service.yaml
   - scenarios/design/bakery-service-without-answers-to.yaml
@@ -85,3 +93,6 @@ scenarios:
   - scenarios/membership/studio-membership-organization-suspended.yaml
   - scenarios/unit/studio-unit-organization-suspended.yaml
   - scenarios/role/studio-role-organization-suspended.yaml
+  - scenarios/relationship/florist-customer-assessed.yaml
+  - scenarios/obligation/cafe-noncompliance-accepted.yaml
+  - scenarios/obligation/bakery-policy-control.yaml

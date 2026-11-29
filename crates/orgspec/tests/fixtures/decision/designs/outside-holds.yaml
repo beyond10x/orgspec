@@ -1,0 +1,21 @@
+format: orgspec-organization/1
+organization: printer
+origin: invented
+summary: A print shop whose books are kept in a seat an outside firm holds, and which asks a school before it changes the school's prices.
+parts:
+  printer:    { block: organization }
+  board:      { block: unit, nature: governing, in: printer }
+  office:     { block: unit, nature: line, in: printer }
+  lead:       { block: position, in: office }
+  bookkeeper: { block: position, in: office, outside: accounts }
+  accounts:   { block: relationship, tie: supplier }
+  school:     { block: relationship, tie: customer }
+  prices:     { block: decision_class }
+  spend:      { block: decision_class }
+links:
+  - { from: lead, to: board, carries: reports_to }
+  - { from: bookkeeper, to: lead, carries: reports_to }
+  - { from: lead, to: prices, carries: decides, mode: advice }
+  - { from: school, to: prices, carries: consulted }
+  - { from: board, to: spend, carries: decides, mode: consent }
+  - { from: bookkeeper, to: spend, carries: consulted }
