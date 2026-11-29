@@ -1,0 +1,28 @@
+format: orgspec-organization/1
+organization: broken-used_product_has_demand
+type: product-company
+origin: invented
+summary: "Valid except for a live product that no relationship demands."
+
+parts:
+  shop:   { block: organization, form: company }
+  owners: { block: unit, nature: governing, in: shop }
+  floor:  { block: unit, nature: line, basis: function, in: shop }
+  lead:   { block: position, in: floor }
+  hand:   { block: position, in: floor, seats: 3 }
+  goods:  { block: offering, audience: external }
+  app:    { block: offering, kind: product, stage: live }
+  buyers: { block: relationship, tie: customer }
+  spend:  { block: decision_class }
+  ship:   { block: decision_class, kind: release }
+
+links:
+  - { from: hand,   to: lead,   carries: reports_to }
+  - { from: lead,   to: owners, carries: reports_to }
+  - { from: lead,   to: goods,  carries: accountable }
+  - { from: lead,   to: app,    carries: accountable }
+  - { from: buyers, to: goods,  carries: demand }
+  - { from: owners, to: spend,  carries: decides, mode: consent }
+  - { from: lead,   to: ship,   carries: decides, mode: sole }
+
+border: [lead]

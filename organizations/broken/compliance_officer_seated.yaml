@@ -1,0 +1,32 @@
+format: orgspec-organization/1
+organization: broken-compliance_officer_seated
+type: regulated
+origin: invented
+summary: "Valid except that no position plays a compliance officer role."
+
+parts:
+  shop:   { block: organization, form: company }
+  owners: { block: unit, nature: governing, in: shop }
+  floor:  { block: unit, nature: line, basis: function, in: shop }
+  lead:   { block: position, in: floor }
+  hand:   { block: position, in: floor, seats: 3 }
+  goods:  { block: offering, audience: external }
+  buyers: { block: relationship, tie: customer }
+  spend:  { block: decision_class }
+  inspector: { block: relationship, tie: regulator }
+  duty:      { block: obligation, source: law, about: goods }
+  payment:   { block: decision_class, kind: controlled }
+
+links:
+  - { from: hand,   to: lead,   carries: reports_to }
+  - { from: lead,   to: owners, carries: reports_to }
+  - { from: lead,   to: duty,      carries: accountable }
+  - { from: lead,   to: inspector, carries: serves }
+  - { from: lead,   to: goods,  carries: accountable }
+  - { from: buyers, to: goods,  carries: demand }
+  - { from: owners, to: spend,  carries: decides, mode: consent }
+  - { from: hand,   to: payment, carries: proposes }
+  - { from: lead,   to: payment, carries: approves }
+  - { from: lead,   to: payment, carries: decides, mode: sole }
+
+border: [lead]
