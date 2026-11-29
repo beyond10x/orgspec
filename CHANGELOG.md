@@ -12,6 +12,26 @@
   contradicts `mode` and `enforce_from` cannot be read, and neither can `tolerance` or
   `status: enforce` beside an unmeasured baseline. `enforce_from` is now read as a calendar
   date, like `since`.
+- `org.organization`: a state `WindingDown` between operating and dissolved. An organization is
+  wound down from Forming, Operating or Suspended (`WindDownOrganization`, event
+  `OrganizationWindingDown`, field `winding_down_at`) and dissolved only while it winds down;
+  `DissolveOrganization` from any other state, a dissolved one included, is refused with
+  `NotWindingDown` (outcome `not-winding-down`, was `wrong-state` with
+  `OrganizationStateConflict`). A dissolve straight from Forming, Operating or Suspended, which
+  0.3.0 accepted, is now refused.
+- `org.organization`: an optional `founded_by`, the party that asked for the founding, on the
+  organization, on `FoundOrganization`, on `OrganizationFounded` and in the `Organizations`
+  view. A founder that does not exist is refused (`FounderNotFound`).
+- `held_by: service`: a position may be held by a service, a system that follows fixed rules.
+  The checker accepts it in a design and as a field a kind fixes. `agent_without_accountable_human`
+  holds a service as it holds an agent; a service's seats are no `agent_seats`; a selector
+  matches it only when it names `service` (`held_by: [agent, mixed]` does not), and the rules of
+  `agent-operated` do not pick it. `orgspec simulate` gives a deciding service its own profile
+  (10 % of the handling time, 10 wrong in 1000, 24 h). The enumeration moves to
+  `org.shared.HeldBy` (was `org.design.HeldBy`), with `Service`; `org.design` refuses a commit
+  with a service-held position that answers to nobody. `org.position` holds `held_by` (on
+  `EstablishPosition`, `PositionEstablished` and its views; none reads as Human) and changes it
+  with `SetHeldBy` (event `HeldBySet`).
 
 ## [0.4.0] - 2026-11-29
 

@@ -1,0 +1,30 @@
+format: orgspec-type/1
+type: served
+origin: invented
+summary: An organization in which a service holds a seat beside people. Selectors read `held_by` with `service` and without it.
+kinds:
+  automated:
+    block: position
+    held_by: service
+    summary: A seat that a service holds.
+rules:
+  - id: service_decides_nothing
+    summary: A position held by a service decides no decision class.
+    rule: forbid
+    carries: decides
+    from: { block: position, held_by: service }
+    to: {}
+  - id: agent_position_escalates
+    summary: Every position that agents hold has somewhere to escalate to.
+    rule: links
+    each: { block: position, held_by: [agent, mixed] }
+    carries: escalates
+    direction: out
+    min: 1
+  - id: head_is_human
+    summary: A position that decides is held by humans.
+    rule: value
+    each: { block: position, role: baker }
+    field: held_by
+    one_of: [human]
+    gate: false

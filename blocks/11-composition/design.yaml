@@ -17,19 +17,14 @@ summary: >-
   block), links (what one part is to another: reports to, accountable for, decides, hands off
   to), a border (the parts a party outside reaches) and revisions. A revision is edited while it
   is a draft and frozen when it is committed; a commit is refused while a structural rule is
-  broken. A design names no party: a part says whether humans, agents or both hold it, never who.
+  broken. A design names no party: a part says whether humans, agents, both or a service hold it,
+  never who.
 
 naming:
   wire: design
   display: Organization design
 
 types:
-  - name: org.design.HeldBy
-    kind: enum
-    variants: [Human, Agent, Mixed]
-    naming:
-      summary: Whether the seats of a position part are held by humans, by agents or by both. Never who.
-
   # The modes of a decision right, as org.decision names them. Declared here because a domain of
   # another group is read through org.shared only; it belongs in org.shared (reported).
   - name: org.design.DecisionMode
@@ -127,7 +122,7 @@ entities:
       - {name: in_part_id, type: Optional<org.shared.PartId>}
       - {name: role_part_id, type: Optional<org.shared.PartId>}
       - name: held_by
-        type: Optional<org.design.HeldBy>
+        type: Optional<org.shared.HeldBy>
         summary: Of a position part. Absent reads as Human.
       - name: seats
         type: Optional<Integer>
@@ -233,7 +228,7 @@ errors:
   - name: org.design.AccountableNotPosition
     summary: "`accountable_not_position`: an accountable link starts at a position part, and the part named is not one; nothing was added."
   - name: org.design.AgentWithoutAccountableHuman
-    summary: "`agent_without_accountable_human`: a position held by agents, alone or mixed, has no answers_to link, so the revision was not committed."
+    summary: "`agent_without_accountable_human`: a position held by agents (alone or mixed) or by a service has no answers_to link, so the revision was not committed."
   - name: org.design.ClassWithoutDecider
     summary: "`class_without_decider`: a decision class part has no incoming decides link, so the revision was not committed."
   - name: org.design.ClassWithTwoDeciders
@@ -412,7 +407,7 @@ commands:
       - {name: name, type: org.shared.Name}
       - {name: block, type: org.type.Block}
       - {name: kind, type: Optional<org.shared.KindName>}
-      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: seats, type: Optional<Integer>}
       - {name: dimensions, type: List<org.design.Dimension>}
       - {name: at, type: Timestamp}
@@ -787,13 +782,13 @@ commands:
 
   # Freeze the draft. Refused while a rule about what is missing is broken: no part, a unit or a
   # position that lies nowhere, a subject nobody is accountable for, a decision class nobody
-  # decides, an agent-held position that answers to nobody, a delegation of a class its giver does
-  # not hold. The revision of the same design that was committed before is superseded by the same
-  # outcome.
+  # decides, a position held by agents or by a service that answers to nobody, a delegation of a
+  # class its giver does not hold. The revision of the same design that was committed before is
+  # superseded by the same outcome.
   # UNMAPPED: `agent_without_accountable_human` beyond the first link ("an answers_to chain that
   # ends at a position held by humans"). A guard follows no chain of rows. Taken: a position held
-  # by agents, alone or mixed, with no outgoing answers_to link is refused here; where the chain
-  # ends is left to `orgspec check`.
+  # by agents, alone or mixed, or by a service, with no outgoing answers_to link is refused here;
+  # where the chain ends is left to `orgspec check`.
   # UNMAPPED: `unreachable_parts` ("no link, no in, role or convenes, and no border entry names
   # the part"). `convenes` is named text in `dimensions`, so a unit only a forum convenes cannot
   # be told from an unreachable one. `orgspec check` holds it.
@@ -878,7 +873,7 @@ commands:
               - revision_id == input.revision_id
               - block == Position
               - defined(held_by)
-              - held_by: {in: [Agent, Mixed]}
+              - held_by: {in: [Agent, Mixed, Service]}
               - not:
                   exists:
                     in: {entity: org.design.Link}
@@ -971,7 +966,7 @@ views:
       - {name: kind, type: Optional<org.shared.KindName>}
       - {name: in_part_id, type: Optional<org.shared.PartId>}
       - {name: role_part_id, type: Optional<org.shared.PartId>}
-      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: seats, type: Optional<Integer>}
       - {name: dimensions, type: List<org.design.Dimension>}
       - {name: on_border, type: Boolean}

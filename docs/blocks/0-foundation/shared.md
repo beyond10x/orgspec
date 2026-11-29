@@ -80,6 +80,7 @@ mdx:
 - `org.shared.Name`
 - `org.shared.KindName`
 - `org.shared.PartyKind`
+- `org.shared.HeldBy`
 - `org.shared.Attribution`
 - `org.shared.Audience`
 - `org.shared.Level`

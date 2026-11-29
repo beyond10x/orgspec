@@ -1,0 +1,19 @@
+format: orgspec-organization/1
+organization: bakery
+type: served
+origin: invented
+summary: The bakery of held.yaml in which the scale decides the recipe, and the head baker is a service too.
+parts:
+  bakery:  { block: organization }
+  board:   { block: unit, nature: governing, in: bakery }
+  kitchen: { block: unit, nature: line, in: bakery }
+  baker:   { block: role }
+  weigher: { block: role }
+  head:    { block: position, in: kitchen, role: baker, held_by: service }
+  scale:   { block: position, kind: automated, in: kitchen, role: weigher, seats: 2 }
+  recipe:  { block: decision_class }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: scale, to: head, carries: reports_to }
+  - { from: scale, to: head, carries: answers_to }
+  - { from: scale, to: recipe, carries: decides }

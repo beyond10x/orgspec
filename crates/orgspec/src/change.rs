@@ -48,7 +48,7 @@ pub enum Move {
         from: Option<Node>,
         to: Option<Node>,
     },
-    /// A position's `held_by` changes: humans, agents or both hold its seats.
+    /// A position's `held_by` changes: humans, agents, both or a service hold its seats.
     ChangeHolder {
         part: String,
         from: Option<Node>,

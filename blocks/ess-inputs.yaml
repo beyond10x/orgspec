@@ -77,3 +77,6 @@ scenarios:
   - scenarios/capacity/bakery-capacity-allocated.yaml
   - scenarios/forum/workshop-forum-convenes-several.yaml
   - scenarios/escalation/workshop-escalation-outside-level.yaml
+  - scenarios/organization/workshop-organization-wound-down.yaml
+  - scenarios/position/bakery-position-held-by-service.yaml
+  - scenarios/design/bakery-service-without-answers-to.yaml
