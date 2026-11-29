@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:selector-in-kind
 kind: story
-status: draft
+status: active
 title: Selector key in_kind
 summary: 'G2: Select a part by the kind of the unit its in names.'
 tags:
@@ -10,7 +10,10 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 2
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T16:29:27Z", actor: "human:operator", revision: 3}
+- {from: "proposed", to: "active", at: "2026-11-29T16:29:27Z", actor: "human:operator", revision: 4}
 ---
 ## Outcome
 

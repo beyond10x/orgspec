@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:forum-convenes-several
 kind: story
-status: draft
+status: active
 title: A forum convenes several parts
 summary: 'G6: convenes takes the organization or a list, and such a forum is reached.'
 tags:
@@ -10,7 +10,10 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 2
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T16:29:27Z", actor: "human:operator", revision: 3}
+- {from: "proposed", to: "active", at: "2026-11-29T16:29:27Z", actor: "human:operator", revision: 4}
 ---
 ## Outcome
 
