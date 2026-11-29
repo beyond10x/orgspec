@@ -17,6 +17,12 @@ pub struct Part {
     pub kind: String,
     #[serde(default)]
     pub every: Option<Value>,
+    /// Who holds a position: `human`, `agent` or `mixed`, or `{ value, vary }`.
+    #[serde(default)]
+    pub held_by: Option<Value>,
+    /// The seats of a position, or `{ value, vary }`.
+    #[serde(default)]
+    pub seats: Option<Value>,
 }
 
 /// A link of a design, as far as its route and its page read it.

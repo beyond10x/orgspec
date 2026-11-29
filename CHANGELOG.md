@@ -21,6 +21,15 @@
   counted in the summary line and under `excepted` in `--json`. An expired exception counts as
   none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
   part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+- `orgspec simulate` reads `seats` and `held_by` of the deciding part. Seats decide in
+  parallel; each holder kind has a default behaviour profile (handling time, wrong decisions
+  in 1000, working hours): human 100 %, 50, 8 h from 09:00; agent 25 %, 100, 24 h; mixed
+  50 %, 20, 12 h from 07:00. A wrong decision goes back into the queue and is decided again.
+  New rows `held_by`, `seats` and `reworked`; `--json` adds `held_by`, `seats`, `profile` and
+  `reworked`. Readings of a human decider change: it now works its hours and errs, so the
+  readings of earlier versions differ. A holder kind without a profile, or seats outside 1 to
+  100, is refused by name (exit 2). The example pages keep one seat that is always present
+  and never wrong.
 
 ## [0.2.0] - 2026-11-29
 

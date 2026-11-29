@@ -45,8 +45,13 @@ enum Command {
     /// Run the decision-queue model on designs under one load and print the KPI readings side
     /// by side: one column per design, one row per KPI.
     ///
-    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run or the load
-    /// is out of range.
+    /// The deciding part brings its `seats` (each decides in parallel) and its `held_by`, with
+    /// the default behaviour profile of that holder kind: human 100 % of the handling time, 50
+    /// wrong decisions in 1000, 8 h from 09:00; agent 25 %, 100 in 1000, 24 h; mixed 50 %, 20
+    /// in 1000, 12 h from 07:00. A wrong decision is handled again and counted as reworked.
+    ///
+    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run, its decider
+    /// has a holder kind without a profile or seats out of range, or the load is out of range.
     Simulate(SimulateArgs),
 }
 
@@ -60,7 +65,8 @@ struct SimulateArgs {
     /// Requests that arrive each day, 1 to 100 [default: 12].
     #[arg(long, value_name = "N")]
     requests_per_day: Option<u32>,
-    /// Minutes the decider handles one request, 1 to 480 [default: 90].
+    /// Minutes a human decider handles one request, 1 to 480 [default: 90]. Other holder kinds
+    /// take their profile's share of it.
     #[arg(long, value_name = "N")]
     handling_minutes: Option<u32>,
     /// Days to run, 1 to 90 [default: the longest meeting interval of the routes plus a week,

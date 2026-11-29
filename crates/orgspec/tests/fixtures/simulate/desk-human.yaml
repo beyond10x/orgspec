@@ -1,0 +1,16 @@
+format: orgspec-organization/1
+organization: desk
+type: base
+origin: invented
+summary: A help desk whose one reviewer decides refunds as they come in.
+
+parts:
+  desk: { block: organization, form: company, purpose: "Answer customers of a small shop." }
+  service: { block: unit, nature: line, basis: function, in: desk }
+  reviewer_role: { block: role, purpose: "Decides refunds." }
+  reviewer: { block: position, in: service, role: reviewer_role, held_by: human }
+  refund: { block: decision_class }
+
+links:
+  - { from: reviewer, to: service, carries: reports_to }
+  - { from: reviewer, to: refund, carries: decides, mode: sole }

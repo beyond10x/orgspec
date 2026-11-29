@@ -517,6 +517,39 @@ delegation's limit, a forum's cadence, an escalation's time limit, the unit a po
 Limit: a simulation scores waiting, load, cost and reach. It does not score whether a decision
 was right.
 
+### The decision-queue model
+
+`crates/orgspec-sim` runs one decision route: requests of one class arrive at seeded minutes of
+each day, wait for the next meeting of the forum that settles the class, if one does, and are
+decided by the deciding part. `orgspec simulate` reads from that part:
+
+- `seats`: each seat decides one request at a time, and the seats decide in parallel. Without
+  `seats`, one seat; 1 to 100.
+- `held_by`: the behaviour profile of the holder kind. Without `held_by`, and for a deciding
+  unit, `human`. A holder kind without a profile is refused by name.
+
+The default profiles are one constant each, `orgspec_sim::Profile::{HUMAN, AGENT, MIXED}`.
+They are stated defaults, not measurements:
+
+| `held_by` | handling time               | wrong decisions | hours          |
+| --------- | --------------------------- | --------------- | -------------- |
+| `human`   | 100 % of `handling_minutes` | 50 in 1000      | 8 from 09:00   |
+| `agent`   | 25 %                        | 100 in 1000     | 24             |
+| `mixed`   | 50 %                        | 20 in 1000      | 12 from 07:00  |
+
+- Handling time is rounded up to whole minutes. A seat starts work only inside its hours; work
+  stops when they end and resumes when they begin again.
+- A wrong decision is found when it is taken. The request goes back into the queue at that
+  minute (on a forum route it waits for the next meeting), is decided again, and counts under
+  `reworked`. Its latency runs from its first arrival. Wrong decisions fall at fixed places,
+  not by a draw: of every 1000 decisions of a run, the profile's share. So the arrivals and
+  the readings depend on the load and the seed only, and two designs that differ in staffing
+  see the same requests.
+- Not read yet: `agent_share` (a `mixed` position takes the mixed profile on every seat), the
+  `mode` of the decision (every seat decides alone), and a profile document that overrides the
+  defaults. The example pages run one seat that is always present and never wrong
+  (`Profile::ALWAYS_PRESENT`).
+
 ## KPIs per block
 
 Every block has KPIs of three kinds, as in agenticspec:
