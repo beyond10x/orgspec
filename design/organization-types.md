@@ -489,6 +489,10 @@ The line is between a kind of organization and one organization.
    - no file contains a home directory path, an e-mail address outside `example.org`, or an IP
      address;
    - no file contains a term of the deny list, when one is configured.
+
+   It reads the files git tracks or would track. A copy without `.git` (the tree on a build
+   node) is listed the same way through an empty repository of its own, so no path
+   `.gitignore` ignores is read there either.
 2. The deny list is a file outside this repository, named by `ORGSPEC_DENYLIST`: one term per
    line, matched without regard to case; a line starting with `=` matches the exact word only.
    An organization builds it from its own registers (its name, its products, its customers, its
