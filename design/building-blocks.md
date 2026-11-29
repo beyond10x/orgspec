@@ -467,6 +467,9 @@ Structural rules of every design, whatever its type:
 - `unknown_exception`: an exception names no rule of the design's types (a structural rule is
   none), or its `subject` names no part, no link and not the organization. See
   `design/organization-types.md` § "Exceptions".
+- `kpi_without_owner`: a KPI of the design's types names its `owner`, and no position part of
+  the design matches it. The violation names the organization; the message names the KPI. See
+  `design/organization-types.md` § "`kpis`".
 
 ## A change between two revisions
 

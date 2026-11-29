@@ -1,0 +1,12 @@
+format: orgspec-organization/1
+organization: bakery
+type: owned
+origin: invented
+parts:
+  bakery:  { block: organization }
+  board:   { block: unit, nature: governing, in: bakery }
+  kitchen: { block: unit, nature: line, in: bakery }
+  seller:  { block: role }
+  head:    { block: position, in: kitchen, role: seller }
+links:
+  - { from: head, to: board, carries: reports_to }

@@ -824,6 +824,9 @@ impl TypeSet {
                         }
                     }
                 }
+                if let Some(owner) = &kpi.owner {
+                    self.check_selector(owner, &subject, out);
+                }
                 let Some(block) = &kpi.block else { continue };
                 if blocks::OVER_PARTY.contains(&block.as_str()) {
                     out.push(refusal(

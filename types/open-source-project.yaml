@@ -82,3 +82,4 @@ kpis:
     unit: share
     summary: Share of the work items a contributor position handed off that a maintainer position accepted.
     direction: higher
+    owner: { role_kind: maintainer }

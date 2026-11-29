@@ -74,6 +74,8 @@ pub struct DesignReport {
     pub kpis: BTreeMap<String, usize>,
     /// For every default, the links it added.
     pub defaults: BTreeMap<String, Vec<String>>,
+    /// For every KPI of the types that names an owner, the positions its owner selector picks.
+    pub owners: BTreeMap<String, Vec<String>>,
     /// The assignments document read beside the design, if any.
     pub assignments: Option<String>,
     /// The `holders` rules that were not read because no assignments document was given.
@@ -370,6 +372,7 @@ pub fn check_design_doc_on(
         refusals: resolution.refusals.clone(),
         kpis: BTreeMap::new(),
         defaults: BTreeMap::new(),
+        owners: BTreeMap::new(),
         assignments: assignments.map(|a| a.file.display().to_string()),
         unread: Vec::new(),
         measures: Measures::default(),
@@ -380,6 +383,10 @@ pub fn check_design_doc_on(
     }
     let (defaults, found) = violations(&mut model);
     report.defaults = defaults;
+    report.owners = structure::kpi_owners(&model)
+        .into_iter()
+        .map(|(_, kpi, positions)| (kpi.id.clone(), positions))
+        .collect();
     (report.violations, report.excepted) = except(&model, found, today);
     report.links = model.links.len();
     let type_rules = resolution.set.rules();
