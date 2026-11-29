@@ -37,11 +37,11 @@ a part of one question.
 3. **Who may decide what?** Division creates the question who settles what: `decision`,
    `delegation`, `policy`, `grant`.
 4. **What is it for, and for whom?** What it gives to parties outside it, and what it wants to
-   be true: `offering`, `relationship`, `goal`.
+   be true: `offering`, `relationship`, `goal`, `initiative`.
 5. **How does work cross the divisions?** Every cut made in question 2 is a seam that work must
    cross: `process`, `work`, `agreement`, `forum`, `channel`, `escalation`.
-6. **What does it spend, and how does it know it works?** `asset`, `budget`, `responsibility`,
-   `risk`, `obligation`, and the KPIs.
+6. **What does it spend, and how does it know it works?** `asset`, `budget`, `capacity`,
+   `responsibility`, `risk`, `obligation`, and the KPIs.
 
 Three statements follow from the questions and hold in every block:
 
@@ -156,6 +156,8 @@ Each line: the block and what it is from first principles.
 
 - `goal`: what the organization wants to be true by a date. A goal tree with key results: a
   measure, a baseline, a target, a current value.
+- `initiative`: a bounded effort that moves a committed goal, with a budget (an amount of its
+  own) and a period that ends. It is opened, re-budgeted while open, and delivered or stopped.
 
 ### 7 resources
 
@@ -163,6 +165,10 @@ Each line: the block and what it is from first principles.
   intangible. With a criticality.
 - `budget`: an amount given to a unit for a period, optionally for a goal, approved by a
   decision, with its spend.
+- `capacity`: the hours a position's holders have for a period, and their allocations: to an
+  initiative, or to the position's running work. A capacity belongs to the seat, not to a
+  person. An allocation carries the running total of the capacity's active allocations, and a
+  total above the hours is refused.
 
 ### 8 work
 
@@ -208,8 +214,9 @@ Each line: the block and what it is from first principles.
   part, re-home a part (its `in`), change who holds a position (`held_by`), set another field
   of a part, add or remove a link, re-link a link to another target, put a part on the border or
   take it off. Each move is taken in a step; a change is ordered when every design between two
-  steps passes the rules, and blocked, with the rule and the move, when no order exists. See
-  "A change between two revisions".
+  steps passes the rules, and blocked, with the rule and the move, when no order exists. A move
+  names the initiative that carries it and the capacity it needs: a capacity and the hours it
+  takes from it. See "A change between two revisions".
 
 `org.design` holds the rules of one link or one part where the link or part is added: a link to
 an unknown part, a second accountable, a second decider, an accountable that is no position, a
@@ -235,9 +242,7 @@ of a unit, the limit of a delegation, reachability) are held by `orgspec check` 
 
 Each fits a layer without an upward dependency. They follow the first wave.
 
-- `initiative` (6): a bounded effort that moves a goal, with a budget and an end.
 - `capability` (7): what the organization can do, independent of who does it, with a maturity.
-- `capacity` (7): the time members have per period and what it is allocated to.
 - `reward` (4): what the organization pays or recognises, and for what.
 - `review` (10): an audit or retrospective, its findings and the corrective actions.
 
@@ -554,7 +559,10 @@ file, with the code ESS printed and what was taken instead.
 
 - No arithmetic in a guard: spend is sent as a running total, and a delegation's limit is
   compared against an amount the command carries, and a KPI objective stores the floor of
-  its baseline instead of a tolerance.
+  its baseline instead of a tolerance. An allocation of capacity carries the running total of
+  its capacity's active allocations, and that the total is their sum is a KPI
+  (`capacity_over_allocated`); the hours a change's moves need are not held against the hours
+  allocated to their initiative.
 - No guard over a chain of rows: a reporting cycle, a cycle of parent units or parent
   organizations, the chain of `answers_to` and the cover of a unit's sub-units are checked by
   `orgspec check`, not by a block's command; whether every design between the steps of a change
@@ -589,7 +597,7 @@ file, with the code ESS printed and what was taken instead.
 
 ## Build order
 
-1. Blocks: 32 domains in 13 layers, validated, layer-checked, with hand-written scenarios.
+1. Blocks: 34 domains in 13 layers, validated, layer-checked, with hand-written scenarios.
 2. Types and the checker: `orgspec-type/1`, `orgspec check`, the public types, the examples.
 3. KPI catalogue.
 4. Lowering a design to commands of `org.design`, run on the ESS interpreter.

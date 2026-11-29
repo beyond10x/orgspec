@@ -1,0 +1,170 @@
+# An invented bakery wants a second shop by the end of the year and opens an initiative for it:
+# a bounded effort with a budget and an end. An initiative moves a committed goal, so it is
+# refused while the goal is only proposed and when the goal is unknown. The initiative is
+# re-budgeted once, then delivered; a delivered initiative takes no new budget and no second
+# close.
+#
+#   0901 party bakery, 0902 organization, 0903 goal second shop, 0904 initiative,
+#   0999 a goal nobody proposed
+type: ess-scenario/7
+domain: org.initiative
+scenario: bakery-initiative-delivered
+summary: An initiative opens on a committed goal only, is re-budgeted while open and delivered; a delivered initiative refuses a new budget and a second close.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000901
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000902
+      party_id: 00000000-0000-4000-8000-000000000901
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.goal.ProposeGoal
+    input:
+      goal_id: 00000000-0000-4000-8000-000000000903
+      organization_id: 00000000-0000-4000-8000-000000000902
+      statement: A second shop sells bread.
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-12-31T00:00:00Z}
+      at: 2026-11-27T09:00:02Z
+    outcome: proposed
+
+  # an initiative moves a goal the organization committed to
+  - at: 2026-11-27T09:00:03Z
+    command: org.initiative.OpenInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      organization_id: 00000000-0000-4000-8000-000000000902
+      goal_id: 00000000-0000-4000-8000-000000000903
+      statement: Rent, fit and staff a second shop.
+      budget: {micro_units: 40000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-06-30T00:00:00Z}
+      at: 2026-11-27T09:00:03Z
+    outcome: goal-not-committed
+    error:
+      name: org.initiative.GoalNotCommitted
+      fields: {goal_id: 00000000-0000-4000-8000-000000000903, state: Proposed}
+    no_events: [org.initiative.InitiativeOpened]
+  - at: 2026-11-27T09:00:04Z
+    command: org.goal.CommitGoal
+    input: {goal_id: 00000000-0000-4000-8000-000000000903, at: 2026-11-27T09:00:04Z}
+    outcome: committed
+
+  # default deny: a goal nobody proposed
+  - at: 2026-11-27T09:00:05Z
+    command: org.initiative.OpenInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      organization_id: 00000000-0000-4000-8000-000000000902
+      goal_id: 00000000-0000-4000-8000-000000000999
+      statement: Rent, fit and staff a second shop.
+      budget: {micro_units: 40000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-06-30T00:00:00Z}
+      at: 2026-11-27T09:00:05Z
+    outcome: unknown-goal
+    error:
+      name: org.initiative.UnknownGoal
+      fields: {goal_id: 00000000-0000-4000-8000-000000000999}
+    no_events: [org.initiative.InitiativeOpened]
+
+  - at: 2026-11-27T09:01:00Z
+    command: org.initiative.OpenInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      organization_id: 00000000-0000-4000-8000-000000000902
+      goal_id: 00000000-0000-4000-8000-000000000903
+      statement: Rent, fit and staff a second shop.
+      budget: {micro_units: 40000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-06-30T00:00:00Z}
+      at: 2026-11-27T09:01:00Z
+    outcome: opened
+    events:
+      - event: org.initiative.InitiativeOpened
+        payload:
+          initiative_id: 00000000-0000-4000-8000-000000000904
+          organization_id: 00000000-0000-4000-8000-000000000902
+          goal_id: 00000000-0000-4000-8000-000000000903
+          statement: Rent, fit and staff a second shop.
+          budget: {micro_units: 40000000000, currency: EUR}
+          period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-06-30T00:00:00Z}
+          at: 2026-11-27T09:01:00Z
+
+  # the fitting costs more and takes longer
+  - at: 2027-03-01T09:00:00Z
+    command: org.initiative.RebudgetInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      budget: {micro_units: 55000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-08-31T00:00:00Z}
+      at: 2027-03-01T09:00:00Z
+    outcome: rebudgeted
+    events:
+      - event: org.initiative.InitiativeRebudgeted
+        payload:
+          initiative_id: 00000000-0000-4000-8000-000000000904
+          budget: {micro_units: 55000000000, currency: EUR}
+          period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-08-31T00:00:00Z}
+          at: 2027-03-01T09:00:00Z
+
+  - at: 2027-08-20T09:00:00Z
+    command: org.initiative.CloseInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      outcome: Delivered
+      at: 2027-08-20T09:00:00Z
+    outcome: delivered
+    events:
+      - event: org.initiative.InitiativeDelivered
+        payload:
+          initiative_id: 00000000-0000-4000-8000-000000000904
+          at: 2027-08-20T09:00:00Z
+
+  # a delivered initiative is over
+  - at: 2027-08-20T09:00:01Z
+    command: org.initiative.RebudgetInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      budget: {micro_units: 60000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-09-30T00:00:00Z}
+      at: 2027-08-20T09:00:01Z
+    outcome: closed
+    error:
+      name: org.initiative.InitiativeClosed
+      fields: {initiative_id: 00000000-0000-4000-8000-000000000904}
+    no_events: [org.initiative.InitiativeRebudgeted]
+  - at: 2027-08-20T09:00:02Z
+    command: org.initiative.CloseInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      outcome: Stopped
+      at: 2027-08-20T09:00:02Z
+    outcome: wrong-state
+    error:
+      name: org.initiative.InitiativeStateConflict
+      fields: {state: Delivered}
+    no_events: [org.initiative.InitiativeStopped]
+
+assert:
+  - view: org.initiative.Initiatives
+    contains:
+      initiative_id: 00000000-0000-4000-8000-000000000904
+      goal_id: 00000000-0000-4000-8000-000000000903
+      budget: {micro_units: 55000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-08-31T00:00:00Z}
+      state: Delivered
+  - view: org.initiative.InitiativesOfGoal
+    params: {goal_id: 00000000-0000-4000-8000-000000000903}
+    counts:
+      at_least: 1
+      at_most: 1

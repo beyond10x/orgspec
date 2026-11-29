@@ -1,0 +1,268 @@
+# An invented bakery declares the time of its two shop-assistant seats for one month: 240 hours.
+# It gives 80 hours to the initiative for a second shop and the rest to the daily work of the
+# shop. A further allocation that would take the stated total above the 240 hours is refused, and
+# so is an allocation to an initiative nobody opened. The initiative's hours are released, the
+# month ends and the capacity is closed; a closed capacity takes no allocation.
+#
+#   0951 party bakery, 0952 organization, 0953 unit shop, 0954 role, 0955 position assistants,
+#   0956 goal, 0957 initiative, 0961 capacity, 0962-0965 allocations,
+#   0998 a position nobody established, 0999 an initiative nobody opened
+type: ess-scenario/7
+domain: org.capacity
+scenario: bakery-capacity-allocated
+summary: A position's hours for a period are declared and allocated to an initiative and to daily work; an allocation above the hours, to an unknown initiative or on a closed capacity is refused.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000951
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000952
+      party_id: 00000000-0000-4000-8000-000000000951
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000953
+      organization_id: 00000000-0000-4000-8000-000000000952
+      name: shop
+      nature: Line
+      basis: Offering
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.role.DraftRole
+    input:
+      role_id: 00000000-0000-4000-8000-000000000954
+      organization_id: 00000000-0000-4000-8000-000000000952
+      name: shop assistant
+      purpose: Serves customers at the counter.
+      expectations: [Sells bread, Keeps the counter clean]
+      at: 2026-11-27T09:00:03Z
+    outcome: drafted
+  - at: 2026-11-27T09:00:04Z
+    command: org.role.ActivateRole
+    input: {role_id: 00000000-0000-4000-8000-000000000954, at: 2026-11-27T09:00:04Z}
+    outcome: activated
+  - at: 2026-11-27T09:00:05Z
+    command: org.position.EstablishPosition
+    input:
+      position_id: 00000000-0000-4000-8000-000000000955
+      unit_id: 00000000-0000-4000-8000-000000000953
+      role_id: 00000000-0000-4000-8000-000000000954
+      name: assistants
+      seats: 2
+      at: 2026-11-27T09:00:05Z
+    outcome: established
+  - at: 2026-11-27T09:00:06Z
+    command: org.goal.ProposeGoal
+    input:
+      goal_id: 00000000-0000-4000-8000-000000000956
+      organization_id: 00000000-0000-4000-8000-000000000952
+      statement: A second shop sells bread.
+      at: 2026-11-27T09:00:06Z
+    outcome: proposed
+  - at: 2026-11-27T09:00:07Z
+    command: org.goal.CommitGoal
+    input: {goal_id: 00000000-0000-4000-8000-000000000956, at: 2026-11-27T09:00:07Z}
+    outcome: committed
+  - at: 2026-11-27T09:00:08Z
+    command: org.initiative.OpenInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000957
+      organization_id: 00000000-0000-4000-8000-000000000952
+      goal_id: 00000000-0000-4000-8000-000000000956
+      statement: Rent, fit and staff a second shop.
+      budget: {micro_units: 40000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-06-30T00:00:00Z}
+      at: 2026-11-27T09:00:08Z
+    outcome: opened
+
+  # default deny: a seat nobody established has no time
+  - at: 2026-12-01T09:00:00Z
+    command: org.capacity.DeclareCapacity
+    input:
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      position_id: 00000000-0000-4000-8000-000000000998
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-01-31T00:00:00Z}
+      hours: 240
+      at: 2026-12-01T09:00:00Z
+    outcome: unknown-position
+    error:
+      name: org.capacity.UnknownPosition
+      fields: {position_id: 00000000-0000-4000-8000-000000000998}
+    no_events: [org.capacity.CapacityDeclared]
+  - at: 2026-12-01T09:00:01Z
+    command: org.capacity.DeclareCapacity
+    input:
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      position_id: 00000000-0000-4000-8000-000000000955
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-01-31T00:00:00Z}
+      hours: 240
+      at: 2026-12-01T09:00:01Z
+    outcome: declared
+    events:
+      - event: org.capacity.CapacityDeclared
+        payload:
+          capacity_id: 00000000-0000-4000-8000-000000000961
+          position_id: 00000000-0000-4000-8000-000000000955
+          period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-01-31T00:00:00Z}
+          hours: 240
+          at: 2026-12-01T09:00:01Z
+
+  # default deny: an initiative nobody opened takes no time
+  - at: 2026-12-01T09:01:00Z
+    command: org.capacity.AllocateCapacity
+    input:
+      allocation_id: 00000000-0000-4000-8000-000000000962
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      initiative_id: 00000000-0000-4000-8000-000000000999
+      hours: 80
+      total: 80
+      at: 2026-12-01T09:01:00Z
+    outcome: unknown-initiative
+    error:
+      name: org.capacity.UnknownInitiative
+      fields: {initiative_id: 00000000-0000-4000-8000-000000000999}
+    no_events: [org.capacity.CapacityAllocated]
+  - at: 2026-12-01T09:01:01Z
+    command: org.capacity.AllocateCapacity
+    input:
+      allocation_id: 00000000-0000-4000-8000-000000000962
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      initiative_id: 00000000-0000-4000-8000-000000000957
+      hours: 80
+      total: 80
+      at: 2026-12-01T09:01:01Z
+    outcome: allocated
+    events:
+      - event: org.capacity.CapacityAllocated
+        payload:
+          allocation_id: 00000000-0000-4000-8000-000000000962
+          capacity_id: 00000000-0000-4000-8000-000000000961
+          initiative_id: 00000000-0000-4000-8000-000000000957
+          hours: 80
+          total: 80
+          at: 2026-12-01T09:01:01Z
+
+  # the seats have 240 hours; 80 are given, so 200 more would make 280
+  - at: 2026-12-01T09:01:02Z
+    command: org.capacity.AllocateCapacity
+    input:
+      allocation_id: 00000000-0000-4000-8000-000000000963
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      hours: 200
+      total: 280
+      at: 2026-12-01T09:01:02Z
+    outcome: over-allocated
+    error:
+      name: org.capacity.OverAllocated
+      fields: {capacity_id: 00000000-0000-4000-8000-000000000961, hours: 240, total: 280}
+    no_events: [org.capacity.CapacityAllocated]
+  # a total below the hours of this allocation is no running total
+  - at: 2026-12-01T09:01:03Z
+    command: org.capacity.AllocateCapacity
+    input:
+      allocation_id: 00000000-0000-4000-8000-000000000963
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      hours: 160
+      total: 100
+      at: 2026-12-01T09:01:03Z
+    outcome: total-below-hours
+    error:
+      name: org.capacity.InvalidHours
+    no_events: [org.capacity.CapacityAllocated]
+  - at: 2026-12-01T09:01:04Z
+    command: org.capacity.AllocateCapacity
+    input:
+      allocation_id: 00000000-0000-4000-8000-000000000963
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      hours: 160
+      total: 240
+      at: 2026-12-01T09:01:04Z
+    outcome: allocated
+    events:
+      - event: org.capacity.CapacityAllocated
+        payload:
+          allocation_id: 00000000-0000-4000-8000-000000000963
+          capacity_id: 00000000-0000-4000-8000-000000000961
+          hours: 160
+          total: 240
+          at: 2026-12-01T09:01:04Z
+
+  # the initiative gives its hours back, once
+  - at: 2027-01-10T09:00:00Z
+    command: org.capacity.ReleaseAllocation
+    input: {allocation_id: 00000000-0000-4000-8000-000000000962, at: 2027-01-10T09:00:00Z}
+    outcome: released
+    events:
+      - event: org.capacity.AllocationReleased
+        payload:
+          allocation_id: 00000000-0000-4000-8000-000000000962
+          capacity_id: 00000000-0000-4000-8000-000000000961
+          hours: 80
+          at: 2027-01-10T09:00:00Z
+  - at: 2027-01-10T09:00:01Z
+    command: org.capacity.ReleaseAllocation
+    input: {allocation_id: 00000000-0000-4000-8000-000000000962, at: 2027-01-10T09:00:01Z}
+    outcome: wrong-state
+    error:
+      name: org.capacity.AllocationStateConflict
+      fields: {state: Released}
+    no_events: [org.capacity.AllocationReleased]
+
+  - at: 2027-02-01T09:00:00Z
+    command: org.capacity.CloseCapacity
+    input: {capacity_id: 00000000-0000-4000-8000-000000000961, at: 2027-02-01T09:00:00Z}
+    outcome: closed
+    events:
+      - event: org.capacity.CapacityClosed
+        payload:
+          capacity_id: 00000000-0000-4000-8000-000000000961
+          at: 2027-02-01T09:00:00Z
+
+  # a closed capacity takes no allocation
+  - at: 2027-02-01T09:00:01Z
+    command: org.capacity.AllocateCapacity
+    input:
+      allocation_id: 00000000-0000-4000-8000-000000000964
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      hours: 10
+      total: 170
+      at: 2027-02-01T09:00:01Z
+    outcome: capacity-closed
+    error:
+      name: org.capacity.CapacityNotOpen
+      fields: {capacity_id: 00000000-0000-4000-8000-000000000961}
+    no_events: [org.capacity.CapacityAllocated]
+
+assert:
+  - view: org.capacity.Capacities
+    contains:
+      capacity_id: 00000000-0000-4000-8000-000000000961
+      position_id: 00000000-0000-4000-8000-000000000955
+      hours: 240
+      state: Closed
+  - view: org.capacity.AllocationsOfCapacity
+    params: {capacity_id: 00000000-0000-4000-8000-000000000961}
+    contains:
+      allocation_id: 00000000-0000-4000-8000-000000000962
+      initiative_id: 00000000-0000-4000-8000-000000000957
+      hours: 80
+      state: Released
+  - view: org.capacity.AllocationsOfCapacity
+    params: {capacity_id: 00000000-0000-4000-8000-000000000961}
+    counts:
+      at_least: 2
+      at_most: 2

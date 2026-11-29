@@ -18,8 +18,10 @@ specification:
   - 5-value/offering.yaml
   - 5-value/relationship.yaml
   - 6-direction/goal.yaml
+  - 6-direction/initiative.yaml
   - 7-resources/asset.yaml
   - 7-resources/budget.yaml
+  - 7-resources/capacity.yaml
   - 8-work/process.yaml
   - 8-work/work.yaml
   - 8-work/agreement.yaml
@@ -39,6 +41,7 @@ scenarios:
   - scenarios/decision/bakery-decision-superseded.yaml
   - scenarios/decision/bakery-decision-taken-on-default.yaml
   - scenarios/change/bakery-change-ordered.yaml
+  - scenarios/change/bakery-change-carried.yaml
   - scenarios/design/bakery-agent-without-answers-to.yaml
   - scenarios/design/bakery-border-without-part.yaml
   - scenarios/design/bakery-class-without-decider.yaml
@@ -66,3 +69,5 @@ scenarios:
   - scenarios/work/clinic-handoff-work-item-closed.yaml
   - scenarios/work/clinic-handoff-work-item-moved.yaml
   - scenarios/kpi/library-objective-ratchet.yaml
+  - scenarios/initiative/bakery-initiative-delivered.yaml
+  - scenarios/capacity/bakery-capacity-allocated.yaml

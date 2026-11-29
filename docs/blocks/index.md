@@ -2,8 +2,8 @@
 title: "Building blocks"
 sidebar_label: "Building blocks"
 slug: "/blocks"
-description: "32 ESS domains in 13 layers. Each domain is a contract for part of an organization."
-lede: "32 ESS domains in 13 layers. Each domain is a contract for part of an organization."
+description: "34 ESS domains in 13 layers. Each domain is a contract for part of an organization."
+lede: "34 ESS domains in 13 layers. Each domain is a contract for part of an organization."
 source: "blocks/"
 source_url: "https://github.com/beyond10x/orgspec/tree/main/blocks"
 mdx:
@@ -50,11 +50,13 @@ mdx:
 ## [Layer 6 · direction](6-direction/index.md)
 
 - [org.goal](6-direction/goal.md) — What the organization wants to be true, and by when.
+- [org.initiative](6-direction/initiative.md) — A bounded effort that moves a goal: what is done, with which budget and by when.
 
 ## [Layer 7 · resources](7-resources/index.md)
 
 - [org.asset](7-resources/asset.md) — What the organization has and must keep: a physical thing, a digital system, information, money or a financial claim, or an intangible such as a name or a licence.
 - [org.budget](7-resources/budget.md) — An amount of money given to a unit for a period, optionally for a goal.
+- [org.capacity](7-resources/capacity.md) — The time a position's holders have for a period, in hours, and what it is allocated to: an initiative, or the position's running work when no initiative is named.
 
 ## [Layer 8 · work](8-work/index.md)
 

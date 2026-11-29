@@ -2,8 +2,8 @@
 title: "KPI catalogue"
 sidebar_label: "KPI catalogue"
 slug: "/kpis-catalogue"
-description: "116 measures across the building blocks of an organization."
-lede: "116 measures across the building blocks of an organization."
+description: "123 measures across the building blocks of an organization."
+lede: "123 measures across the building blocks of an organization."
 source: "kpis/catalogue.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/kpis/catalogue.yaml"
 mdx:
@@ -208,6 +208,41 @@ The amount of BudgetProposed minus the spent of BudgetClosed, not below 0, divid
 - Per posture: explore — ignore, operate — lower, scale — lower.
 - Reads `org.budget.BudgetProposed`, `org.budget.BudgetClosed`.
 
+## capacity
+
+[Building block](blocks/7-resources/capacity.md).
+
+### capacity_over_allocated
+
+Capacities whose active allocations add up to more hours than the capacity has.
+
+Per capacity with a CapacityDeclared, the hours of its CapacityAllocated events without an AllocationReleased, summed and compared with the hours declared; count the capacities above. Must be 0. The command refuses a stated total above the hours; this KPI checks the stated totals against the sum.
+
+- Measures correctness over `position`, in count.
+- Direction: lower. Status: planned. Gate: true.
+- Reads `org.capacity.CapacityDeclared`, `org.capacity.CapacityAllocated`, `org.capacity.AllocationReleased`.
+
+### position_with_capacity_share
+
+Share of a unit's open positions that have a capacity declared for the window.
+
+Positions of the unit with a PositionEstablished and no PositionClosed that have a CapacityDeclared whose period covers the window and no CapacityClosed before its end, divided by the positions of the unit established and not closed.
+
+- Measures completeness over `unit`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Reads `org.position.PositionEstablished`, `org.position.PositionClosed`, `org.capacity.CapacityDeclared`, `org.capacity.CapacityClosed`.
+
+### capacity_allocated_share
+
+Share of a position's declared hours that are allocated.
+
+The hours of the CapacityAllocated events without an AllocationReleased of the position's capacities in the window, divided by the hours of their CapacityDeclared events.
+
+- Measures quality over `position`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Per posture: explore — ignore, operate — higher, scale — higher.
+- Reads `org.capacity.CapacityDeclared`, `org.capacity.CapacityAllocated`, `org.capacity.AllocationReleased`.
+
 ## change
 
 [Building block](blocks/11-composition/change.md).
@@ -242,6 +277,16 @@ MoveListed events of each change with a ChangeOrdered, the largest over the chan
 - Direction: lower. Status: planned. Gate: false.
 - Per posture: explore — ignore, operate — lower, scale — lower.
 - Reads `org.change.ChangeDrafted`, `org.change.MoveListed`, `org.change.ChangeOrdered`.
+
+### change_moves_carried_share
+
+Share of the moves of a design's changes that name the initiative carrying them and the capacity they need.
+
+MoveListed events with an initiative_id and a capacity_id, divided by all MoveListed events of the changes drafted between revisions of the design.
+
+- Measures completeness over `design`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Reads `org.change.ChangeDrafted`, `org.change.MoveListed`, `org.design.RevisionOpened`.
 
 ## channel
 
@@ -665,6 +710,40 @@ Grants with a GrantGiven and no GrantRevoked at the end of the window whose last
 - Measures completeness over `organization`, in share.
 - Direction: higher. Status: planned. Gate: false.
 - Reads `org.grant.GrantGiven`, `org.grant.GrantReviewed`, `org.grant.GrantRevoked`, `org.membership.MemberInvited`, `org.position.PositionEstablished`, `org.position.PositionMoved`, `org.unit.UnitFormed`.
+
+## initiative
+
+[Building block](blocks/6-direction/initiative.md).
+
+### initiative_on_ended_goal
+
+Open initiatives whose goal has ended.
+
+Initiatives with an InitiativeOpened and neither InitiativeDelivered nor InitiativeStopped whose goal has a GoalAchieved, GoalMissed or GoalDropped. Must be 0.
+
+- Measures correctness over `organization`, in count.
+- Direction: lower. Status: planned. Gate: true.
+- Reads `org.initiative.InitiativeOpened`, `org.initiative.InitiativeDelivered`, `org.initiative.InitiativeStopped`, `org.goal.GoalAchieved`, `org.goal.GoalMissed`, `org.goal.GoalDropped`.
+
+### initiative_with_capacity_share
+
+Share of open initiatives that have hours of some capacity allocated to them.
+
+Initiatives opened and not delivered or stopped with at least one CapacityAllocated naming them and no AllocationReleased of it, divided by the initiatives opened and not delivered or stopped.
+
+- Measures completeness over `organization`, in share.
+- Direction: higher. Status: planned. Gate: false.
+- Reads `org.initiative.InitiativeOpened`, `org.initiative.InitiativeDelivered`, `org.initiative.InitiativeStopped`, `org.capacity.CapacityAllocated`, `org.capacity.AllocationReleased`.
+
+### initiative_overdue_share
+
+Share of open initiatives past the end of their period.
+
+Initiatives opened and not delivered or stopped whose period, as the last InitiativeOpened or InitiativeRebudgeted states it, ends before the end of the window, divided by the initiatives opened and not delivered or stopped.
+
+- Measures quality over `organization`, in share.
+- Direction: lower. Status: planned. Gate: false.
+- Reads `org.initiative.InitiativeOpened`, `org.initiative.InitiativeRebudgeted`, `org.initiative.InitiativeDelivered`, `org.initiative.InitiativeStopped`.
 
 ## kpi
 

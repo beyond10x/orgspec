@@ -2,8 +2,8 @@
 title: "org.change"
 sidebar_label: "org.change"
 slug: "/blocks/11-composition/change"
-description: "A change between two revisions of one design, as a typed list of moves: add or remove a part, re-home a part under another part, change who holds a position (humans, agents or both), set another field of a part, add or remove a link, re-link a link to another target, put a part on the border or take it off. Each move belongs to a step; a change is ordered when every design between its steps passes the rules, and blocked, naming the rule, when no such order exists."
-lede: "A change between two revisions of one design, as a typed list of moves: add or remove a part, re-home a part under another part, change who holds a position (humans, agents or both), set another field of a part, add or remove a link, re-link a link to another target, put a part on the border or take it off. Each move belongs to a step; a change is ordered when every design between its steps passes the rules, and blocked, naming the rule, when no such order exists."
+description: "A change between two revisions of one design, as a typed list of moves: add or remove a part, re-home a part under another part, change who holds a position (humans, agents or both), set another field of a part, add or remove a link, re-link a link to another target, put a part on the border or take it off. Each move belongs to a step; a change is ordered when every design between its steps passes the rules, and blocked, naming the rule, when no such order exists. A move names the initiative that carries it and the capacity it needs, with the hours it takes from that capacity."
+lede: "A change between two revisions of one design, as a typed list of moves: add or remove a part, re-home a part under another part, change who holds a position (humans, agents or both), set another field of a part, add or remove a link, re-link a link to another target, put a part on the border or take it off. Each move belongs to a step; a change is ordered when every design between its steps passes the rules, and blocked, naming the rule, when no such order exists. A move names the initiative that carries it and the capacity it needs, with the hours it takes from that capacity."
 source: "blocks/11-composition/change.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/11-composition/change.yaml"
 mdx:
@@ -48,9 +48,11 @@ mdx:
 - `org.change.NoSuchRevision` — No design revision has this id, and nothing was drafted.
 - `org.change.NoSuchChange` — No change has this id, and nothing changed.
 - `org.change.ChangeNotDrafted` — The change is ordered or blocked, so it takes no move and no second outcome; nothing changed.
-- `org.change.InvalidNumber` — A move's number and step are at least 1, and nothing was listed.
+- `org.change.InvalidNumber` — A move's number and step, and the hours it needs, are at least 1, and nothing was listed.
 - `org.change.MoveNumberTaken` — The change already has a move of this number, and nothing was listed.
-- `org.change.MoveIncomplete` — The move lacks a field its operation needs (a part, a holder, a link's from, to and carries, a new target), and nothing was listed.
+- `org.change.MoveIncomplete` — The move lacks a field its operation needs (a part, a holder, a link's from, to and carries, a new target), or names a capacity without the hours it needs or hours without a capacity, and nothing was listed.
+- `org.change.NoSuchInitiative` — The move names an initiative nobody opened, and nothing was listed.
+- `org.change.NoSuchCapacity` — The move names a capacity nobody declared, and nothing was listed.
 - `org.change.EmptyChange` — The change has no move, so there is nothing to order; nothing changed.
 - `org.change.MoveWithoutStep` — A move of the change has no step, so the change was not ordered.
 
