@@ -197,4 +197,9 @@ test('UXF-006: the simulation controls are 14 px or more, take the theme colours
   expect.soft(light.complete.every(c => c.disabled), 'all three disabled after the run').toBe(true);
   const enabled = (s: ControlLook[]) => s.find(c => c.name === 'Finish run')!;
   expect.soft(enabled(dark.running).color, 'dark theme colours differ from the light ones').not.toBe(enabled(light.running).color);
+  // The larger controls still fit the narrowest viewport: the page does not scroll sideways at 390 px.
+  await page.setViewportSize({width: 390, height: 844});
+  await expect(page.getByRole('group', {name: 'Simulation playback'})).toBeVisible();
+  const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect.soft(scroll, 'horizontal document scroll at 390x844 after the run').toBeLessThanOrEqual(1);
 });

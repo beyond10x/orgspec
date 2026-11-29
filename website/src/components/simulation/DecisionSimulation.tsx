@@ -308,7 +308,7 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
         <>
           <div ref={controls} role="group" tabIndex={-1} aria-label="Simulation playback">
             <p className={styles.status}>Day {playback.result.daily.length} of {playback.days}</p>
-            <div className="button-group">
+            <div className={styles.playbackGroup}>
               <button type="button" className={`button ${styles.playback}`} disabled={!canAdvance}
                 aria-label={paused ? 'Resume simulation' : 'Pause simulation'} onClick={togglePause}>
                 <DisabledCue />{paused ? 'Resume' : 'Pause'}

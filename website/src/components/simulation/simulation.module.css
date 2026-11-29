@@ -180,13 +180,20 @@
   white-space: nowrap;
 }
 
-/* The playback controls: the theme's text and border colours in both themes, the site's 14 px button text, and a
+/* The playback controls, in a row that wraps on a narrow screen: the theme's text and border colours in both themes, the site's 14 px button text, and a
    disabled state told by a dashed border and a crossed circle as well as by shade. The cue keeps its space while
    hidden, so a control does not change width when it is enabled or disabled. */
+.playbackGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
 .playback {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
+  padding-inline: .9rem;
   font-size: .875rem;
   color: var(--ifm-font-color-base);
   background-color: transparent;
