@@ -37,11 +37,20 @@ rules:
     each: { where: { kind: [room] } }
     field: seats
     min: 10
+  - id: reading_room_catalogues_by_consent
+    summary: A position in a reading room catalogues a rare book alone or by consent.
+    rule: value
+    carries: catalogues
+    from: { block: position, in_kind: reading_room }
+    to: { kind: rare_book }
+    field: mode
+    one_of: [sole, consent]
 defaults:
   - id: room_lead_answers
     summary: An agent-held position answers to the lead of a unit under the same parent.
     each: { block: position, held_by: agent }
     carries: answers_to
+    direction: out
     to: { block: position, role_kind: room_lead, same: parent }
 kpis:
   - id: loans_per_week
@@ -69,6 +78,13 @@ kpis:
     direction: higher
     inputs: [loans_per_week]
     mode: report
+  - id: loans_by_hand
+    summary: Share of loans made at the counter, read beside the loans per week.
+    block: offering
+    measures: quality
+    unit: share
+    direction: none
+    beside: loans_per_week
 extensions:
   - domain: library.loan
     extends: work

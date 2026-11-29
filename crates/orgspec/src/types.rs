@@ -28,7 +28,15 @@ const KEYS: &[&str] = &[
 ];
 
 const RULE_KEYS: &[&str] = &["id", "summary", "gate", "rule"];
-const DEFAULT_KEYS: &[&str] = &["id", "summary", "each", "carries", "to"];
+const DEFAULT_KEYS: &[&str] = &[
+    "id",
+    "summary",
+    "each",
+    "carries",
+    "direction",
+    "to",
+    "from",
+];
 const KPI_KEYS: &[&str] = &[
     "id",
     "summary",
@@ -48,6 +56,7 @@ const KPI_KEYS: &[&str] = &[
     "enforce_from",
     "inputs",
     "guardrails",
+    "beside",
 ];
 const EXTENSION_KEYS: &[&str] = &["domain", "extends", "path"];
 const ATTRIBUTE_KEYS: &[&str] = &["type", "required", "values", "summary"];
@@ -55,6 +64,12 @@ const ATTRIBUTE_KEYS: &[&str] = &["type", "required", "values", "summary"];
 /// The keys of a matcher of steps (`first` and `then` of a `steps` rule): the activity of the step,
 /// the name of its role part and the kind of that role part.
 pub const STEP_MATCH_KEYS: &[&str] = &["activity", "role", "role_kind"];
+
+/// The keys of a selector that read no field of the part under their own name.
+pub const SELECTOR_KEYS: &[&str] = &["block", "kind", "role_kind", "border", "in_kind"];
+
+/// The fields of a link a `value` rule over links reads.
+pub const LINK_VALUE_FIELDS: &[&str] = &["after", "limit", "mode"];
 
 /// One reason a type is refused.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -327,6 +342,26 @@ impl Limits {
     }
 }
 
+/// The links a `value` rule reads: those carrying one of `carries`, from a part matching `from`
+/// to a part matching `to`.
+#[derive(Debug, Clone)]
+pub struct LinkPick {
+    pub carries: Vec<String>,
+    pub from: Selector,
+    pub to: Selector,
+}
+
+impl LinkPick {
+    pub fn text(&self) -> String {
+        format!(
+            "{} {} {}",
+            self.carries.join("|"),
+            self.from.text(),
+            self.to.text()
+        )
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum Form {
     /// An entry with only `id` and `gate`: it restates the gate of a rule of an extended type.
@@ -368,8 +403,11 @@ pub enum Form {
     Depth {
         max: u64,
     },
+    /// For each part matching `each`, or with `links` for each link it picks, the field `field`
+    /// lies within `limits`.
     Value {
         each: Selector,
+        links: Option<LinkPick>,
         field: String,
         limits: Limits,
         required: bool,
@@ -423,7 +461,9 @@ impl Form {
             "within" => &["carries", "scope"],
             "span" => &["each", "max", "count"],
             "depth" => &["max"],
-            "value" => &["each", "field", "min", "max", "one_of", "required"],
+            "value" => &[
+                "each", "carries", "from", "to", "field", "min", "max", "one_of", "required",
+            ],
             "chain" => &["each", "carries", "ends"],
             "holders" => &["each", "min", "max", "distinct_from"],
             "steps" => &["each", "first", "then"],
@@ -439,6 +479,9 @@ impl Form {
             Form::Forbid { from, to, .. } => vec![from, to],
             Form::Separate { to, .. } => to.iter().collect(),
             Form::Span { each, .. } => each.iter().collect(),
+            Form::Value {
+                links: Some(links), ..
+            } => vec![&links.from, &links.to],
             Form::Value { each, .. } => vec![each],
             Form::Chain { each, ends, .. } => vec![each, ends],
             Form::Holders {
@@ -458,6 +501,9 @@ impl Form {
             | Form::Separate { carries, .. }
             | Form::Within { carries, .. }
             | Form::Chain { carries, .. } => carries,
+            Form::Value {
+                links: Some(links), ..
+            } => &links.carries,
             _ => &[],
         }
     }
@@ -485,7 +531,10 @@ pub struct DefaultRule {
     pub summary: Option<String>,
     pub each: Selector,
     pub carries: String,
-    pub to: Selector,
+    /// `Out`: the link runs from the part to `other`; `In`: from `other` into the part.
+    pub direction: Direction,
+    /// The other end of the link: `to` of an outgoing default, `from` of an incoming one.
+    pub other: Selector,
 }
 
 #[derive(Debug, Clone)]
@@ -498,6 +547,8 @@ pub struct Kpi {
     pub inputs: Vec<String>,
     /// The KPIs that must not get worse while this one is moved.
     pub guardrails: Vec<String>,
+    /// The KPI this one is read beside; set when it has `direction: none`.
+    pub beside: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -597,6 +648,8 @@ pub const AGGREGATIONS: &[&str] = &[
 ];
 pub const OPERATORS: &[&str] = &["at_least", "at_most", "above", "below", "exactly"];
 pub const MODES: &[&str] = &["report", "enforce"];
+/// The directions of a KPI of a type: `none` for a measure read only beside another one.
+pub const DIRECTIONS: &[&str] = &["higher", "lower", "target", "none"];
 
 /// Holds the keys that say how a KPI is read and held: its window, aggregation, minimum number
 /// of samples, the operator of its target, its baseline and tolerance, and its mode.
@@ -627,7 +680,7 @@ fn held(node: &Node, at: &str, direction: &str) -> Result<(), String> {
         if !baseline.as_f64().is_some_and(f64::is_finite) {
             return Err(format!("{at}.baseline: expected a number"));
         }
-        if direction == "target" {
+        if direction == "target" || direction == "none" {
             return Err(format!(
                 "{at}: `baseline` needs `direction: higher` or `lower`, the way it may improve"
             ));
@@ -720,7 +773,7 @@ impl Reader<'_> {
                 "same" => self.found.push(refusal(
                     "unknown_key",
                     self.subject(item),
-                    "`same` is a key of the `to` of a default only",
+                    "`same` is a key of the other end of a default only",
                 )),
                 _ => selector.terms.push((key.clone(), values(value, &at)?)),
             }
@@ -972,10 +1025,35 @@ impl Reader<'_> {
                         other => Ok(other.cloned()),
                     }
                 };
+                let has = |key: &str| node.get(key).is_some();
+                if has("each") && has("carries") {
+                    return Err(format!(
+                        "{at}: `each` picks parts and `carries` picks links; a value rule takes one"
+                    ));
+                }
+                if !has("carries") && (has("from") || has("to")) {
+                    return Err(format!(
+                        "{at}: `from` and `to` pick the ends of links and need `carries`"
+                    ));
+                }
+                let links = if has("carries") {
+                    Some(LinkPick {
+                        carries: carries(1)?,
+                        from: self
+                            .optional_selector(node, "from", at, &id)?
+                            .unwrap_or_default(),
+                        to: self
+                            .optional_selector(node, "to", at, &id)?
+                            .unwrap_or_default(),
+                    })
+                } else {
+                    None
+                };
                 Form::Value {
                     each: self
                         .optional_selector(node, "each", at, &id)?
                         .unwrap_or_default(),
+                    links,
                     field: string(need(node, "field", at)?, &format!("{at}.field"))?,
                     limits: Limits {
                         min: bound("min")?,
@@ -1000,13 +1078,30 @@ impl Reader<'_> {
         map(node, at)?;
         let id = identifier(node, at)?;
         self.unknown_keys(node, &[DEFAULT_KEYS], &id, "a default");
+        let direction = match node.get("direction") {
+            None => Direction::Out,
+            Some(_) => match one_word(node, "direction", &["in", "out"], at)?.as_str() {
+                "in" => Direction::In,
+                _ => Direction::Out,
+            },
+        };
+        let (end, wrong, word) = match direction {
+            Direction::In => ("from", "to", "in"),
+            Direction::Out => ("to", "from", "out"),
+        };
+        if node.get(wrong).is_some() {
+            return Err(format!(
+                "{at}: `direction: {word}` names the other end under `{end}`, not `{wrong}`"
+            ));
+        }
         Ok(DefaultRule {
             summary: optional_string(node, "summary", at)?,
             each: self
                 .optional_selector(node, "each", at, &id)?
                 .unwrap_or_default(),
             carries: string(need(node, "carries", at)?, &format!("{at}.carries"))?,
-            to: self.selector(need(node, "to", at)?, &format!("{at}.to"), &id, true)?,
+            direction,
+            other: self.selector(need(node, end, at)?, &format!("{at}.{end}"), &id, true)?,
             id,
         })
     }
@@ -1031,6 +1126,7 @@ impl Reader<'_> {
                 of_kind: None,
                 inputs: Vec::new(),
                 guardrails: Vec::new(),
+                beside: None,
             });
         }
         string(need(node, "summary", at)?, &format!("{at}.summary"))?;
@@ -1041,7 +1137,21 @@ impl Reader<'_> {
             &["correctness", "completeness", "quality"],
             at,
         )?;
-        let direction = one_word(node, "direction", &["higher", "lower", "target"], at)?;
+        let direction = one_word(node, "direction", DIRECTIONS, at)?;
+        let beside = optional_string(node, "beside", at)?;
+        match (direction.as_str(), &beside) {
+            ("none", None) => {
+                return Err(format!(
+                    "{at}: `direction: none` needs `beside`, the KPI it is read beside"
+                ));
+            }
+            (other, Some(_)) if other != "none" => {
+                return Err(format!(
+                    "{at}: `beside` needs `direction: none`; a KPI with a direction is read on its own"
+                ));
+            }
+            _ => {}
+        }
         held(node, at, &direction)?;
         let linked = |key: &str| -> Result<Vec<String>, String> {
             node.get(key)
@@ -1054,6 +1164,7 @@ impl Reader<'_> {
             of_kind: optional_string(node, "of_kind", at)?,
             inputs: linked("inputs")?,
             guardrails: linked("guardrails")?,
+            beside,
             id,
         })
     }

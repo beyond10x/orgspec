@@ -1,0 +1,13 @@
+format: orgspec-type/1
+type: arbitrated
+origin: invented
+summary: An organization whose arbiter decides every class no one else decides. A default with direction in.
+kinds:
+  arbiter: { block: role, summary: "The role that decides what no one else decides." }
+defaults:
+  - id: arbiter_decides
+    summary: A decision class no position decides is decided by the arbiter.
+    each: { block: decision_class }
+    carries: decides
+    direction: in
+    from: { block: position, role_kind: arbiter }

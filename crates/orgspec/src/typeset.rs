@@ -548,8 +548,21 @@ impl TypeSet {
                 }
             }
         }
+        for kind in selector.names("in_kind") {
+            let message = match self.kind(&kind) {
+                None => format!(
+                    "a selector names the unit kind `{kind}`, which no type of the set declares"
+                ),
+                Some(found) if found.block != "unit" => format!(
+                    "a selector names `{kind}` as the kind of a unit, and it is a kind of `{}`",
+                    found.block
+                ),
+                Some(_) => continue,
+            };
+            out.push(refusal("unknown_kind", subject, message));
+        }
         for (key, _) in &selector.terms {
-            let special = ["block", "kind", "role_kind", "border"].contains(&key.as_str());
+            let special = types::SELECTOR_KEYS.contains(&key.as_str());
             if !special && !self.field_known(selector, key) {
                 let message = format!(
                     "a selector reads `{key}`, which is no selector key, no field of the parts it picks and no attribute of their kinds"
@@ -598,20 +611,32 @@ impl TypeSet {
                         }
                     }
                 }
-                if let Form::Value { each, field, .. } = &rule.form
-                    && !self.field_known(each, field)
+                if let Form::Value {
+                    each, links, field, ..
+                } = &rule.form
                 {
-                    let message = format!(
-                        "reads `{field}`, which is no field of the parts it picks and no attribute of their kinds"
-                    );
-                    out.push(refusal("unknown_key", &subject, message));
+                    let message = match links {
+                        Some(_) if !types::LINK_VALUE_FIELDS.contains(&field.as_str()) => {
+                            Some(format!(
+                                "reads `{field}` of a link, and a value rule over links reads {}",
+                                types::LINK_VALUE_FIELDS.join(", ")
+                            ))
+                        }
+                        None if !self.field_known(each, field) => Some(format!(
+                            "reads `{field}`, which is no field of the parts it picks and no attribute of their kinds"
+                        )),
+                        _ => None,
+                    };
+                    if let Some(message) = message {
+                        out.push(refusal("unknown_key", &subject, message));
+                    }
                 }
             }
             for default in &owner.defaults {
                 let subject = format!("{}.{}", owner.name, default.id);
                 declare(&default.id, &subject, &declared, &mut ids, out);
                 self.check_selector(&default.each, &subject, out);
-                self.check_selector(&default.to, &subject, out);
+                self.check_selector(&default.other, &subject, out);
                 self.check_carries(std::slice::from_ref(&default.carries), &subject, out);
             }
             for id in ids {
@@ -711,10 +736,16 @@ impl TypeSet {
                 }),
                 Form::Value {
                     each,
+                    links,
                     field,
                     limits,
                     ..
-                } => valued.push((format!("{} {field}", each.text()), subject, limits)),
+                } => {
+                    let picked = links
+                        .as_ref()
+                        .map_or_else(|| each.text(), |pick| format!("links {}", pick.text()));
+                    valued.push((format!("{picked} {field}"), subject, limits));
+                }
                 _ => {}
             }
         }
@@ -770,11 +801,20 @@ impl TypeSet {
         for owner in &self.types {
             for kpi in &owner.kpis {
                 let subject = format!("{}.{}", owner.name, kpi.id);
-                let links = [("input", &kpi.inputs), ("guardrail", &kpi.guardrails)];
-                for (what, names) in links {
+                let beside = Vec::from_iter(kpi.beside.clone());
+                let links = [
+                    ("its own input", "input", &kpi.inputs),
+                    ("its own guardrail", "guardrail", &kpi.guardrails),
+                    (
+                        "the KPI it is read beside",
+                        "the KPI it is read beside",
+                        &beside,
+                    ),
+                ];
+                for (itself, what, names) in links {
                     for name in names.iter() {
                         if *name == kpi.id {
-                            let message = format!("names itself as its own {what}");
+                            let message = format!("names itself as {itself}");
                             out.push(refusal("kpi_links_itself", &subject, message));
                         } else if !declared.contains(name.as_str()) {
                             let message = format!(

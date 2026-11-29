@@ -65,6 +65,58 @@ fn a_held_kpi_of_the_wrong_shape_is_not_read() {
 }
 
 #[test]
+fn a_kpi_with_no_direction_is_read_beside_a_kpi_of_the_set() {
+    let holds = super::common::type_doc("rules/kpis/beside-holds.yaml");
+    assert!(holds.valid, "{:#?}", holds.refusals);
+    assert_eq!(holds.kpis, 2);
+    let breaks = super::common::type_doc("rules/kpis/beside-breaks.yaml");
+    let found: Vec<(&str, &str)> = breaks
+        .refusals
+        .iter()
+        .map(|r| (r.refusal, r.subject.as_str()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("kpi_links_itself", "unpaired.returns_by_hand"),
+            ("unknown_kpi", "unpaired.loans_by_hand"),
+        ],
+        "{:#?}",
+        breaks.refusals
+    );
+    assert_eq!(
+        breaks.refusals[1].message,
+        "names `loans_per_day` as the KPI it is read beside, which is no KPI of a type of the set"
+    );
+    assert_eq!(breaks.exit_code(), 1);
+}
+
+#[test]
+fn a_kpi_with_no_direction_names_what_it_is_read_beside() {
+    let none = "format: orgspec-type/1\ntype: t\nkpis:\n  - { id: k, summary: s, block: offering, \
+                measures: quality, unit: u, direction: none }\n";
+    let error = read(&parse(none).unwrap(), "t", Path::new("t.yaml")).expect_err("refused");
+    assert!(
+        error.contains("kpis[0]: `direction: none` needs `beside`, the KPI it is read beside"),
+        "{error}"
+    );
+    let directed = "format: orgspec-type/1\ntype: t\nkpis:\n  - { id: k, summary: s, block: offering, \
+                    measures: quality, unit: u, direction: higher, beside: j }\n";
+    let error = read(&parse(directed).unwrap(), "t", Path::new("t.yaml")).expect_err("refused");
+    assert!(
+        error.contains("kpis[0]: `beside` needs `direction: none`"),
+        "{error}"
+    );
+    let baseline = "format: orgspec-type/1\ntype: t\nkpis:\n  - { id: k, summary: s, block: offering, \
+                    measures: quality, unit: u, direction: none, beside: j, baseline: 2 }\n";
+    let error = read(&parse(baseline).unwrap(), "t", Path::new("t.yaml")).expect_err("refused");
+    assert!(
+        error.contains("kpis[0]: `baseline` needs `direction: higher` or `lower`"),
+        "{error}"
+    );
+}
+
+#[test]
 fn a_baseline_needs_a_direction_to_improve_in() {
     let text = "format: orgspec-type/1\ntype: t\nkpis:\n  - { id: k, summary: s, block: offering, \
                 measures: quality, unit: u, direction: target, target: 3, baseline: 2 }\n";

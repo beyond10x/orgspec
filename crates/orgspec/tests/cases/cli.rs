@@ -343,7 +343,7 @@ fn type_check_exits_0_1_and_2() {
     assert_eq!(
         stdout(&accepted),
         [
-            "orgspec type check: accepted/full.yaml: type full, set base+lower+full, 2 kinds, 1 links, 4 rules, 1 defaults, 2 kpis, 0 refusals",
+            "orgspec type check: accepted/full.yaml: type full, set base+lower+full, 2 kinds, 1 links, 5 rules, 1 defaults, 3 kpis, 0 refusals",
             "orgspec type check: accepted/lower.yaml: type lower, set base+lower, 2 kinds, 0 links, 1 rules, 0 defaults, 0 kpis, 0 refusals",
         ]
     );
@@ -411,7 +411,12 @@ fn type_check_json_lists_the_gated_rules_of_the_set() {
     assert_eq!(out.status.code(), Some(0));
     let all = json(&out);
     let mut want: Vec<&str> = orgspec::structure::RULES.to_vec();
-    want.extend(["rare_book_catalogued", "room_seats", "room_seats_at_least"]);
+    want.extend([
+        "rare_book_catalogued",
+        "reading_room_catalogues_by_consent",
+        "room_seats",
+        "room_seats_at_least",
+    ]);
     assert_eq!(all[0]["gated_rules"], serde_json::json!(want));
 }
 
