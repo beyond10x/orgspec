@@ -1,0 +1,30 @@
+format: orgspec-organization/1
+organization: kiosk
+type: base
+origin: invented
+summary: A coffee kiosk whose baristas answer for the coffee. Nobody answers for the tea yet.
+
+parts:
+  kiosk:        { block: organization, form: company }
+  owners:       { block: unit, nature: governing, in: kiosk }
+  counter:      { block: unit, nature: line, basis: function, in: kiosk }
+  lead_role:    { block: role, purpose: "Runs the counter." }
+  barista_role: { block: role, purpose: "Makes and sells coffee." }
+  lead:         { block: position, in: counter, role: lead_role }
+  barista:      { block: position, in: counter, role: barista_role, seats: 2 }
+  coffee:       { block: offering, audience: external }
+  tea:          { block: offering, audience: external }
+  guests:       { block: relationship, tie: customer }
+  stock:        { block: decision_class }
+
+links:
+  - { from: lead,    to: owners, carries: reports_to }
+  - { from: barista, to: lead,   carries: reports_to }
+  - { from: barista, to: coffee, carries: accountable }
+  - { from: barista, to: coffee, carries: responsible }
+  - { from: guests,  to: coffee, carries: demand }
+  - { from: guests,  to: tea,    carries: demand }
+  - { from: lead,    to: stock,  carries: decides, mode: sole }
+  - { from: barista, to: lead,   carries: escalates, after: 1h }
+
+border: [barista]

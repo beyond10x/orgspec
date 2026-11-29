@@ -35,7 +35,8 @@ enum Command {
     /// A step is one move, or an added or removed part with the moves that name it. The search
     /// checks at most 10000 designs. Exits 0 when an order is found, 1 when none exists or
     /// none was found within that bound (the rule that blocks is printed), 2 when a document
-    /// cannot be read, its types are refused, or the two are no revisions of one design.
+    /// or the file of `--accept` cannot be read, its types are refused, or the two are no
+    /// revisions of one design.
     Change(ChangeArgs),
     /// Work with organization types.
     Type {
@@ -45,8 +46,13 @@ enum Command {
     /// Run the decision-queue model on designs under one load and print the KPI readings side
     /// by side: one column per design, one row per KPI.
     ///
-    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run or the load
-    /// is out of range.
+    /// The deciding part brings its `seats` (each decides in parallel) and its `held_by`, with
+    /// the default behaviour profile of that holder kind: human 100 % of the handling time, 50
+    /// wrong decisions in 1000, 8 h from 09:00; agent 25 %, 100 in 1000, 24 h; mixed 50 %, 20
+    /// in 1000, 12 h from 07:00. A wrong decision is handled again and counted as reworked.
+    ///
+    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run, its decider
+    /// has a holder kind without a profile or seats out of range, or the load is out of range.
     Simulate(SimulateArgs),
 }
 
@@ -60,7 +66,8 @@ struct SimulateArgs {
     /// Requests that arrive each day, 1 to 100 [default: 12].
     #[arg(long, value_name = "N")]
     requests_per_day: Option<u32>,
-    /// Minutes the decider handles one request, 1 to 480 [default: 90].
+    /// Minutes a human decider handles one request, 1 to 480 [default: 90]. Other holder kinds
+    /// take their profile's share of it.
     #[arg(long, value_name = "N")]
     handling_minutes: Option<u32>,
     /// Days to run, 1 to 90 [default: the longest meeting interval of the routes plus a week,
@@ -148,6 +155,12 @@ struct ChangeArgs {
     /// Print one JSON object: the moves, the steps or the rules that block.
     #[arg(long)]
     json: bool,
+    /// A file of accepted violations: what `orgspec check --json` prints for the first design.
+    /// A violation is matched by its rule and subject. The designs may break the accepted
+    /// violations the first design breaks; a step adds none beyond them, and one a step took
+    /// away does not come back.
+    #[arg(long, value_name = "FILE")]
+    accept: Option<PathBuf>,
     /// The revision the change starts from.
     #[arg(value_name = "FROM")]
     from: PathBuf,
@@ -198,14 +211,39 @@ fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
             }],
         }
     };
-    let plan = orgspec::change::plan(&from, &to, &moves, orgspec::change::MAX_CHECKS, gated);
+    let accepted = match &args.accept {
+        None => None,
+        Some(file) => {
+            let text = std::fs::read_to_string(file)
+                .map_err(|error| format!("{}: {error}", file.display()))?;
+            Some(
+                orgspec::change::accepted(&text, &design.organization)
+                    .map_err(|error| format!("{}: {error}", file.display()))?,
+            )
+        }
+    };
+    let plan = orgspec::change::plan_accepting(
+        &from,
+        &to,
+        &moves,
+        orgspec::change::MAX_CHECKS,
+        &accepted.clone().unwrap_or_default(),
+        gated,
+    );
+    let count = accepted.as_ref().map(std::collections::BTreeSet::len);
     let (from_name, to_name) = (
         args.from.display().to_string(),
         args.to.display().to_string(),
     );
     if args.json {
-        let report =
-            orgspec::change::report(&plan, &moves, &from_name, &to_name, &resolution.set.names());
+        let report = orgspec::change::report(
+            &plan,
+            &moves,
+            &from_name,
+            &to_name,
+            &resolution.set.names(),
+            count,
+        );
         println!(
             "{}",
             serde_json::to_string_pretty(&report).unwrap_or_default()
@@ -215,7 +253,7 @@ fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
             "orgspec change: {from_name} -> {to_name}: type {}",
             design.types.join("+")
         );
-        for line in orgspec::change::lines(&plan, &moves, &head) {
+        for line in orgspec::change::lines(&plan, &moves, &head, count) {
             println!("{line}");
         }
     }

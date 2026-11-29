@@ -582,3 +582,284 @@ fn change_refuses_two_organizations_with_exit_2() {
     assert_eq!(out.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&out.stderr).contains("organization"));
 }
+
+fn text(output: &Output) -> Vec<String> {
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::to_string)
+        .collect()
+}
+
+/// Writes what `orgspec check --json <args>` prints into `name` under the test's scratch
+/// directory and returns the path: the accepted violations as a user records them.
+fn checked(name: &str, args: &[&str]) -> String {
+    let mut all = vec!["check", "--json"];
+    all.extend_from_slice(args);
+    let out = orgspec(&all);
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("change-accept");
+    std::fs::create_dir_all(&dir).expect("a scratch directory");
+    let file = dir.join(name);
+    std::fs::write(&file, &out.stdout).expect("written");
+    file.to_str().expect("a path").to_string()
+}
+
+#[test]
+fn change_orders_a_design_that_breaks_an_accepted_rule() {
+    let pair = ["change/accepted/from.yaml", "change/accepted/to.yaml"];
+    let out = orgspec(&["change", pair[0], pair[1]]);
+    assert_eq!(out.status.code(), Some(1));
+    let lines = text(&out);
+    assert!(
+        lines
+            .last()
+            .is_some_and(|l| l
+                .ends_with("4 move(s); no order: the first design breaks 1 rule(s), 1 check(s)")),
+        "{lines:#?}"
+    );
+
+    let recorded = checked("kiosk.json", &[pair[0]]);
+    for accepted in [recorded.as_str(), "change/accepted/accepted.json"] {
+        let out = orgspec(&["change", "--accept", accepted, pair[0], pair[1]]);
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "{accepted}: {}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let lines = text(&out);
+        assert!(
+            lines.contains(
+                &"kept: subject_without_accountable tea no `accountable` link ends here"
+                    .to_string()
+            ),
+            "{lines:#?}"
+        );
+        assert!(
+            lines.last().is_some_and(|l| l.contains(
+                "4 move(s) in 2 step(s), no step adds a violation beyond the 1 accepted, the last design keeps 1 of them, "
+            )),
+            "{lines:#?}"
+        );
+
+        let out = orgspec(&["change", "--json", "--accept", accepted, pair[0], pair[1]]);
+        assert_eq!(out.status.code(), Some(0));
+        let report = json(&out);
+        assert_eq!(report["ordered"], Value::Bool(true));
+        assert_eq!(report["accepted"].as_u64(), Some(1));
+        let kept: Vec<(&str, &str)> = report["kept"]
+            .as_array()
+            .expect("kept")
+            .iter()
+            .map(|v| {
+                (
+                    v["rule"].as_str().expect("a rule"),
+                    v["subject"].as_str().expect("a subject"),
+                )
+            })
+            .collect();
+        assert_eq!(kept, [("subject_without_accountable", "tea")]);
+    }
+
+    let out = orgspec(&["change", "--json", pair[0], pair[1]]);
+    assert_eq!(json(&out)["accepted"], Value::Null);
+}
+
+#[test]
+fn change_refuses_a_first_design_that_breaks_a_rule_beyond_the_accepted_ones() {
+    let valid = checked("kiosk-valid.json", &["change/blocked/from.yaml"]);
+    let out = orgspec(&[
+        "change",
+        "--accept",
+        &valid,
+        "change/accepted/from.yaml",
+        "change/accepted/to.yaml",
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let lines = text(&out);
+    assert!(
+        lines.iter().any(
+            |l| l.starts_with("blocked: subject_without_accountable tea ")
+                && l.ends_with("; the first design breaks it itself")
+        ),
+        "{lines:#?}"
+    );
+    assert!(
+        lines.last().is_some_and(|l| l.ends_with(
+            "no order: the first design breaks 1 rule(s) beyond the accepted ones, 1 check(s)"
+        )),
+        "{lines:#?}"
+    );
+}
+
+#[test]
+fn change_names_the_step_that_adds_a_violation_beyond_the_accepted_ones() {
+    let args = [
+        "change",
+        "--accept",
+        "change/accepted/accepted.json",
+        "change/accepted/from.yaml",
+        "change/accepted/moved.yaml",
+    ];
+    let out = orgspec(&args);
+    assert_eq!(out.status.code(), Some(1));
+    let lines = text(&out);
+    assert!(
+        lines.iter().any(
+            |l| l.starts_with("blocked: subject_with_two_accountables coffee ")
+                && l.ends_with("by move 1: add_link barista->coffee:accountable")
+        ),
+        "{lines:#?}"
+    );
+    assert!(
+        lines.iter().any(
+            |l| l.starts_with("blocked: subject_without_accountable coffee ")
+                && l.ends_with("by move 2: remove_link lead->coffee:accountable")
+        ),
+        "{lines:#?}"
+    );
+    assert!(
+        !lines.iter().any(|l| l.contains(" tea ")),
+        "the accepted violation blocks nothing: {lines:#?}"
+    );
+    let mut json_args = args.to_vec();
+    json_args.insert(1, "--json");
+    let out = orgspec(&json_args);
+    assert_eq!(out.status.code(), Some(1));
+    let report = json(&out);
+    let blocked: Vec<(&str, &str)> = report["blocked"]
+        .as_array()
+        .expect("blocked")
+        .iter()
+        .map(|b| {
+            (
+                b["rule"].as_str().expect("a rule"),
+                b["subject"].as_str().expect("a subject"),
+            )
+        })
+        .collect();
+    assert_eq!(
+        blocked,
+        [
+            ("subject_with_two_accountables", "coffee"),
+            ("subject_without_accountable", "coffee")
+        ]
+    );
+}
+
+#[test]
+fn change_reads_the_exceptions_of_its_day_beside_the_accepted_violations() {
+    let pair = ["change/excepted/from.yaml", "change/excepted/to.yaml"];
+    let types = ["--type-path", "exceptions/types"];
+    let recorded = checked(
+        "library-2027.json",
+        &[types[0], types[1], "--today", "2027-01-01", pair[0]],
+    );
+    for today in ["2026-06-30", "2026-07-01", "2027-01-01"] {
+        let out = orgspec(&[
+            "change", types[0], types[1], "--today", today, "--accept", &recorded, pair[0], pair[1],
+        ]);
+        assert_eq!(
+            out.status.code(),
+            Some(0),
+            "{today}: {}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    let early = checked(
+        "library-2026.json",
+        &[types[0], types[1], "--today", "2026-06-30", pair[0]],
+    );
+    let out = orgspec(&[
+        "change",
+        types[0],
+        types[1],
+        "--today",
+        "2027-01-01",
+        "--accept",
+        &early,
+        pair[0],
+        pair[1],
+    ]);
+    assert_eq!(out.status.code(), Some(1));
+    let lines = text(&out);
+    assert!(
+        lines
+            .iter()
+            .any(|l| l
+                .starts_with("blocked: agent_decides_only_reversible sorter->disposal:decides ")),
+        "an expired exception is no accepted violation: {lines:#?}"
+    );
+}
+
+#[test]
+fn change_refuses_an_accepted_file_it_cannot_read_with_exit_2() {
+    for (file, said) in [
+        ("change/accepted/other-organization.json", "kiosk"),
+        ("change/accepted/from.yaml", "JSON"),
+        ("change/accepted/missing.json", "missing.json"),
+    ] {
+        let out = orgspec(&[
+            "change",
+            "--accept",
+            file,
+            "change/accepted/from.yaml",
+            "change/accepted/to.yaml",
+        ]);
+        assert_eq!(out.status.code(), Some(2), "{file}");
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains(said), "{file}: {error}");
+    }
+}
+
+/// `a` and `b` change from 1 to 2. The design breaks the invented rule while `a` equals `b`:
+/// the first and the last design do, every design between them does not. The violation is
+/// accepted; once a step took it away, a step that brings it back adds it.
+#[test]
+fn an_accepted_violation_that_went_away_does_not_come_back() {
+    let design = |a: u8, b: u8| {
+        node::parse(&format!(
+            "format: orgspec-organization/1\norganization: o\nparts:\n  x: {{ block: role, a: {a}, b: {b} }}\n"
+        ))
+        .expect("YAML")
+    };
+    let (from, to) = (design(1, 1), design(2, 2));
+    let moves = change::diff(&from, &to).expect("moves");
+    let field = |doc: &Node, key: &str| {
+        doc.get("parts")
+            .and_then(|p| p.get("x"))
+            .and_then(|x| x.get(key))
+            .and_then(Node::as_i64)
+    };
+    let valid = |doc: &Node| {
+        if field(doc, "a") == field(doc, "b") {
+            vec![orgspec::check::Violation {
+                rule: "invented".to_string(),
+                gate: true,
+                subject: "x".to_string(),
+                message: String::new(),
+            }]
+        } else {
+            Vec::new()
+        }
+    };
+    let accepted = change::Accepted::from([("invented".to_string(), "x".to_string())]);
+    let plan = change::plan_accepting(&from, &to, &moves, 100, &accepted, valid);
+    let Plan::Blocked {
+        applied, refusals, ..
+    } = plan
+    else {
+        panic!("{plan:?}")
+    };
+    assert_eq!(applied.len(), 1, "{applied:?}");
+    assert_eq!(refusals.len(), 1, "{refusals:?}");
+    assert_eq!(refusals[0].1.rule, "invented");
+
+    let none = change::Accepted::new();
+    let plan = change::plan_accepting(&from, &to, &moves, 100, &none, valid);
+    assert!(
+        matches!(plan, Plan::Broken { .. }),
+        "without the accepted violation the first design is broken: {plan:?}"
+    );
+}

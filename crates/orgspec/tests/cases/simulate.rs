@@ -1,7 +1,7 @@
 //! `orgspec simulate`: the decision-queue model on several designs under one load.
 
 use super::common::fixtures;
-use orgspec_sim::{Inputs, measure_variant};
+use orgspec_sim::{HeldBy, Inputs, Staffing, measure_staffed};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -65,25 +65,48 @@ fn the_readings_are_the_model_run_with_each_designs_forum_interval() {
     assert_eq!(load["seed"], 7);
     let designs = report["designs"].as_array().expect("one entry per design");
     assert_eq!(designs.len(), 2);
-    for (design, file, class, forum_minutes) in [
-        (&designs[0], "organizations/clinic.yaml", "medication", 1440),
-        (&designs[1], "organizations/studio.yaml", "priority", 10_080),
+    for (design, file, class, forum_minutes, seats) in [
+        (
+            &designs[0],
+            "organizations/clinic.yaml",
+            "medication",
+            1440,
+            4,
+        ),
+        (
+            &designs[1],
+            "organizations/studio.yaml",
+            "priority",
+            10_080,
+            1,
+        ),
     ] {
         assert_eq!(design["file"], file);
         assert_eq!(design["route"]["decisionClass"], class);
         assert_eq!(design["forum_minutes"], forum_minutes);
-        let expected = measure_variant(Inputs {
-            requests_per_day: 12,
-            handling_minutes: 90,
-            days: 14,
-            seed: 7,
-            forum_minutes,
-        })
+        assert_eq!(design["held_by"], "human");
+        assert_eq!(design["seats"], seats);
+        let profile = HeldBy::Human.profile();
+        assert_eq!(
+            design["profile"],
+            serde_json::to_value(profile).expect("the profile as JSON")
+        );
+        let expected = measure_staffed(
+            Inputs {
+                requests_per_day: 12,
+                handling_minutes: 90,
+                days: 14,
+                seed: 7,
+                forum_minutes,
+            },
+            Staffing { seats, profile },
+        )
         .unwrap();
         let last = expected.daily.last().unwrap();
         assert_eq!(design["arrived"], last.total_arrived);
         assert_eq!(design["completed"], expected.completed);
         assert_eq!(design["pending"], expected.pending);
+        assert_eq!(design["reworked"], expected.reworked);
         assert_eq!(
             design["mean_wait_minutes"].as_f64(),
             last.run_mean_wait_minutes
@@ -188,5 +211,108 @@ fn a_decision_class_no_route_has_and_a_load_out_of_range_are_refused() {
         stderr(&out).contains("requests_per_day must be between 1 and 100 (got 0)"),
         "{}",
         stderr(&out)
+    );
+}
+
+/// Runs `orgspec simulate` on desk fixtures under seed 7, with `extra` arguments.
+fn desks(files: &[&str], extra: &[&str]) -> Output {
+    let paths: Vec<String> = files
+        .iter()
+        .map(|file| fixtures().join("simulate").join(file).display().to_string())
+        .collect();
+    let mut args = vec!["simulate"];
+    args.extend(paths.iter().map(String::as_str));
+    args.extend(["--seed", "7"]);
+    args.extend(extra);
+    orgspec(&args)
+}
+
+fn designs(out: &Output) -> Vec<Value> {
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(out));
+    let report: Value = serde_json::from_slice(&out.stdout).expect("JSON on stdout");
+    report["designs"].as_array().expect("designs").clone()
+}
+
+#[test]
+fn moving_the_deciders_seat_from_human_to_agent_changes_the_readings() {
+    let pair = ["desk-human.yaml", "desk-agent.yaml"];
+    let out = desks(&pair, &["--json"]);
+    let read = designs(&out);
+    assert_eq!(
+        (&read[0]["held_by"], &read[1]["held_by"]),
+        (&"human".into(), &"agent".into())
+    );
+    assert_eq!(read[0]["arrived"], read[1]["arrived"]);
+    let number = |design: &Value, kpi: &str| design[kpi].as_u64().expect(kpi);
+    assert!(number(&read[1], "completed") > number(&read[0], "completed"));
+    assert!(
+        number(&read[1], "decision_latency_seconds") < number(&read[0], "decision_latency_seconds")
+    );
+    assert_ne!(read[0]["mean_wait_minutes"], read[1]["mean_wait_minutes"]);
+    for json in [&["--json"][..], &[]] {
+        let first = desks(&pair, json);
+        assert_eq!(first.status.code(), Some(0), "{}", stderr(&first));
+        assert_eq!(first.stdout, desks(&pair, json).stdout);
+    }
+}
+
+#[test]
+fn seats_of_the_decider_serve_in_parallel() {
+    let read = designs(&desks(
+        &["desk-human.yaml", "desk-three-seats.yaml"],
+        &["--json"],
+    ));
+    assert_eq!(
+        (&read[0]["seats"], &read[1]["seats"]),
+        (&1.into(), &3.into())
+    );
+    let number = |design: &Value, kpi: &str| design[kpi].as_u64().expect(kpi);
+    assert!(number(&read[1], "completed") > number(&read[0], "completed"));
+    assert!(
+        number(&read[1], "decision_latency_seconds") < number(&read[0], "decision_latency_seconds")
+    );
+}
+
+#[test]
+fn the_table_has_a_row_for_the_holder_kind_the_seats_and_the_reworked_decisions() {
+    let out = desks(&["desk-human.yaml", "desk-agent.yaml"], &[]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    let text = String::from_utf8_lossy(&out.stdout);
+    let row = |name: &str| {
+        text.lines()
+            .find(|line| line.split_whitespace().next() == Some(name))
+            .unwrap_or_else(|| panic!("no row {name} in\n{text}"))
+            .split_whitespace()
+            .skip(1)
+            .map(str::to_string)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(row("held_by"), ["human", "agent"]);
+    assert_eq!(row("seats"), ["1", "1"]);
+    assert_eq!(row("reworked").len(), 2);
+}
+
+#[test]
+fn a_holder_kind_without_a_profile_is_refused_by_name() {
+    let out = desks(&["desk-unknown-holder.yaml"], &[]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty());
+    let error = stderr(&out);
+    assert!(
+        error.contains(
+            "desk-unknown-holder.yaml: the decider reviewer is held by robot; the model has profiles for human, agent, mixed"
+        ),
+        "{error}"
+    );
+
+    let out = desks(&["desk-no-seat.yaml"], &[]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty());
+    let error = stderr(&out);
+    assert!(
+        error.contains(
+            "desk-no-seat.yaml: the decider reviewer has 0 seats; the model takes 1 to 100"
+        ),
+        "{error}"
     );
 }
