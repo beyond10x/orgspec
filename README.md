@@ -60,7 +60,12 @@ The first two commands exit 0. The last exits 1 and names the rule
   open-source project, a product company, a shop run mostly by agents, a design agency and a
   town office. All invented.
   [Example designs](https://beyond10x.github.io/orgspec/docs/organizations)
-- **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`.
+- **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`. Not yet released:
+  `orgspec simulate` runs the decision-queue model of the example pages on two or more designs
+  under one load and prints one column per design, one row per KPI. `--decision <class>` picks
+  the route, `--requests-per-day`, `--handling-minutes`, `--days` and `--seed` set the load,
+  and one seed gives the same output. `cargo run -- simulate organizations/clinic.yaml
+  organizations/studio.yaml --decision medication --decision priority`.
 - **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
   [KPI catalogue](https://beyond10x.github.io/orgspec/docs/kpis-catalogue)
 

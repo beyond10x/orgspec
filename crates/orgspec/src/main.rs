@@ -33,6 +33,60 @@ enum Command {
         #[command(subcommand)]
         command: TypeCommand,
     },
+    /// Run the decision-queue model on designs under one load and print the KPI readings side
+    /// by side: one column per design, one row per KPI.
+    ///
+    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run or the load
+    /// is out of range.
+    Simulate(SimulateArgs),
+}
+
+#[derive(Args)]
+struct SimulateArgs {
+    /// Run the route of this decision class. Given more than once, each design runs the first
+    /// class it has a route for. Without it, each design runs the route its example page opens
+    /// with: a direct one, else the forum with the shortest interval.
+    #[arg(long = "decision", value_name = "CLASS")]
+    decisions: Vec<String>,
+    /// Requests that arrive each day, 1 to 100 [default: 12].
+    #[arg(long, value_name = "N")]
+    requests_per_day: Option<u32>,
+    /// Minutes the decider handles one request, 1 to 480 [default: 90].
+    #[arg(long, value_name = "N")]
+    handling_minutes: Option<u32>,
+    /// Days to run, 1 to 90 [default: the longest meeting interval of the routes plus a week,
+    /// 14 to 90].
+    #[arg(long, value_name = "N")]
+    days: Option<u32>,
+    /// The seed of the arrivals, 0 to 1000000 [default: 42]. One seed gives the same output.
+    #[arg(long, value_name = "N")]
+    seed: Option<u32>,
+    /// Print one JSON object: the load and one reading per design.
+    #[arg(long)]
+    json: bool,
+    #[arg(required = true, value_name = "DESIGN")]
+    files: Vec<PathBuf>,
+}
+
+fn simulate(args: &SimulateArgs) -> Result<String, String> {
+    let designs = args
+        .files
+        .iter()
+        .map(|file| orgspec::simulate::Design::load(file))
+        .collect::<Result<Vec<_>, _>>()?;
+    let routes = orgspec::simulate::routes_of(&designs);
+    let load = orgspec::simulate::Load {
+        requests_per_day: args.requests_per_day,
+        handling_minutes: args.handling_minutes,
+        days: args.days,
+        seed: args.seed,
+    };
+    let comparison = orgspec::simulate::compare(&designs, &routes, &args.decisions, load)?;
+    Ok(if args.json {
+        serde_json::to_string_pretty(&comparison).map_err(|error| error.to_string())?
+    } else {
+        comparison.lines().join("\n")
+    })
 }
 
 #[derive(Subcommand)]
@@ -177,5 +231,15 @@ fn main() -> ExitCode {
             let result = check_type(file, dirs);
             outcome(file, result, TypeReport::exit_code, TypeReport::lines)
         }),
+        Command::Simulate(args) => match simulate(&args) {
+            Ok(output) => {
+                println!("{output}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("orgspec simulate: {error}");
+                ExitCode::from(2)
+            }
+        },
     }
 }

@@ -487,7 +487,8 @@ kpis/                   the KPI catalogue
 design/                 this document, organization-types.md
 scripts/                check-layers.sh, check-kpis.sh, check-public.sh, check-broken.sh,
                         check-blocks-conform.sh, blocks-digest.sh, their fixtures and tests
-crates/orgspec/         the checker: `orgspec check`, `orgspec type check`
+crates/orgspec/         the checker: `orgspec check`, `orgspec type check`, `orgspec simulate`
+crates/orgspec-sim/     the decision-queue model of `orgspec simulate` and the example pages
 ```
 
 Nothing in this repository describes a real organization. A real organization's type, design

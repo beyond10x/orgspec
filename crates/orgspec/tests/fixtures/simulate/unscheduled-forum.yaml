@@ -1,0 +1,18 @@
+format: orgspec-organization/1
+organization: guild
+type: base
+origin: invented
+summary: A guild whose only decision class is settled in a forum without a cadence of time units.
+
+parts:
+  guild: { block: organization, form: association, purpose: "Keep a craft alive." }
+  council: { block: unit, nature: governing, in: guild }
+  elder_role: { block: role, purpose: "Admits members." }
+  elder: { block: position, in: council, role: elder_role }
+  admit: { block: decision_class }
+  gathering: { block: forum, convenes: council, every: fortnightly }
+
+links:
+  - { from: elder, to: council, carries: reports_to }
+  - { from: elder, to: admit, carries: decides, mode: sole }
+  - { from: gathering, to: admit, carries: settles }
