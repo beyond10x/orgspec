@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 - Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,
   with a budget and a period that ends; opened, re-budgeted while open, and delivered or
   stopped. Three KPIs in the catalogue.
