@@ -1,0 +1,21 @@
+format: orgspec-organization/1
+organization: library
+type: arbitrated
+origin: invented
+parts:
+  library:   { block: organization }
+  board:     { block: unit, nature: governing, in: library }
+  desk:      { block: unit, nature: line, in: library }
+  librarian: { block: role }
+  umpire:    { block: role, kind: arbiter }
+  head:      { block: position, in: desk, role: librarian }
+  judge:     { block: position, in: desk, role: umpire }
+  referee:   { block: position, in: desk, role: umpire }
+  lending:   { block: decision_class }
+  renewal:   { block: decision_class }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: judge, to: board, carries: reports_to }
+  - { from: referee, to: board, carries: reports_to }
+  - { from: head, to: renewal, carries: decides }
+border: [lending]

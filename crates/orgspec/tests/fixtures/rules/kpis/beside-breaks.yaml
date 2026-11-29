@@ -1,0 +1,19 @@
+format: orgspec-type/1
+type: unpaired
+origin: invented
+summary: KPIs with no direction read beside a KPI no type of the set declares, and beside themselves.
+kpis:
+  - id: loans_by_hand
+    summary: Share of loans made at the counter, read beside a KPI the set lacks.
+    block: offering
+    measures: quality
+    unit: share
+    direction: none
+    beside: loans_per_day
+  - id: returns_by_hand
+    summary: Share of returns made at the counter, read beside itself.
+    block: offering
+    measures: quality
+    unit: share
+    direction: none
+    beside: returns_by_hand

@@ -1,0 +1,21 @@
+format: orgspec-organization/1
+organization: library
+type: teamed
+origin: invented
+parts:
+  library:   { block: organization }
+  board:     { block: unit, nature: governing, in: library }
+  desk:      { block: unit, nature: line, in: library }
+  stacks:    { block: unit, kind: shelf_team, in: library }
+  annex:     { block: unit, kind: small_team, in: library }
+  librarian: { block: role }
+  head:      { block: position, in: desk, role: librarian }
+  sorter:    { block: position, in: desk, role: librarian, held_by: agent, seats: 5 }
+  stacker:   { block: position, in: stacks, role: librarian, seats: 4 }
+  binder:    { block: position, in: annex, role: librarian, seats: 2 }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: sorter, to: head, carries: reports_to }
+  - { from: sorter, to: head, carries: answers_to }
+  - { from: stacker, to: head, carries: reports_to }
+  - { from: binder, to: head, carries: reports_to }

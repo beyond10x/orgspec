@@ -21,6 +21,17 @@
   counted in the summary line and under `excepted` in `--json`. An expired exception counts as
   none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
   part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+- `defaults` take `direction: in`: the default adds a link from the part matching `from` into
+  each selected part that has no such link ending there. `direction: out` stays the default and
+  names the other end under `to`.
+- Selector key `in_kind`: picks a part whose `in` names a unit of that kind or of a kind that
+  refines it. A kind that is no kind of a unit is refused (`unknown_kind`).
+- Rule form `value` over links: with `carries` (and optionally `from` and `to`) in place of
+  `each`, it holds `after`, `limit` or `mode` of every link it picks; a violation names the
+  link.
+- KPIs of a type take `direction: none` with `beside`, the KPI of the set the measure is read
+  beside; `beside` is checked like `inputs` and `guardrails` (`unknown_kpi`,
+  `kpi_links_itself`).
 
 ## [0.2.0] - 2026-11-29
 

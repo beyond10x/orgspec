@@ -1,0 +1,27 @@
+format: orgspec-type/1
+type: limited
+origin: invented
+summary: An organization that bounds what its links state. Rule form `value` over the fields of a link.
+rules:
+  - id: delegation_limit_bounded
+    summary: Every delegation states a limit of at most 500.
+    rule: value
+    carries: delegates
+    field: limit
+    max: 500
+    required: true
+  - id: agent_escalates_within_a_day
+    summary: A position held by agents escalates after at most one day.
+    rule: value
+    carries: escalates
+    from: { block: position, held_by: agent }
+    field: after
+    max: 1d
+  - id: irreversible_decided_by_consent
+    summary: An irreversible class is decided by consent or unanimously.
+    rule: value
+    carries: decides
+    to: { block: decision_class, reversible: false }
+    field: mode
+    one_of: [consent, unanimous]
+    required: true

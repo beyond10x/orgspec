@@ -1,0 +1,19 @@
+format: orgspec-type/1
+type: teamed
+origin: invented
+summary: An organization whose shelf teams are staffed by humans and stay small. Selector key `in_kind`.
+kinds:
+  shelf_team: { block: unit, nature: line }
+  small_team: { block: unit, is: shelf_team }
+rules:
+  - id: shelf_team_has_no_agent
+    summary: No position in a shelf team is held by agents.
+    rule: parts
+    match: { block: position, in_kind: shelf_team, held_by: [agent, mixed] }
+    max: 0
+  - id: small_team_seats_few
+    summary: A position in a small team has at most two seats.
+    rule: value
+    each: { block: position, in_kind: small_team }
+    field: seats
+    max: 2
