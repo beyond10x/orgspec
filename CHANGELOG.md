@@ -7,6 +7,11 @@
 - Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
   `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
   `role_kind`.
+- A design lists dated `exceptions` from rules of its types (`rule`, `subject`, `reason`,
+  `expires`). A violation an unexpired exception covers is excepted: listed, not gated, and
+  counted in the summary line and under `excepted` in `--json`. An expired exception counts as
+  none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
+  part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
 
 ## [0.2.0] - 2026-11-29
 

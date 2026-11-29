@@ -87,6 +87,51 @@ fn check_marks_a_violation_of_a_rule_that_is_no_gate() {
 }
 
 #[test]
+fn check_reads_the_day_of_the_exceptions_from_the_flag() {
+    let file = "exceptions/designs/excepted.yaml";
+    let out = orgspec(&["check", "--today", "2026-06-30", file]);
+    assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+    let lines = stdout(&out);
+    assert!(
+        lines[1].starts_with(
+            "forum_meets_weekly yearly `every: 52w` is above max 1w (excepted until 2026-06-30: "
+        ),
+        "{lines:#?}"
+    );
+    assert!(
+        lines[2].ends_with(", 0 not gated, 2 excepted"),
+        "{lines:#?}"
+    );
+
+    let out = orgspec(&["check", "--today", "2027-01-01", file]);
+    assert_eq!(out.status.code(), Some(1));
+
+    let out = orgspec(&["check", "--json", "--today", "2026-12-31", file]);
+    assert_eq!(out.status.code(), Some(1));
+    let all = json(&out);
+    assert_eq!(
+        all[0]["excepted"],
+        serde_json::json!([{
+            "rule": "agent_decides_only_reversible",
+            "gate": true,
+            "subject": "sorter->disposal:decides",
+            "message": "no link carrying decides may run from {block: position, held_by: agent} to {block: decision_class, reversible: false}",
+            "reason": "The agent sorts the disposal list until a second librarian is seated.",
+            "expires": "2026-12-31"
+        }])
+    );
+    assert_eq!(all[0]["violations"][0]["rule"], "forum_meets_weekly");
+
+    let out = orgspec(&["check", "--today", "2026-02-30", file]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(
+        stderr(&out).contains("expected a date such as 2026-12-31"),
+        "{}",
+        stderr(&out)
+    );
+}
+
+#[test]
 fn check_of_several_files_exits_with_the_worst_code() {
     let valid = "structure/designs/valid.yaml";
     let broken = "structure/designs/unknown_role.yaml";
@@ -165,6 +210,7 @@ fn check_json_prints_one_object_per_file() {
         [
             "assignments",
             "defaults",
+            "excepted",
             "file",
             "kpis",
             "links",

@@ -14,6 +14,8 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+pub use crate::design::{day_of, is_day};
+
 /// One violation of a rule by a part or a link of a design.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct Violation {
@@ -22,6 +24,19 @@ pub struct Violation {
     pub gate: bool,
     pub subject: String,
     pub message: String,
+}
+
+/// A violation that an exception of the design takes out of the gate until it expires.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct Excepted {
+    pub rule: String,
+    /// Whether the rule is a gate; an excepted violation is not gated either way.
+    pub gate: bool,
+    pub subject: String,
+    pub message: String,
+    pub reason: String,
+    /// The last day the exception holds.
+    pub expires: String,
 }
 
 #[derive(Debug, Default, Serialize)]
@@ -51,6 +66,8 @@ pub struct DesignReport {
     pub links: usize,
     pub valid: bool,
     pub violations: Vec<Violation>,
+    /// The violations an exception that has not expired takes out of the gate.
+    pub excepted: Vec<Excepted>,
     /// Why the design's types are refused; the design is not checked then.
     pub refusals: Vec<Refusal>,
     /// The count of every structural rule and every rule of the types.
@@ -116,6 +133,17 @@ impl DesignReport {
             let note = if v.gate { "" } else { " (not gated)" };
             lines.push(format!("{} {} {}{note}", v.rule, v.subject, v.message));
         }
+        for e in &self.excepted {
+            lines.push(format!(
+                "{} {} {} (excepted until {}: {})",
+                e.rule, e.subject, e.message, e.expires, e.reason
+            ));
+        }
+        let excepted = if self.excepted.is_empty() {
+            String::new()
+        } else {
+            format!(", {} excepted", self.excepted.len())
+        };
         let gated = self.violations.iter().filter(|v| v.gate);
         let gates: BTreeSet<&str> = gated.clone().map(|v| v.rule.as_str()).collect();
         let unread = if self.unread.is_empty() {
@@ -127,7 +155,7 @@ impl DesignReport {
             )
         };
         lines.push(format!(
-            "{head}, {} parts, {} links, {} violation(s) in {} gate(s), {} not gated{unread}",
+            "{head}, {} parts, {} links, {} violation(s) in {} gate(s), {} not gated{excepted}{unread}",
             self.parts,
             self.links,
             gated.count(),
@@ -213,6 +241,14 @@ fn measures(m: &Model) -> Measures {
     }
 }
 
+/// Today by the system clock, in UTC, written `YYYY-MM-DD`.
+pub fn today() -> String {
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs());
+    day_of(i64::try_from(seconds / 86_400).unwrap_or(0))
+}
+
 /// Checks the design in `file` with the types found in `dirs`. Fails when the design or one of
 /// its types cannot be read.
 pub fn check_design(file: &Path, dirs: &[PathBuf]) -> Result<DesignReport, String> {
@@ -220,14 +256,59 @@ pub fn check_design(file: &Path, dirs: &[PathBuf]) -> Result<DesignReport, Strin
 }
 
 /// Checks the design as [`check_design`] does, with who holds its positions. Fails as well when
-/// the assignments are for another organization.
+/// the assignments are for another organization. Its exceptions are read on [`today`].
 pub fn check_design_with(
     file: &Path,
     dirs: &[PathBuf],
     assignments: Option<&Assignments>,
 ) -> Result<DesignReport, String> {
+    check_design_on(file, dirs, assignments, &today())
+}
+
+/// Checks the design as [`check_design_with`] does, with its exceptions read on the day
+/// `today` (`YYYY-MM-DD`).
+pub fn check_design_on(
+    file: &Path,
+    dirs: &[PathBuf],
+    assignments: Option<&Assignments>,
+    today: &str,
+) -> Result<DesignReport, String> {
     let doc = load(file, design::FORMAT)?;
-    check_design_doc(&file.display().to_string(), &doc, dirs, assignments)
+    check_design_doc_on(&file.display().to_string(), &doc, dirs, assignments, today)
+}
+
+/// Splits violations into those that stand and those that an exception of the design takes out
+/// of the gate: one that names the rule and the subject, whose rule is a rule of the design's
+/// types, and that expires on `today` or later.
+pub fn except(m: &Model, found: Vec<Violation>, today: &str) -> (Vec<Violation>, Vec<Excepted>) {
+    let rules: BTreeSet<&str> = m
+        .set
+        .rules()
+        .into_iter()
+        .map(|(_, rule, _)| rule.id.as_str())
+        .collect();
+    let mut kept = Vec::new();
+    let mut excepted = Vec::new();
+    for v in found {
+        let cover = m.design.exceptions.iter().find(|e| {
+            e.rule == v.rule
+                && e.subject == v.subject
+                && rules.contains(e.rule.as_str())
+                && e.expires.as_str() >= today
+        });
+        match cover {
+            Some(e) => excepted.push(Excepted {
+                rule: v.rule,
+                gate: v.gate,
+                subject: v.subject,
+                message: v.message,
+                reason: e.reason.clone(),
+                expires: e.expires.clone(),
+            }),
+            None => kept.push(v),
+        }
+    }
+    (kept, excepted)
 }
 
 /// Applies the defaults of the model's types and every rule to it: the links each default
@@ -248,6 +329,18 @@ pub fn check_design_doc(
     doc: &Node,
     dirs: &[PathBuf],
     assignments: Option<&Assignments>,
+) -> Result<DesignReport, String> {
+    check_design_doc_on(file, doc, dirs, assignments, &today())
+}
+
+/// Checks a design document as [`check_design_doc`] does, with its exceptions read on the day
+/// `today` (`YYYY-MM-DD`).
+pub fn check_design_doc_on(
+    file: &str,
+    doc: &Node,
+    dirs: &[PathBuf],
+    assignments: Option<&Assignments>,
+    today: &str,
 ) -> Result<DesignReport, String> {
     let design = Design::read(doc)?;
     let named_by = format!("the design `{}`", design.organization);
@@ -273,6 +366,7 @@ pub fn check_design_doc(
         links: design.links.len(),
         valid: false,
         violations: Vec::new(),
+        excepted: Vec::new(),
         refusals: resolution.refusals.clone(),
         kpis: BTreeMap::new(),
         defaults: BTreeMap::new(),
@@ -284,7 +378,9 @@ pub fn check_design_doc(
         report.measures = measures(&model);
         return Ok(report);
     }
-    (report.defaults, report.violations) = violations(&mut model);
+    let (defaults, found) = violations(&mut model);
+    report.defaults = defaults;
+    (report.violations, report.excepted) = except(&model, found, today);
     report.links = model.links.len();
     let type_rules = resolution.set.rules();
     if assignments.is_none() {
