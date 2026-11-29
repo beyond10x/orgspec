@@ -204,6 +204,12 @@ Each line: the block and what it is from first principles.
   accountable for, decides, hands off to, escalates to), a border (the positions a party outside
   reaches), revisions. A revision is put under the type revisions it is checked against, so two
   revisions of one design can sit under two revisions of a type.
+- `change`: a reorganization as the moves between two revisions of one design: add or remove a
+  part, re-home a part (its `in`), change who holds a position (`held_by`), set another field
+  of a part, add or remove a link, re-link a link to another target, put a part on the border or
+  take it off. Each move is taken in a step; a change is ordered when every design between two
+  steps passes the rules, and blocked, with the rule and the move, when no order exists. See
+  "A change between two revisions".
 
 `org.design` holds the rules of one link or one part where the link or part is added: a link to
 an unknown part, a second accountable, a second decider, an accountable that is no position, a
@@ -234,7 +240,6 @@ Each fits a layer without an upward dependency. They follow the first wave.
 - `capacity` (7): the time members have per period and what it is allocated to.
 - `reward` (4): what the organization pays or recognises, and for what.
 - `review` (10): an audit or retrospective, its findings and the corrective actions.
-- `change` (11): a reorganization as the moves between two design revisions.
 
 ## A block is a contract
 
@@ -430,6 +435,52 @@ Structural rules of every design, whatever its type:
 - `unknown_assignment`: with an assignments document (`orgspec check --assignments`), an
   assignment names no position part. See `design/organization-types.md` § "Assignments".
 
+## A change between two revisions
+
+`orgspec change <from.yaml> <to.yaml>` derives the moves from one revision of a design to the
+next and prints them in an order of steps in which every design between the two passes
+`orgspec check` under the design's types: the structural rules and the gated rules of every
+type, after the defaults added their links. `--json` prints one object: the moves, the steps,
+or the rules that block. The block `org.change` records a change, its moves and whether it was
+ordered or blocked.
+
+The moves (`org.change.Operation`):
+
+- `add_part`, `remove_part`: a part only one design has, with its fields. A part is the same
+  part when it has the same name; a renamed part is removed and added.
+- `rehome_part`: the part's `in` changes. `change_holder`: a position's `held_by` changes, from
+  humans to agents or back. `set_field`: any other field of a part changes, its block included.
+- `add_link`, `remove_link`: a link is the same link when every field is the same.
+- `relink_link`: a removed link and an added link that differ in `to` alone are one move. A
+  link whose `from` changes is a removal and an addition.
+- `put_on_border`, `take_off_border`.
+
+Applying the moves from `a` to `b` to `a` gives `b`, compared by organization, types, parts,
+links and border; the order of entries and the header (`origin`, `summary`) do not count. Two
+documents that name two organizations or two lists of types are no change (exit 2). A move keeps
+the value it replaces and does not apply to a design that no longer has it.
+
+A step is one move, or the moves that pass only together: an added part with every move that
+writes its name (a link to it, a part placed in it, a border entry), and a removed part with
+every move that takes its name out, closed over the parts these moves name. Apart they leave a
+part nothing names (`unreachable_parts`) or a name that is no part (`unknown_link_parts`).
+
+The search goes depth first: parts are added first and removed last, a link is added before one
+is removed, and a design reached twice is searched once. It checks the first and the last
+design, then each step. It is bounded: at most 10000 designs are checked
+(`orgspec::change::MAX_CHECKS`). Exit 0 prints the steps. Exit 1 prints, for the deepest point
+the search reached, every next step with the first rule it breaks (`blocked: <rule> <subject>
+<message>; by move <n>: <move>`); after the bound it says so. A design that breaks a rule
+itself is named the same way. Moving accountability for a subject from one position to another
+has no order: the removal first breaks `subject_without_accountable`, the addition first
+`subject_with_two_accountables`.
+
+Measured 2026-11-29 on the largest example, `organizations/notes-company.yaml` (30 parts, 33
+links), debug build: a reorganization of 21 moves in 12 steps
+(`crates/orgspec/tests/fixtures/change/examples/notes-company-reorganized.yaml`) took 14 checks
+and 0.016 s; a change of 14 moves with no order ran to the bound, 10000 checks in 4.9 s (about
+0.5 ms a check).
+
 ## Simulation
 
 The simulator is the one agenticspec builds: a discrete-event simulation over simulated time,
@@ -487,7 +538,9 @@ kpis/                   the KPI catalogue
 design/                 this document, organization-types.md
 scripts/                check-layers.sh, check-kpis.sh, check-public.sh, check-broken.sh,
                         check-blocks-conform.sh, blocks-digest.sh, their fixtures and tests
-crates/orgspec/         the checker: `orgspec check`, `orgspec type check`
+crates/orgspec/         the checker: `orgspec check`, `orgspec change`, `orgspec type check`,
+                        `orgspec simulate`
+crates/orgspec-sim/     the decision-queue model of `orgspec simulate` and the example pages
 ```
 
 Nothing in this repository describes a real organization. A real organization's type, design
@@ -504,14 +557,15 @@ file, with the code ESS printed and what was taken instead.
   its baseline instead of a tolerance.
 - No guard over a chain of rows: a reporting cycle, a cycle of parent units or parent
   organizations, the chain of `answers_to` and the cover of a unit's sub-units are checked by
-  `orgspec check`, not by a block's command.
+  `orgspec check`, not by a block's command; whether every design between the steps of a change
+  passes the rules is checked by `orgspec change`, and `org.change` records the outcome.
 - A guard reads no variant of a union and compares no two union values (`ESS-COMMAND-002`,
   `ESS-COMMAND-003`). So the decider of a decision right is a struct with two optional fields,
   a channel's participant and the grantee of a grant are two fields, accountability is keyed by
   its subject, and a unit that makes an agreement with itself is not refused.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
-  So a unit under a parent of another organization, and a position whose role and unit belong
-  to two organizations, are not refused.
+  So a unit under a parent of another organization, a position whose role and unit belong to
+  two organizations, and a change between revisions of two designs are not refused.
 - A view filters on no union and on no optional parameter (`ESS-VIEW-002`, `ESS-SYNTH-005`), and
   a filter on an optional field is not answered while a row leaves it absent (`ESS-CF-TARGET`):
   the views publish such a field and the reader filters.
@@ -535,7 +589,7 @@ file, with the code ESS printed and what was taken instead.
 
 ## Build order
 
-1. Blocks: 31 domains in 13 layers, validated, layer-checked, with hand-written scenarios.
+1. Blocks: 32 domains in 13 layers, validated, layer-checked, with hand-written scenarios.
 2. Types and the checker: `orgspec-type/1`, `orgspec check`, the public types, the examples.
 3. KPI catalogue.
 4. Lowering a design to commands of `org.design`, run on the ESS interpreter.

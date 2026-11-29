@@ -1,0 +1,14 @@
+format: orgspec-organization/1
+organization: kiosk
+type: base
+origin: invented
+summary: A kiosk with one seat and no decision class.
+
+parts:
+  kiosk: { block: organization, form: company, purpose: "Sell papers at a corner." }
+  sales: { block: unit, nature: line, basis: function, in: kiosk }
+  seller_role: { block: role, purpose: "Sells." }
+  seller: { block: position, in: sales, role: seller_role }
+
+links:
+  - { from: seller, to: sales, carries: reports_to }

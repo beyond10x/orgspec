@@ -1,10 +1,11 @@
-//! `orgspec check` and `orgspec type check`.
+//! `orgspec check`, `orgspec change` and `orgspec type check`.
 
 use clap::{Args, Parser, Subcommand};
 use orgspec::assignments::Assignments;
-use orgspec::check::{DesignReport, TypeReport, check_design_with, check_type};
+use orgspec::check::{self, DesignReport, TypeReport, Violation, check_design_with, check_type};
+use orgspec::design::{Design, Model};
 use orgspec::node::{self, Node};
-use orgspec::typeset::{directory, type_dirs};
+use orgspec::typeset::{TypePath, directory, type_dirs};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -28,11 +29,73 @@ enum Command {
     /// Exits 0 when every design is valid, 1 when a gate counts a violation or a type is
     /// refused, 2 when a document cannot be read.
     Check(CheckArgs),
+    /// Print the moves from one revision of a design to the next, in an order of steps in which
+    /// every design between the two passes `orgspec check` under the design's types.
+    ///
+    /// A step is one move, or an added or removed part with the moves that name it. The search
+    /// checks at most 10000 designs. Exits 0 when an order is found, 1 when none exists or
+    /// none was found within that bound (the rule that blocks is printed), 2 when a document
+    /// cannot be read, its types are refused, or the two are no revisions of one design.
+    Change(ChangeArgs),
     /// Work with organization types.
     Type {
         #[command(subcommand)]
         command: TypeCommand,
     },
+    /// Run the decision-queue model on designs under one load and print the KPI readings side
+    /// by side: one column per design, one row per KPI.
+    ///
+    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run or the load
+    /// is out of range.
+    Simulate(SimulateArgs),
+}
+
+#[derive(Args)]
+struct SimulateArgs {
+    /// Run the route of this decision class. Given more than once, each design runs the first
+    /// class it has a route for. Without it, each design runs the route its example page opens
+    /// with: a direct one, else the forum with the shortest interval.
+    #[arg(long = "decision", value_name = "CLASS")]
+    decisions: Vec<String>,
+    /// Requests that arrive each day, 1 to 100 [default: 12].
+    #[arg(long, value_name = "N")]
+    requests_per_day: Option<u32>,
+    /// Minutes the decider handles one request, 1 to 480 [default: 90].
+    #[arg(long, value_name = "N")]
+    handling_minutes: Option<u32>,
+    /// Days to run, 1 to 90 [default: the longest meeting interval of the routes plus a week,
+    /// 14 to 90].
+    #[arg(long, value_name = "N")]
+    days: Option<u32>,
+    /// The seed of the arrivals, 0 to 1000000 [default: 42]. One seed gives the same output.
+    #[arg(long, value_name = "N")]
+    seed: Option<u32>,
+    /// Print one JSON object: the load and one reading per design.
+    #[arg(long)]
+    json: bool,
+    #[arg(required = true, value_name = "DESIGN")]
+    files: Vec<PathBuf>,
+}
+
+fn simulate(args: &SimulateArgs) -> Result<String, String> {
+    let designs = args
+        .files
+        .iter()
+        .map(|file| orgspec::simulate::Design::load(file))
+        .collect::<Result<Vec<_>, _>>()?;
+    let routes = orgspec::simulate::routes_of(&designs);
+    let load = orgspec::simulate::Load {
+        requests_per_day: args.requests_per_day,
+        handling_minutes: args.handling_minutes,
+        days: args.days,
+        seed: args.seed,
+    };
+    let comparison = orgspec::simulate::compare(&designs, &routes, &args.decisions, load)?;
+    Ok(if args.json {
+        serde_json::to_string_pretty(&comparison).map_err(|error| error.to_string())?
+    } else {
+        comparison.lines().join("\n")
+    })
 }
 
 #[derive(Subcommand)]
@@ -67,6 +130,87 @@ struct Files {
     json: bool,
     #[arg(required = true, value_name = "FILE")]
     files: Vec<PathBuf>,
+}
+
+#[derive(Args)]
+struct ChangeArgs {
+    /// A directory of type documents. Read as well: each entry of ORGSPEC_TYPE_PATH, ./types,
+    /// and the directory `types` beside the first design's directory.
+    #[arg(long = "type-path", value_name = "DIR")]
+    type_path: Vec<PathBuf>,
+    /// Print one JSON object: the moves, the steps or the rules that block.
+    #[arg(long)]
+    json: bool,
+    /// The revision the change starts from.
+    #[arg(value_name = "FROM")]
+    from: PathBuf,
+    /// The revision the change ends at.
+    #[arg(value_name = "TO")]
+    to: PathBuf,
+}
+
+/// `orgspec change`: reads both designs and their types, derives the moves and searches an
+/// order of them.
+fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
+    let read =
+        |file: &Path| node::load(file).map_err(|error| format!("{}: {error}", file.display()));
+    let (from, to) = (read(&args.from)?, read(&args.to)?);
+    let moves = orgspec::change::diff(&from, &to)?;
+    let design = Design::read(&from)?;
+    let env = std::env::var("ORGSPEC_TYPE_PATH").ok();
+    let beside = directory(&args.from).join("..").join("types");
+    let dirs = type_dirs(
+        &args.type_path,
+        env.as_deref(),
+        Path::new(""),
+        Some(&beside),
+    );
+    let named_by = format!("the design `{}`", design.organization);
+    let resolution = TypePath::scan(&dirs)?.resolve(&design.types, &named_by)?;
+    if let Some(r) = resolution.refusals.first() {
+        return Err(format!(
+            "the types of the design are refused: {} {} {}",
+            r.refusal, r.subject, r.message
+        ));
+    }
+    let set = &resolution.set;
+    let gated = |doc: &Node| -> Vec<Violation> {
+        match Design::read(doc) {
+            Ok(design) => {
+                let mut model = Model::new(&design, set);
+                let (_, found) = check::violations(&mut model);
+                found.into_iter().filter(|v| v.gate).collect()
+            }
+            Err(message) => vec![Violation {
+                rule: "unreadable".to_string(),
+                gate: true,
+                subject: design.organization.clone(),
+                message,
+            }],
+        }
+    };
+    let plan = orgspec::change::plan(&from, &to, &moves, orgspec::change::MAX_CHECKS, gated);
+    let (from_name, to_name) = (
+        args.from.display().to_string(),
+        args.to.display().to_string(),
+    );
+    if args.json {
+        let report =
+            orgspec::change::report(&plan, &moves, &from_name, &to_name, &resolution.set.names());
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).unwrap_or_default()
+        );
+    } else {
+        let head = format!(
+            "orgspec change: {from_name} -> {to_name}: type {}",
+            design.types.join("+")
+        );
+        for line in orgspec::change::lines(&plan, &moves, &head) {
+            println!("{line}");
+        }
+    }
+    Ok(ExitCode::from(plan.exit_code()))
 }
 
 /// What one file came to: its exit code, its lines and its JSON object.
@@ -171,11 +315,25 @@ fn main() -> ExitCode {
                 },
             )
         }
+        Command::Change(args) => change(&args).unwrap_or_else(|error| {
+            eprintln!("orgspec: {error}");
+            ExitCode::from(2)
+        }),
         Command::Type {
             command: TypeCommand::Check(files),
         } => run(&files, directory, |file, dirs| {
             let result = check_type(file, dirs);
             outcome(file, result, TypeReport::exit_code, TypeReport::lines)
         }),
+        Command::Simulate(args) => match simulate(&args) {
+            Ok(output) => {
+                println!("{output}");
+                ExitCode::SUCCESS
+            }
+            Err(error) => {
+                eprintln!("orgspec simulate: {error}");
+                ExitCode::from(2)
+            }
+        },
     }
 }

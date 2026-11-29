@@ -20,7 +20,7 @@ set -eu
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 file="${1:-$root/kpis/catalogue.yaml}"
-planned="initiative capability capacity reward review change"
+planned="initiative capability capacity reward review"
 
 command -v yq >/dev/null 2>&1 || { echo "check-kpis: yq is needed" >&2; exit 2; }
 work="$(mktemp -d "${TMPDIR:-/tmp}/check-kpis.XXXXXX")"

@@ -302,6 +302,11 @@ Most organizations stop at 2.
   structural rules of `design/building-blocks.md` and every rule of every extended type, and
   prints one line per violation with the rule id and the part. Exit 1 when a gate is not 0.
   `--json` prints the counts as KPIs.
+- `orgspec change <from> <to>` derives the moves between two revisions of one design and
+  prints them in steps such that every design between the two passes `orgspec check` under the
+  design's types; when no order exists it exits 1 and names the rule and the move that block.
+  The types are read as for the first design. See `design/building-blocks.md` § "A change
+  between two revisions".
 - In ESS: `org.type` holds a type as rows (kinds, rules, defaults, revisions), and `org.design`
   names the type revision a design was committed under. Lowering a type document to commands of
   `org.type` follows the lowering of a design.

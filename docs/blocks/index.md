@@ -2,8 +2,8 @@
 title: "Building blocks"
 sidebar_label: "Building blocks"
 slug: "/blocks"
-description: "31 ESS domains in 13 layers. Each domain is a contract for part of an organization."
-lede: "31 ESS domains in 13 layers. Each domain is a contract for part of an organization."
+description: "32 ESS domains in 13 layers. Each domain is a contract for part of an organization."
+lede: "32 ESS domains in 13 layers. Each domain is a contract for part of an organization."
 source: "blocks/"
 source_url: "https://github.com/beyond10x/orgspec/tree/main/blocks"
 mdx:
@@ -76,6 +76,7 @@ mdx:
 
 ## [Layer 11 · composition](11-composition/index.md)
 
+- [org.change](11-composition/change.md) — A change between two revisions of one design, as a typed list of moves: add or remove a part, re-home a part under another part, change who holds a position (humans, agents or both), set another field of a part, add or remove a link, re-link a link to another target, put a part on the border or take it off.
 - [org.design](11-composition/design.md) — A design composes building blocks into one concrete organization: parts (named instances of a block), links (what one part is to another: reports to, accountable for, decides, hands off to), a border (the parts a party outside reaches) and revisions.
 - [org.type](11-composition/type.md) — An organization type as data.
 
