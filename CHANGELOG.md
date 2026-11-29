@@ -47,6 +47,7 @@
   guard validates and costs the suite about 100 synthesized scenarios (`ESS-SYNTH-004`); a
   rename is `ESS-COMMAND-009`. The block carries an `# UNMAPPED:` note, and the KPI
   `role_name_taken_twice` counts it.
+
 - KPIs of a type take `owner`, a selector of positions (`block: position` when it names no
   block). Its kinds and keys are checked like a rule's. Structural rule `kpi_without_owner`
   refuses a design in which the owner matches no position; `orgspec check --json` lists the
