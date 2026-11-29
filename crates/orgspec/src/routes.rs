@@ -17,7 +17,7 @@ pub struct Part {
     pub kind: String,
     #[serde(default)]
     pub every: Option<Value>,
-    /// Who holds a position: `human`, `agent` or `mixed`, or `{ value, vary }`.
+    /// Who holds a position: `human`, `agent`, `mixed` or `service`, or `{ value, vary }`.
     #[serde(default)]
     pub held_by: Option<Value>,
     /// The seats of a position, or `{ value, vary }`.

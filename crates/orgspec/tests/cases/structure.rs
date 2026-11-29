@@ -18,7 +18,10 @@ const BROKEN: &[(&str, &[&str])] = &[
     ("subject_without_accountable", &["bread"]),
     ("subject_with_two_accountables", &["bread"]),
     ("accountable_not_position", &["kitchen->bread:accountable"]),
-    ("agent_without_accountable_human", &["mixer", "packer"]),
+    (
+        "agent_without_accountable_human",
+        &["mixer", "packer", "scale"],
+    ),
     ("class_without_decider", &["recipe"]),
     ("class_with_two_deciders", &["recipe"]),
     ("decider_not_allowed", &["kitchen->recipe:decides"]),

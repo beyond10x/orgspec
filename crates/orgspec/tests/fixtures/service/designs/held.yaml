@@ -1,0 +1,19 @@
+format: orgspec-organization/1
+organization: bakery
+type: served
+origin: invented
+summary: A bakery whose two scales a service runs. The scales answer to the head baker.
+parts:
+  bakery:  { block: organization }
+  board:   { block: unit, nature: governing, in: bakery }
+  kitchen: { block: unit, nature: line, in: bakery }
+  baker:   { block: role }
+  weigher: { block: role }
+  head:    { block: position, in: kitchen, role: baker }
+  scale:   { block: position, kind: automated, in: kitchen, role: weigher, seats: 2 }
+  recipe:  { block: decision_class }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: scale, to: head, carries: reports_to }
+  - { from: scale, to: head, carries: answers_to }
+  - { from: head, to: recipe, carries: decides }

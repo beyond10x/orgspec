@@ -63,7 +63,7 @@ const fn required(name: &'static str, ty: Ty) -> Field {
 pub const COMMON: &[&str] = &["block", "kind", "summary", "title"];
 
 pub const LEVELS: &[&str] = &["low", "medium", "high", "critical"];
-pub const HELD_BY: &[&str] = &["human", "agent", "mixed"];
+pub const HELD_BY: &[&str] = &["human", "agent", "mixed", "service"];
 pub const ACTIVITIES: &[&str] = &["do", "decide", "review", "wait"];
 
 /// The organization's own parts a forum convenes. A party outside it is a relationship part,

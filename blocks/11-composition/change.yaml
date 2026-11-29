@@ -11,9 +11,9 @@ domain: org.change
 
 summary: >-
   A change between two revisions of one design, as a typed list of moves: add or remove a part,
-  re-home a part under another part, change who holds a position (humans, agents or both), set
-  another field of a part, add or remove a link, re-link a link to another target, put a part on
-  the border or take it off. Each move belongs to a step; a change is ordered when every design
+  re-home a part under another part, change what holds a position (humans, agents, both or a
+  service), set another field of a part, add or remove a link, re-link a link to another target,
+  put a part on the border or take it off. Each move belongs to a step; a change is ordered when every design
   between its steps passes the rules, and blocked, naming the rule, when no such order exists.
   A move names the initiative that carries it and the capacity it needs, with the hours it takes
   from that capacity.
@@ -107,7 +107,7 @@ entities:
       - {name: part, type: Optional<org.shared.Name>}
       - {name: block, type: Optional<org.type.Block>}
       - {name: new_in, type: Optional<org.shared.Name>}
-      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: from_part, type: Optional<org.shared.Name>}
       - {name: to_part, type: Optional<org.shared.Name>}
       - {name: carries, type: Optional<org.shared.Name>}
@@ -233,7 +233,7 @@ commands:
       - {name: part, type: Optional<org.shared.Name>}
       - {name: block, type: Optional<org.type.Block>}
       - {name: new_in, type: Optional<org.shared.Name>}
-      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: from_part, type: Optional<org.shared.Name>}
       - {name: to_part, type: Optional<org.shared.Name>}
       - {name: carries, type: Optional<org.shared.Name>}
@@ -464,7 +464,7 @@ views:
       - {name: part, type: Optional<org.shared.Name>}
       - {name: block, type: Optional<org.type.Block>}
       - {name: new_in, type: Optional<org.shared.Name>}
-      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: held_by, type: Optional<org.shared.HeldBy>}
       - {name: from_part, type: Optional<org.shared.Name>}
       - {name: to_part, type: Optional<org.shared.Name>}
       - {name: carries, type: Optional<org.shared.Name>}

@@ -125,7 +125,8 @@ Each line: the block and what it is from first principles.
 - `role`: a named bundle of expectations: a purpose and what its holder is expected to do. A
   role belongs to the organization, not to a unit, so two units can use it.
 - `position`: a seat in a unit that plays a role, with a number of seats and the position it
-  reports to. It exists while vacant.
+  reports to. It exists while vacant. It says what holds its seats (`held_by`: humans, agents,
+  both or a service; none reads as humans), never who, and `SetHeldBy` changes that.
 
 ### 3 people
 
@@ -376,8 +377,11 @@ border: [lead]
   parties outside the organization the forum convenes beside them, as relationship parts. A
   forum that settles no class only informs: `weekly: { block: forum, convenes: [build, ops],
   outside: [users], every: 7d }` with no `settles` link is valid.
-- `held_by` is `human` (the default), `agent` or `mixed`; `agent_share` is the share of seats
-  agents hold. A design names no party: who holds a seat is an assignment, a separate document.
+- `held_by` is `human` (the default), `agent`, `mixed` or `service`; `agent_share` is the share
+  of seats agents hold. A service is a system that follows fixed rules and does not judge (a
+  scale, a payment run, a scheduler): neither a human nor an agent. How each rule reads it is
+  listed under "What reads `held_by`" below. A design names no party: who holds a seat is an
+  assignment, a separate document.
   A party outside the organization is a `relationship` part, written by the kind of its tie
   (`tie: regulator`), never by who it is. A forum's `outside` and the end of an escalation name
   such a part.
@@ -448,8 +452,8 @@ Structural rules of every design, whatever its type:
   more than one. A forum, a channel and a decision class need no accountable position; a type
   that wants one requires it with a `links` rule.
 - `accountable_not_position`: an `accountable` link starts at a part that is not a position.
-- `agent_without_accountable_human`: a position held by agents, alone or mixed, has no
-  `answers_to` chain that ends at a position held by humans.
+- `agent_without_accountable_human`: a position held by agents, alone or mixed, or by a service
+  has no `answers_to` chain that ends at a position held by humans.
 - `class_without_decider`: a decision class part has no incoming `decides` link.
 - `class_with_two_deciders`: two `decides` links to one class have the same `scope` (a unit
   part; none means the whole organization).
@@ -477,6 +481,35 @@ Structural rules of every design, whatever its type:
   the design matches it. The violation names the organization; the message names the KPI. See
   `design/organization-types.md` § "`kpis`".
 
+### What reads `held_by`
+
+Each reader of `held_by` and what it does with `service`:
+
+- `agent_without_accountable_human`, and the commit of `org.design`
+  (`AgentWithoutAccountableHuman`, the first link only): a service is held to it as an agent
+  is. A position held by a service needs an `answers_to` chain that ends at a position held by
+  humans, as `org.assignment` asks a holder of kind Service to name the position that answers
+  for it. A chain that ends at another service does not end.
+- The measure `agent_seats` of `orgspec check`: a service holds none. Its seats count under
+  `seats` and neither as agent seats nor as human ones.
+- A selector (`each`, `from`, `to`, `match`, `owner`, `distinct_from`) compares the value:
+  `held_by: service` picks positions held by a service, and `held_by: [agent, mixed]` does not
+  pick them. A rule of a type that should cover services names `service` in its selector.
+- A `value` rule over `field: held_by` compares the value: `one_of: [human]` refuses a
+  service.
+- A kind of `position` may fix `held_by: service`.
+- The rules of type `agent-operated` name `agent` and `mixed` only (`agent_decides_only_reversible`,
+  `agent_not_accountable`, `agent_position_escalates`, `agent_escalation_ends_at_human`,
+  `agent_share_bounded`, and the default `steward_answers`): none picks a service. Its `value`
+  rule `steward_is_human`, like `compliance_officer_is_human` of `regulated` and
+  `engagement_lead_is_human` of `professional-services`, refuses a service.
+- `holders` reads the assignments document, not `held_by`: a service position counts its
+  holders like any other.
+- `orgspec change`: a move to or from `service` is a `change_holder` move; `org.position`
+  carries it out with `SetHeldBy`.
+- `orgspec simulate`: a deciding position held by a service takes the profile `service` (§
+  "The decision-queue model").
+
 ## A change between two revisions
 
 `orgspec change <from.yaml> <to.yaml>` derives the moves from one revision of a design to the
@@ -491,7 +524,8 @@ The moves (`org.change.Operation`):
 - `add_part`, `remove_part`: a part only one design has, with its fields. A part is the same
   part when it has the same name; a renamed part is removed and added.
 - `rehome_part`: the part's `in` changes. `change_holder`: a position's `held_by` changes, from
-  humans to agents or back. `set_field`: any other field of a part changes, its block included.
+  humans to agents, to a service or back. `set_field`: any other field of a part changes, its
+  block included.
 - `add_link`, `remove_link`: a link is the same link when every field is the same.
 - `relink_link`: a removed link and an added link that differ in `to` alone are one move. A
   link whose `from` changes is a removal and an addition.
@@ -588,7 +622,8 @@ decided by the deciding part. `orgspec simulate` reads from that part:
 - `held_by`: the behaviour profile of the holder kind. Without `held_by`, and for a deciding
   unit, `human`. A holder kind without a profile is refused by name.
 
-The default profiles are one constant each, `orgspec_sim::Profile::{HUMAN, AGENT, MIXED}`.
+The default profiles are one constant each,
+`orgspec_sim::Profile::{HUMAN, AGENT, MIXED, SERVICE}`.
 They are stated defaults, not measurements:
 
 | `held_by` | handling time               | wrong decisions | hours          |
@@ -596,6 +631,7 @@ They are stated defaults, not measurements:
 | `human`   | 100 % of `handling_minutes` | 50 in 1000      | 8 from 09:00   |
 | `agent`   | 25 %                        | 100 in 1000     | 24             |
 | `mixed`   | 50 %                        | 20 in 1000      | 12 from 07:00  |
+| `service` | 10 %                        | 10 in 1000      | 24             |
 
 - Handling time is rounded up to whole minutes. A seat starts work only inside its hours; work
   stops when they end and resumes when they begin again.

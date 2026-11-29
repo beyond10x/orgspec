@@ -109,6 +109,13 @@ types:
     kind: enum
     variants: [Human, Agent, Organization, Service]
 
+  # What holds the seats of a position, never who: humans, agents, both (Mixed), or a service (a
+  # system that follows fixed rules and does not judge). Declared here because a position (layer
+  # 2) and a design part (layer 11) both name it.
+  - name: org.shared.HeldBy
+    kind: enum
+    variants: [Human, Agent, Mixed, Service]
+
   # Whether a recorded fact about a real organization was read from a record, stated by a person, concluded from
   # other records, or is unknown. Used wherever an observed organization fills a field.
   - name: org.shared.Attribution

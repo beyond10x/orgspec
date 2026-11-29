@@ -375,6 +375,8 @@ fn accountability(m: &Model, out: &mut Out) {
     }
 }
 
+/// `agent_without_accountable_human`: a position held by agents, alone or mixed, or by a service
+/// needs a chain of `answers_to` links that ends at a position held by humans.
 fn agents(m: &Model, out: &mut Out) {
     let answers = m.graph("answers_to");
     let held_by = |part: &Part| {
@@ -382,7 +384,10 @@ fn agents(m: &Model, out: &mut Out) {
             .filter(|_| part.block() == Some("position"))
     };
     for part in &m.design.parts {
-        if !matches!(held_by(part).as_deref(), Some("agent" | "mixed")) {
+        if !matches!(
+            held_by(part).as_deref(),
+            Some("agent" | "mixed" | "service")
+        ) {
             continue;
         }
         let human = graph::reach(&answers, &part.name).iter().any(|reached| {

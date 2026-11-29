@@ -65,6 +65,14 @@ impl Profile {
         hours_per_day: 12,
         from_minute: 7 * 60,
     };
+    /// A service, a system that follows fixed rules: a tenth of the handling time, one decision
+    /// in a hundred wrong (a case its rules do not fit), around the clock.
+    pub const SERVICE: Profile = Profile {
+        handling_percent: 10,
+        errors_per_mille: 10,
+        hours_per_day: 24,
+        from_minute: 0,
+    };
     /// The decider of the example pages: the load's handling time, never wrong, always present.
     pub const ALWAYS_PRESENT: Profile = Profile {
         handling_percent: 100,
@@ -121,10 +129,11 @@ pub enum HeldBy {
     Human,
     Agent,
     Mixed,
+    Service,
 }
 
 impl HeldBy {
-    pub const ALL: [HeldBy; 3] = [HeldBy::Human, HeldBy::Agent, HeldBy::Mixed];
+    pub const ALL: [HeldBy; 4] = [HeldBy::Human, HeldBy::Agent, HeldBy::Mixed, HeldBy::Service];
 
     pub fn parse(name: &str) -> Option<HeldBy> {
         HeldBy::ALL.into_iter().find(|kind| kind.name() == name)
@@ -135,6 +144,7 @@ impl HeldBy {
             HeldBy::Human => "human",
             HeldBy::Agent => "agent",
             HeldBy::Mixed => "mixed",
+            HeldBy::Service => "service",
         }
     }
 
@@ -144,6 +154,7 @@ impl HeldBy {
             HeldBy::Human => Profile::HUMAN,
             HeldBy::Agent => Profile::AGENT,
             HeldBy::Mixed => Profile::MIXED,
+            HeldBy::Service => Profile::SERVICE,
         }
     }
 }
@@ -974,12 +985,16 @@ mod tests {
         assert_ne!(mixed, human);
         assert_ne!(mixed, agent);
         assert!(human.reworked > 0);
+        let service = read(HeldBy::Service);
+        assert!(service.completed >= agent.completed);
+        assert!(service.reworked < agent.reworked);
         assert_eq!(
-            [HeldBy::Human, HeldBy::Agent, HeldBy::Mixed].map(|kind| HeldBy::parse(kind.name())),
+            HeldBy::ALL.map(|kind| HeldBy::parse(kind.name())),
             [
                 Some(HeldBy::Human),
                 Some(HeldBy::Agent),
-                Some(HeldBy::Mixed)
+                Some(HeldBy::Mixed),
+                Some(HeldBy::Service)
             ]
         );
         assert_eq!(HeldBy::parse("robot"), None);

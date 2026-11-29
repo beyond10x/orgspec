@@ -10,5 +10,6 @@ mod narrowing;
 mod refusals;
 mod rules;
 mod scope;
+mod service;
 mod simulate;
 mod structure;

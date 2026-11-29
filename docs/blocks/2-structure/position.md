@@ -2,8 +2,8 @@
 title: "org.position"
 sidebar_label: "org.position"
 slug: "/blocks/2-structure/position"
-description: "A seat in a unit that plays a role, with a number of seats and the position it reports to. A seat is not a person: a position exists while nobody holds it, and vacancy is not a state. Reporting lines, decision rights and responsibilities attach to positions, so they survive a change of holder. Who holds a position is an assignment, a block above this one."
-lede: "A seat in a unit that plays a role, with a number of seats and the position it reports to. A seat is not a person: a position exists while nobody holds it, and vacancy is not a state. Reporting lines, decision rights and responsibilities attach to positions, so they survive a change of holder. Who holds a position is an assignment, a block above this one."
+description: "A seat in a unit that plays a role, with a number of seats and the position it reports to. A seat is not a person: a position exists while nobody holds it, and vacancy is not a state. Reporting lines, decision rights and responsibilities attach to positions, so they survive a change of holder. A position says what holds its seats (humans, agents, both or a service); who holds them is an assignment, a block above this one."
+lede: "A seat in a unit that plays a role, with a number of seats and the position it reports to. A seat is not a person: a position exists while nobody holds it, and vacancy is not a state. Reporting lines, decision rights and responsibilities attach to positions, so they survive a change of holder. A position says what holds its seats (humans, agents, both or a service); who holds them is an assignment, a block above this one."
 source: "blocks/2-structure/position.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/2-structure/position.yaml"
 mdx:
@@ -22,6 +22,7 @@ mdx:
 
 - `org.position.EstablishPosition`
 - `org.position.SetSeats`
+- `org.position.SetHeldBy`
 - `org.position.SetReportsTo`
 - `org.position.ClearReportsTo`
 - `org.position.MovePosition`
@@ -31,6 +32,7 @@ mdx:
 
 - `org.position.PositionEstablished`
 - `org.position.SeatsSet`
+- `org.position.HeldBySet`
 - `org.position.ReportsToSet`
 - `org.position.ReportsToCleared`
 - `org.position.PositionMoved`
