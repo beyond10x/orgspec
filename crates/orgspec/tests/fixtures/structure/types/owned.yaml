@@ -1,0 +1,23 @@
+format: orgspec-type/1
+type: owned
+origin: invented
+extends: [shop]
+summary: A shop whose KPIs name the position that owns them. KPI key owner.
+kinds:
+  baker:
+    block: role
+    summary: The role that bakes the bread.
+kpis:
+  - id: loaves_per_day
+    summary: Loaves baked per day, owned by the position that plays the baker.
+    block: offering
+    measures: quality
+    unit: loaves
+    direction: higher
+    owner: { role_kind: baker }
+  - id: loaves_returned_share
+    summary: Share of loaves returned unsold; no owner is named.
+    block: offering
+    measures: quality
+    unit: share
+    direction: lower

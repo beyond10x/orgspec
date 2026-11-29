@@ -59,6 +59,7 @@ Each fixture exercises the rule in its name.
 - [`escalation_dead_end`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/escalation_dead_end.yaml)
 - [`kind_block_mismatch`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/kind_block_mismatch.yaml)
 - [`kind_dimension_mismatch`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/kind_dimension_mismatch.yaml)
+- [`kpi_without_owner`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/kpi_without_owner.yaml)
 - [`maintainer_seats_at_least_two`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/maintainer_seats_at_least_two.yaml)
 - [`missing_attribute`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/missing_attribute.yaml)
 - [`obligation_has_one_accountable`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/obligation_has_one_accountable.yaml)

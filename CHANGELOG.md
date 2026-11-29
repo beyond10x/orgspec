@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- KPIs of a type take `owner`, a selector of positions (`block: position` when it names no
+  block). Its kinds and keys are checked like a rule's. Structural rule `kpi_without_owner`
+  refuses a design in which the owner matches no position; `orgspec check --json` lists the
+  matching positions of each owned KPI under `owners`. The type `open-source-project` names the
+  maintainer as owner of `contributions_accepted_share`.
+- KPIs of a type take `baseline: unmeasured` and a stage, `status` (`draft`, `report`,
+  `enforce`) with `since`, a date. Each of `status` and `since` needs the other; a status that
+  contradicts `mode` and `enforce_from` cannot be read, and neither can `tolerance` or
+  `status: enforce` beside an unmeasured baseline. `enforce_from` is now read as a calendar
+  date, like `since`.
+
+## [0.4.0] - 2026-11-29
+
 - `defaults` take `direction: in`: the default adds a link from the part matching `from` into
   each selected part that has no such link ending there. `direction: out` stays the default and
   names the other end under `to`.

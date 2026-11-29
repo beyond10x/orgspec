@@ -5,6 +5,7 @@
 //! key, an unknown rule form) is kept in [`TypeDoc::found`].
 
 use crate::blocks;
+use crate::design;
 use crate::node::{Node, duration_seconds};
 use serde::Serialize;
 use std::cmp::Ordering;
@@ -57,6 +58,9 @@ const KPI_KEYS: &[&str] = &[
     "inputs",
     "guardrails",
     "beside",
+    "owner",
+    "status",
+    "since",
 ];
 const EXTENSION_KEYS: &[&str] = &["domain", "extends", "path"];
 const ATTRIBUTE_KEYS: &[&str] = &["type", "required", "values", "summary"];
@@ -549,6 +553,8 @@ pub struct Kpi {
     pub guardrails: Vec<String>,
     /// The KPI this one is read beside; set when it has `direction: none`.
     pub beside: Option<String>,
+    /// The positions that own the KPI: a selector with `block: position`.
+    pub owner: Option<Selector>,
 }
 
 #[derive(Debug, Clone)]
@@ -648,11 +654,16 @@ pub const AGGREGATIONS: &[&str] = &[
 ];
 pub const OPERATORS: &[&str] = &["at_least", "at_most", "above", "below", "exactly"];
 pub const MODES: &[&str] = &["report", "enforce"];
+/// The stages of a KPI: defined and not read yet, read and reported, enforced.
+pub const STATUSES: &[&str] = &["draft", "report", "enforce"];
+/// The word for a baseline that is not measured yet.
+pub const UNMEASURED: &str = "unmeasured";
 /// The directions of a KPI of a type: `none` for a measure read only beside another one.
 pub const DIRECTIONS: &[&str] = &["higher", "lower", "target", "none"];
 
 /// Holds the keys that say how a KPI is read and held: its window, aggregation, minimum number
-/// of samples, the operator of its target, its baseline and tolerance, and its mode.
+/// of samples, the operator of its target, its baseline and tolerance, its mode, and its stage
+/// (`status` and `since`), which may not contradict the mode.
 fn held(node: &Node, at: &str, direction: &str) -> Result<(), String> {
     let has = |key: &str| node.get(key).is_some();
     if let Some(window) = node.get("window")
@@ -676,9 +687,12 @@ fn held(node: &Node, at: &str, direction: &str) -> Result<(), String> {
         }
         one_word(node, "operator", OPERATORS, at)?;
     }
+    let unmeasured = node.get("baseline").and_then(Node::as_str) == Some(UNMEASURED);
     if let Some(baseline) = node.get("baseline") {
-        if !baseline.as_f64().is_some_and(f64::is_finite) {
-            return Err(format!("{at}.baseline: expected a number"));
+        if !unmeasured && !baseline.as_f64().is_some_and(f64::is_finite) {
+            return Err(format!(
+                "{at}.baseline: expected a number or `{UNMEASURED}`"
+            ));
         }
         if direction == "target" || direction == "none" {
             return Err(format!(
@@ -690,6 +704,11 @@ fn held(node: &Node, at: &str, direction: &str) -> Result<(), String> {
         if !has("baseline") {
             return Err(format!("{at}: `tolerance` needs a `baseline`"));
         }
+        if unmeasured {
+            return Err(format!(
+                "{at}: `tolerance` needs a measured `baseline`; `{UNMEASURED}` has no number to fall back from"
+            ));
+        }
         if !tolerance
             .as_f64()
             .is_some_and(|t| t.is_finite() && t >= 0.0)
@@ -700,25 +719,63 @@ fn held(node: &Node, at: &str, direction: &str) -> Result<(), String> {
     if has("mode") && one_word(node, "mode", MODES, at)? == "enforce" && !has("enforce_from") {
         return Err(format!("{at}: `mode: enforce` needs `enforce_from`"));
     }
-    if let Some(from) = node.get("enforce_from") {
-        let day = from.scalar_text().unwrap_or_default();
-        let digits = |range: std::ops::Range<usize>| {
-            day.get(range)
-                .is_some_and(|d| d.chars().all(|c| c.is_ascii_digit()))
-        };
-        let dated = day.len() == 10
-            && digits(0..4)
-            && &day[4..5] == "-"
-            && digits(5..7)
-            && &day[7..8] == "-"
-            && digits(8..10);
-        if !dated {
+    let enforce_from = day(node, "enforce_from", at)?;
+    let since = day(node, "since", at)?;
+    let status = if has("status") {
+        Some(one_word(node, "status", STATUSES, at)?)
+    } else {
+        None
+    };
+    let (status, since) = match (status, since) {
+        (None, None) => return Ok(()),
+        (None, Some(_)) => {
             return Err(format!(
-                "{at}.enforce_from: expected a date such as 2026-12-01"
+                "{at}: `since` needs a `status`, the stage it dates"
             ));
         }
+        (Some(_), None) => {
+            return Err(format!(
+                "{at}: `status` needs `since`, the day the KPI took that stage"
+            ));
+        }
+        (Some(status), Some(since)) => (status, since),
+    };
+    let mode = node.get("mode").and_then(Node::as_str);
+    if status == "enforce" {
+        if unmeasured {
+            return Err(format!(
+                "{at}: `status: enforce` needs a measured `baseline`; `{UNMEASURED}` has no number to hold"
+            ));
+        }
+        if mode == Some("report") {
+            return Err(format!(
+                "{at}: `status: enforce` contradicts `mode: report`"
+            ));
+        }
+        if let Some(from) = enforce_from.filter(|from| *from > since) {
+            return Err(format!(
+                "{at}: `status: enforce` since {since} is before `enforce_from` {from}"
+            ));
+        }
+    } else if mode == Some("enforce")
+        && let Some(from) = enforce_from.filter(|from| *from <= since)
+    {
+        return Err(format!(
+            "{at}: `status: {status}` since {since} and `enforce_from` {from}: the KPI is enforced by then"
+        ));
     }
     Ok(())
+}
+
+/// The day written under `key`, `YYYY-MM-DD`, if the key is given.
+fn day(node: &Node, key: &str, at: &str) -> Result<Option<String>, String> {
+    let Some(value) = node.get(key) else {
+        return Ok(None);
+    };
+    match value.scalar_text().filter(|text| design::is_day(text)) {
+        Some(text) => Ok(Some(text)),
+        None => Err(format!("{at}.{key}: expected a date such as 2026-12-01")),
+    }
 }
 
 struct Reader<'a> {
@@ -817,6 +874,23 @@ impl Reader<'_> {
             }
         }
         Ok(matcher)
+    }
+
+    /// The owner of a KPI: a selector of positions. It reads `block: position` when it names no
+    /// block, and it cannot be read when it names another block.
+    fn owner(&mut self, node: &Node, at: &str, item: &str) -> Result<Selector, String> {
+        let mut owner = self.selector(node, at, item, false)?;
+        let named = owner.names("block");
+        if let Some(other) = named.iter().find(|block| *block != "position") {
+            return Err(format!(
+                "{at}.block: an owner is a position, and `{other}` is no position"
+            ));
+        }
+        if named.is_empty() {
+            let position = vec![Node::Str("position".to_string())];
+            owner.terms.insert(0, ("block".to_string(), position));
+        }
+        Ok(owner)
     }
 
     fn optional_selector(
@@ -1127,6 +1201,7 @@ impl Reader<'_> {
                 inputs: Vec::new(),
                 guardrails: Vec::new(),
                 beside: None,
+                owner: None,
             });
         }
         string(need(node, "summary", at)?, &format!("{at}.summary"))?;
@@ -1153,6 +1228,10 @@ impl Reader<'_> {
             _ => {}
         }
         held(node, at, &direction)?;
+        let owner = node
+            .get("owner")
+            .map(|v| self.owner(v, &format!("{at}.owner"), &id))
+            .transpose()?;
         let linked = |key: &str| -> Result<Vec<String>, String> {
             node.get(key)
                 .map(|v| names(v, &format!("{at}.{key}")))
@@ -1165,6 +1244,7 @@ impl Reader<'_> {
             inputs: linked("inputs")?,
             guardrails: linked("guardrails")?,
             beside,
+            owner,
             id,
         })
     }

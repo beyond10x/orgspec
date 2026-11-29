@@ -330,9 +330,41 @@ How a KPI is read and held, each key optional:
   tolerance. It needs `direction: higher` or `lower`. The ratchet itself is held where readings
   are recorded, in `org.kpi` (an objective and its baseline).
 - `mode`: `report` or `enforce`; `enforce` needs `enforce_from`, a date.
+- `baseline: unmeasured`: a baseline that is not measured yet. It takes the place of the number
+  and needs a direction like one. A `tolerance` beside it is refused, since there is no number
+  to fall back from; so is `status: enforce`, since there is no number to hold.
+- `status` and `since`: the stage the KPI has reached and the day it reached it (`YYYY-MM-DD`).
+  `draft`: defined, not read yet; `report`: read and shown, holding nothing; `enforce`: held.
+  Each needs the other. An unknown status cannot be read.
+- How `status` relates to `mode`: `mode` and `enforce_from` are the plan, how the KPI is to be
+  held and from which day; `status` and `since` are where it stands. Both may be written, and
+  they may not contradict each other. `status: enforce` is refused beside `mode: report`, and
+  beside an `enforce_from` later than `since`. `status: draft` or `report` is refused beside
+  `mode: enforce` with an `enforce_from` on or before `since`: by then the KPI is enforced.
+  The block `org.kpi` does not hold either yet: its objective needs a baseline that is a number,
+  and its states (reporting, enforcing, retired) have no draft.
 - `inputs` and `guardrails`: other KPIs of the set this one is read from, or that must not get
   worse while it is moved. A name that is no KPI of the set is refused (`unknown_kpi`), and so
   is a KPI that names itself (`kpi_links_itself`).
+- `owner`: the position that owns the KPI, as a selector (§ "`rules`"). It picks positions:
+  without `block` it reads `block: position`, and another block cannot be read. Its kinds and
+  keys are checked like a rule's (`unknown_kind`, `unknown_key`). A design in which the owner
+  matches no position is refused by the structural rule `kpi_without_owner`; a design in which
+  it matches several is valid, and `orgspec check --json` lists every match under `owners`, by
+  KPI. A KPI without `owner` names none and is valid.
+
+```yaml
+- id: contributions_accepted_share
+  summary: Share of the work items a contributor position handed off that a maintainer accepted.
+  block: position
+  measures: quality
+  unit: share
+  direction: higher
+  baseline: unmeasured
+  status: draft
+  since: 2026-11-02
+  owner: { role_kind: maintainer }
+```
 
 A KPI over a party, a membership, an assignment or a competence is
 refused (`kpi_over_party`).
@@ -382,8 +414,9 @@ Most organizations stop at 2.
 - `orgspec check <design>` resolves the design's type, applies the defaults, checks the
   structural rules of `design/building-blocks.md` and every rule of every extended type, and
   prints one line per violation with the rule id and the part. Exit 1 when a gate is not 0.
-  `--json` prints the counts as KPIs. A violation that an exception of the design covers is
-  excepted and gates nothing (§ "Exceptions").
+  `--json` prints the counts as KPIs, and under `owners` the positions that own each KPI that
+  names an `owner`. A violation that an exception of the design covers is excepted and gates
+  nothing (§ "Exceptions").
 - `orgspec change <from> <to>` derives the moves between two revisions of one design and
   prints them in steps such that every design between the two passes `orgspec check` under the
   design's types; when no order exists it exits 1 and names the rule and the move that block.
