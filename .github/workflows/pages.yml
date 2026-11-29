@@ -53,19 +53,9 @@ jobs:
           test -n "$channel"
           rustup toolchain install "$channel" --profile minimal --target wasm32-unknown-unknown
           rustc --version
-      - name: Install the Wasm bindings generator
+      - name: Install the pinned Wasm bindings generator
         if: steps.changes.outputs.class != 'planning'
-        env:
-          VERSION: "0.2.129"
-          SHA256: 82d12bb940e2d4e72e0d5605387fc1b8ca179044e012b620f0ce4e7440e8320e
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          bundle="wasm-bindgen-$VERSION-x86_64-unknown-linux-musl"
-          curl -fsSLO "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$VERSION/$bundle.tar.gz"
-          echo "$SHA256  $bundle.tar.gz" | sha256sum --check --strict -
-          tar -xzf "$bundle.tar.gz" "$bundle/wasm-bindgen"
-          echo "$RUNNER_TEMP/$bundle" >> "$GITHUB_PATH"
+        run: sh scripts/wasm-bindgen-cli.sh install
       - name: Check generated documentation
         if: steps.changes.outputs.class != 'planning'
         run: cargo run --quiet --locked -p orgspec-docs -- --check
