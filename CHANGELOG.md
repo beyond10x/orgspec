@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Site build: `scripts/build-docs-simulation.sh` installs the `wasm-bindgen` CLI it calls
+  (`scripts/wasm-bindgen-cli.sh install`) into `${CARGO_TARGET_DIR:-target}/tools/`, checking
+  the SHA-256 of the release archive and the version the CLI reports, and calls it by path; a
+  `wasm-bindgen` of another version on PATH no longer stops `task docs`.
+  `scripts/wasm-bindgen-cli.pin` names the version and the digests (x86_64 and aarch64 Linux);
+  `task check:docs` fails when the version differs from the `wasm-bindgen` pin of
+  `crates/orgspec-sim` (tested by `scripts/wasm-bindgen-cli.test.sh`). The Pages workflow uses
+  the same script instead of its own copy of version and digest.
 - Gate: `task test` reads the ten slowest tests from the output of `cargo nextest run`
   (`scripts/slowest-tests.sh`, tested by `scripts/slowest-tests.test.sh`) instead of nextest's
   `junit.xml`, which stays on the build node when cargo runs there; the list was empty on a
