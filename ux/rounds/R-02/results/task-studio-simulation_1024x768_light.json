@@ -1,0 +1,97 @@
+{
+ "kind": "task",
+ "id": "studio-simulation@1024x768/light",
+ "gating": false,
+ "failures": [],
+ "metrics": {
+  "screen_only.actions": 4,
+  "screen_only.looks": 8,
+  "screen_only.steers": 0,
+  "screen_only.time_to_act_steps.max": 2,
+  "glance_cost.median": 3,
+  "glance_cost.p95": 3,
+  "layout_shift.per_minute": 0.0001,
+  "reading_load.max": 207,
+  "reading_load.median": 167.5,
+  "keyboard.actions": 132,
+  "external_requests": 0
+ },
+ "info": {
+  "task": "studio-simulation",
+  "anchor": false,
+  "viewport": "1024x768",
+  "theme": "light",
+  "completed": true,
+  "reason": "",
+  "keyboard": {
+   "completed": true,
+   "keys": 132,
+   "reason": ""
+  },
+  "moments": [
+   {
+    "n": 0,
+    "label": "start",
+    "path": "/orgspec/",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 92,
+    "shot": "moments/studio-simulation_1024x768_light/00.jpg"
+   },
+   {
+    "n": 1,
+    "label": "after Example designs",
+    "path": "/orgspec/docs/organizations",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 197,
+    "shot": "moments/studio-simulation_1024x768_light/01.jpg"
+   },
+   {
+    "n": 2,
+    "label": "after studio",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 157,
+    "shot": "moments/studio-simulation_1024x768_light/02.jpg"
+   },
+   {
+    "n": 3,
+    "label": "after Run simulation",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 164,
+    "shot": "moments/studio-simulation_1024x768_light/03.jpg"
+   },
+   {
+    "n": 4,
+    "label": "after Finish run",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 171,
+    "shot": "moments/studio-simulation_1024x768_light/04.jpg"
+   },
+   {
+    "n": 5,
+    "label": "truth in view",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 0,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 207,
+    "shot": "moments/studio-simulation_1024x768_light/05.jpg"
+   }
+  ],
+  "shift": 0.00003892680009206136
+ },
+ "known": [],
+ "unknown": []
+}

@@ -1,0 +1,16 @@
+{"type":"header","scenario":"delegation-block@1440x900/light","task":"delegation-block","goal":"Find the errors the delegation building block refuses with.","anchor":false,"viewport":"1440x900","theme":"light","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":367,"type":"start","path":"/orgspec/"}
+{"t":1169,"type":"moment","n":0,"label":"start","reading":96}
+{"t":1174,"type":"look","target":"Building blocks","glance":1}
+{"t":1189,"type":"act","control":"Building blocks","role":"link"}
+{"t":2231,"type":"moment","n":1,"label":"after Building blocks","reading":211}
+{"t":2240,"type":"look","target":"org.delegation","glance":1}
+{"t":2258,"type":"act","control":"org.delegation","role":"link"}
+{"t":3206,"type":"moment","n":2,"label":"after org.delegation","reading":244}
+{"t":3213,"type":"look","target":"Errors","glance":2}
+{"t":3233,"type":"act","control":"Errors","role":"link"}
+{"t":4155,"type":"moment","n":3,"label":"after Errors","reading":250}
+{"t":4161,"type":"look","target":"^Errors","glance":1}
+{"t":4163,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":137,"reason":""}
+{"type":"metrics","screen_only.actions":3,"screen_only.looks":4,"screen_only.steers":0,"screen_only.time_to_act_steps.max":1,"glance_cost.median":1,"glance_cost.p95":2,"layout_shift.per_minute":0,"reading_load.max":250,"reading_load.median":227.5,"keyboard.actions":137}

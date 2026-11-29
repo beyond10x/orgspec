@@ -1,0 +1,11 @@
+{"type":"header","scenario":"kpi-catalogue@768x1024/dark","task":"kpi-catalogue","goal":"Find the KPI catalogue.","anchor":false,"viewport":"768x1024","theme":"dark","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":311,"type":"start","path":"/orgspec/"}
+{"t":1104,"type":"moment","n":0,"label":"start","reading":155}
+{"t":1259,"type":"steer","control":"Toggle navigation bar"}
+{"t":1263,"type":"look","target":"KPIs","glance":2}
+{"t":1281,"type":"act","control":"KPIs","role":"link"}
+{"t":2396,"type":"moment","n":1,"label":"after KPIs","reading":205}
+{"t":2405,"type":"look","target":"KPI catalogue","glance":1}
+{"t":2405,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":13,"reason":""}
+{"type":"metrics","screen_only.actions":2,"screen_only.looks":3,"screen_only.steers":1,"screen_only.time_to_act_steps.max":2,"glance_cost.median":1.5,"glance_cost.p95":2,"layout_shift.per_minute":0,"reading_load.max":205,"reading_load.median":180,"keyboard.actions":13}

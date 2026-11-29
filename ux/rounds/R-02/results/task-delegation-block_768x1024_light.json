@@ -1,0 +1,85 @@
+{
+ "kind": "task",
+ "id": "delegation-block@768x1024/light",
+ "gating": false,
+ "failures": [
+  {
+   "task": "delegation-block",
+   "viewport": "768x1024",
+   "theme": "light",
+   "gate": "always-visible",
+   "detail": "theme-toggle@task: missing"
+  }
+ ],
+ "metrics": {
+  "screen_only.actions": 4,
+  "screen_only.looks": 5,
+  "screen_only.steers": 1,
+  "screen_only.time_to_act_steps.max": 2,
+  "glance_cost.median": 1,
+  "glance_cost.p95": 1,
+  "layout_shift.per_minute": 0,
+  "reading_load.max": 177,
+  "reading_load.median": 163.5,
+  "keyboard.actions": 38,
+  "external_requests": 0
+ },
+ "info": {
+  "task": "delegation-block",
+  "anchor": false,
+  "viewport": "768x1024",
+  "theme": "light",
+  "completed": true,
+  "reason": "",
+  "keyboard": {
+   "completed": true,
+   "keys": 38,
+   "reason": ""
+  },
+  "moments": [
+   {
+    "n": 0,
+    "label": "start",
+    "path": "/orgspec/",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 155,
+    "shot": "moments/delegation-block_768x1024_light/00.jpg"
+   },
+   {
+    "n": 1,
+    "label": "after Building blocks",
+    "path": "/orgspec/docs/blocks",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 152,
+    "shot": "moments/delegation-block_768x1024_light/01.jpg"
+   },
+   {
+    "n": 2,
+    "label": "after org.delegation",
+    "path": "/orgspec/docs/blocks/4-authority/delegation",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 1,
+    "reading": 177,
+    "shot": "moments/delegation-block_768x1024_light/02.jpg"
+   },
+   {
+    "n": 3,
+    "label": "after Errors",
+    "path": "/orgspec/docs/blocks/4-authority/delegation",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 172,
+    "shot": "moments/delegation-block_768x1024_light/03.jpg"
+   }
+  ],
+  "shift": 0
+ },
+ "known": [],
+ "unknown": []
+}

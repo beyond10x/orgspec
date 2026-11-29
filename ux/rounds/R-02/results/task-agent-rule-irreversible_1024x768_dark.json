@@ -1,0 +1,77 @@
+{
+ "kind": "task",
+ "id": "agent-rule-irreversible@1024x768/dark",
+ "gating": false,
+ "failures": [],
+ "metrics": {
+  "screen_only.actions": 2,
+  "screen_only.looks": 4,
+  "screen_only.steers": 0,
+  "screen_only.time_to_act_steps.max": 2,
+  "glance_cost.median": 1,
+  "glance_cost.p95": 3,
+  "layout_shift.per_minute": 0,
+  "reading_load.max": 192,
+  "reading_load.median": 166,
+  "keyboard.actions": 53,
+  "external_requests": 0
+ },
+ "info": {
+  "task": "agent-rule-irreversible",
+  "anchor": true,
+  "viewport": "1024x768",
+  "theme": "dark",
+  "completed": true,
+  "reason": "",
+  "keyboard": {
+   "completed": true,
+   "keys": 53,
+   "reason": ""
+  },
+  "moments": [
+   {
+    "n": 0,
+    "label": "start",
+    "path": "/orgspec/",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 92,
+    "shot": "moments/agent-rule-irreversible_1024x768_dark/00.jpg"
+   },
+   {
+    "n": 1,
+    "label": "after Organization types",
+    "path": "/orgspec/docs/types",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 192,
+    "shot": "moments/agent-rule-irreversible_1024x768_dark/01.jpg"
+   },
+   {
+    "n": 2,
+    "label": "after agent-operated",
+    "path": "/orgspec/docs/types/agent-operated",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 150,
+    "shot": "moments/agent-rule-irreversible_1024x768_dark/02.jpg"
+   },
+   {
+    "n": 3,
+    "label": "truth in view",
+    "path": "/orgspec/docs/types/agent-operated",
+    "glance": 0,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 182,
+    "shot": "moments/agent-rule-irreversible_1024x768_dark/03.jpg"
+   }
+  ],
+  "shift": 0
+ },
+ "known": [],
+ "unknown": []
+}

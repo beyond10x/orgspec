@@ -1,0 +1,15 @@
+{"type":"header","scenario":"agent-rule-irreversible@390x844/light","task":"agent-rule-irreversible","goal":"Find what the rule agent_not_delegated_irreversible refuses.","anchor":true,"viewport":"390x844","theme":"light","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":326,"type":"start","path":"/orgspec/"}
+{"t":1115,"type":"moment","n":0,"label":"start","reading":68}
+{"t":1120,"type":"look","target":"Organization types","glance":1}
+{"t":1136,"type":"act","control":"Organization types","role":"link"}
+{"t":2065,"type":"moment","n":1,"label":"after Organization types","reading":103}
+{"t":2069,"type":"look","target":"agent-operated","glance":1}
+{"t":2083,"type":"act","control":"agent-operated","role":"link"}
+{"t":2989,"type":"moment","n":2,"label":"after agent-operated","reading":76}
+{"t":3007,"type":"scroll","target":"agent_not_delegated_irreversible — No delegation passes an irreversible decision class"}
+{"t":3049,"type":"look","target":"agent_not_delegated_irreversible — No delegation passes an irreversible decision class","glance":3,"scrolls":1}
+{"t":3821,"type":"moment","n":3,"label":"truth in view","reading":105}
+{"t":3822,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":18,"reason":""}
+{"type":"metrics","screen_only.actions":2,"screen_only.looks":4,"screen_only.steers":0,"screen_only.time_to_act_steps.max":2,"glance_cost.median":1,"glance_cost.p95":3,"layout_shift.per_minute":0,"reading_load.max":105,"reading_load.median":89.5,"keyboard.actions":18}

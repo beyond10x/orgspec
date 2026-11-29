@@ -1,0 +1,19 @@
+{"type":"header","scenario":"studio-experiment-wait@1024x768/light","task":"studio-experiment-wait","goal":"Run the studio decision experiment and read the wait of its baseline variant.","anchor":false,"viewport":"1024x768","theme":"light","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":407,"type":"start","path":"/orgspec/"}
+{"t":1202,"type":"moment","n":0,"label":"start","reading":92}
+{"t":1208,"type":"look","target":"Example designs","glance":1}
+{"t":1230,"type":"act","control":"Example designs","role":"link"}
+{"t":2252,"type":"moment","n":1,"label":"after Example designs","reading":197}
+{"t":2262,"type":"look","target":"run the studio experiment","glance":1}
+{"t":2281,"type":"act","control":"run the studio experiment","role":"link"}
+{"t":3253,"type":"moment","n":2,"label":"after run the studio experiment","reading":141}
+{"t":3271,"type":"scroll","target":"Run experiment"}
+{"t":3296,"type":"look","target":"Run experiment","glance":3,"scrolls":1}
+{"t":3305,"type":"act","control":"Run experiment","role":"button"}
+{"t":5002,"type":"moment","n":3,"label":"after Run experiment","reading":150}
+{"t":5015,"type":"scroll","target":"\\(baseline\\)$"}
+{"t":5047,"type":"look","target":"\\(baseline\\)$","glance":3,"scrolls":1}
+{"t":5832,"type":"moment","n":4,"label":"truth in view","reading":168}
+{"t":5833,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":76,"reason":""}
+{"type":"metrics","screen_only.actions":3,"screen_only.looks":6,"screen_only.steers":0,"screen_only.time_to_act_steps.max":2,"glance_cost.median":2,"glance_cost.p95":3,"layout_shift.per_minute":0,"reading_load.max":197,"reading_load.median":150,"keyboard.actions":76}
