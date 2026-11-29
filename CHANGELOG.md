@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-29
+
 - `orgspec render <design.yaml>... --out <dir>` draws designs kept anywhere into a static site
   (G46): one page per design with its parts and links as an inline SVG graph in a fixed layout
   (unit tree, positions beside their unit, then roles, decisions, offerings, other parts),
