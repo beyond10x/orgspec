@@ -1,0 +1,29 @@
+format: orgspec-organization/1
+organization: broken-platform_serves_internal_service
+type: product-company
+origin: invented
+summary: "Valid except for a platform team that serves no internal service."
+
+parts:
+  shop:   { block: organization, form: company }
+  owners: { block: unit, nature: governing, in: shop }
+  floor:  { block: unit, nature: line, basis: function, in: shop }
+  lead:   { block: position, in: floor }
+  hand:   { block: position, in: floor, seats: 3 }
+  goods:  { block: offering, audience: external }
+  buyers: { block: relationship, tie: customer }
+  spend:  { block: decision_class }
+  tools:  { block: unit, kind: platform, in: shop }
+  smith:  { block: position, in: tools, seats: 2 }
+  ship:   { block: decision_class, kind: release }
+
+links:
+  - { from: hand,   to: lead,   carries: reports_to }
+  - { from: lead,   to: owners, carries: reports_to }
+  - { from: smith,  to: lead,   carries: reports_to }
+  - { from: lead,   to: goods,  carries: accountable }
+  - { from: buyers, to: goods,  carries: demand }
+  - { from: owners, to: spend,  carries: decides, mode: consent }
+  - { from: lead,   to: ship,   carries: decides, mode: sole }
+
+border: [lead]
