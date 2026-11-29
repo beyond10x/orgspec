@@ -2,27 +2,6 @@
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-11-29
-
-- Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,
-  with a budget and a period that ends; opened, re-budgeted while open, and delivered or
-  stopped. Three KPIs in the catalogue.
-- Block `capacity` (`org.capacity`, layer 7): the hours a position's holders have for a period
-  and their allocations to an initiative or to running work. An allocation whose stated running
-  total is above the capacity's hours is refused (`OverAllocated`). Three KPIs in the catalogue.
-- `org.change`: a move names the initiative that carries it and the capacity it needs, with the
-  hours (`initiative_id`, `capacity_id`, `needs_hours` on `ListMove`, the move, `MoveListed`
-  and the `Moves` view). The KPI `change_moves_carried_share` reads them.
-- Selector key `border: true|false`: picks the parts the design's `border` lists, or those it
-  does not. It works in every selector, `forbid` and `value` included.
-- Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
-  `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
-  `role_kind`.
-- A design lists dated `exceptions` from rules of its types (`rule`, `subject`, `reason`,
-  `expires`). A violation an unexpired exception covers is excepted: listed, not gated, and
-  counted in the summary line and under `excepted` in `--json`. An expired exception counts as
-  none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
-  part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
 - `defaults` take `direction: in`: the default adds a link from the part matching `from` into
   each selected part that has no such link ending there. `direction: out` stays the default and
   names the other end under `to`.
@@ -62,6 +41,28 @@
   the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
   pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
   `NotTheNextHolder`); view `UnacknowledgedHandovers`.
+
+## [0.3.0] - 2026-11-29
+
+- Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,
+  with a budget and a period that ends; opened, re-budgeted while open, and delivered or
+  stopped. Three KPIs in the catalogue.
+- Block `capacity` (`org.capacity`, layer 7): the hours a position's holders have for a period
+  and their allocations to an initiative or to running work. An allocation whose stated running
+  total is above the capacity's hours is refused (`OverAllocated`). Three KPIs in the catalogue.
+- `org.change`: a move names the initiative that carries it and the capacity it needs, with the
+  hours (`initiative_id`, `capacity_id`, `needs_hours` on `ListMove`, the move, `MoveListed`
+  and the `Moves` view). The KPI `change_moves_carried_share` reads them.
+- Selector key `border: true|false`: picks the parts the design's `border` lists, or those it
+  does not. It works in every selector, `forbid` and `value` included.
+- Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
+  `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
+  `role_kind`.
+- A design lists dated `exceptions` from rules of its types (`rule`, `subject`, `reason`,
+  `expires`). A violation an unexpired exception covers is excepted: listed, not gated, and
+  counted in the summary line and under `excepted` in `--json`. An expired exception counts as
+  none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
+  part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
 - `orgspec change --accept <file>`: orders the moves of a design that already breaks rules. The
   file is the JSON `orgspec check --json` prints for the first design; a violation is matched
   by rule and subject. No step may add a violation beyond the accepted ones, and an accepted
@@ -76,7 +77,6 @@
   readings of earlier versions differ. A holder kind without a profile, or seats outside 1 to
   100, is refused by name (exit 2). The example pages keep one seat that is always present
   and never wrong.
->>>>>>> c7b4c98fa61e8bc4034195a4b8d7cb8d0f9900ec
 
 ## [0.2.0] - 2026-11-29
 
