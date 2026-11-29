@@ -57,6 +57,7 @@ const BROKEN: &[(&str, &[&str])] = &[
     ),
     ("unknown_assignment", &["board", "oven_room"]),
     ("unknown_exception", &["head", "head"]),
+    ("kpi_without_owner", &["bakery"]),
 ];
 
 #[test]

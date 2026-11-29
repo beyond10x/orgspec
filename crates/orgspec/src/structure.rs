@@ -7,6 +7,8 @@ use crate::check::Violation;
 use crate::design::{Link, Model, Part, names};
 use crate::graph;
 use crate::node::Node;
+use crate::rules;
+use crate::types::{self, Kpi, TypeDoc};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The id of every structural rule: the rules of `design/building-blocks.md`, then the checks
@@ -40,6 +42,7 @@ pub const RULES: &[&str] = &[
     "unknown_reference",
     "unknown_assignment",
     "unknown_exception",
+    "kpi_without_owner",
 ];
 
 struct Out(Vec<Violation>);
@@ -84,6 +87,7 @@ pub fn check(m: &Model) -> Vec<Violation> {
     unreachable(m, &mut out);
     assigned(m, &mut out);
     excepting(m, &mut out);
+    owned(m, &mut out);
     out.0
 }
 
@@ -574,6 +578,42 @@ fn excepting(m: &Model, out: &mut Out) {
                 exception.rule
             );
             out.add("unknown_exception", &exception.subject, message);
+        }
+    }
+}
+
+/// For every KPI of the design's types that names an owner: the type, the KPI, and the positions
+/// its owner selector picks, in the order of the design.
+pub fn kpi_owners<'a>(m: &Model<'a>) -> Vec<(&'a TypeDoc, &'a Kpi, Vec<String>)> {
+    m.set
+        .types
+        .iter()
+        .flat_map(|t| t.kpis.iter().map(move |kpi| (t, kpi)))
+        .filter_map(|(t, kpi)| {
+            let owner = kpi.owner.as_ref()?;
+            let positions = m
+                .design
+                .parts
+                .iter()
+                .filter(|p| p.block() == Some("position") && rules::matches(m, owner, p))
+                .map(|p| p.name.clone())
+                .collect();
+            Some((t, kpi, positions))
+        })
+        .collect()
+}
+
+/// The owner of every KPI that names one selects at least one position of the design.
+fn owned(m: &Model, out: &mut Out) {
+    for (owner_type, kpi, positions) in kpi_owners(m) {
+        if positions.is_empty() {
+            let message = format!(
+                "the KPI `{}` of type `{}` names its owner {}, and no position matches",
+                kpi.id,
+                owner_type.name,
+                types::selector_text(kpi.owner.as_ref())
+            );
+            out.add("kpi_without_owner", &m.design.organization, message);
         }
     }
 }

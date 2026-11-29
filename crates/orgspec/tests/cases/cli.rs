@@ -216,6 +216,7 @@ fn check_json_prints_one_object_per_file() {
             "links",
             "measures",
             "organization",
+            "owners",
             "parts",
             "refusals",
             "types",
@@ -229,6 +230,7 @@ fn check_json_prints_one_object_per_file() {
     assert_eq!(first["types"], serde_json::json!(["base", "stewarded"]));
     assert_eq!((&first["parts"], &first["links"]), (&11.into(), &8.into()));
     assert_eq!(first["valid"], true);
+    assert_eq!(first["owners"], serde_json::json!({}));
     assert_eq!(first["violations"], serde_json::json!([]));
     assert_eq!(
         first["defaults"],

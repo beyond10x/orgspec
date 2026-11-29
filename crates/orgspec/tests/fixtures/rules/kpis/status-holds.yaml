@@ -1,0 +1,37 @@
+format: orgspec-type/1
+type: staged
+origin: invented
+summary: KPIs at three stages, one with a baseline not measured yet. KPI keys status, since and baseline unmeasured.
+kpis:
+  - id: loans_per_day
+    summary: Loans per day of the lending desk; its baseline is not measured yet.
+    block: offering
+    measures: quality
+    unit: loans
+    direction: higher
+    baseline: unmeasured
+    status: draft
+    since: 2026-11-02
+  - id: returns_late_share
+    summary: Share of returns made after their day, reported and enforced from a later day.
+    block: offering
+    measures: quality
+    unit: share
+    direction: lower
+    baseline: 0.2
+    tolerance: 0.05
+    status: report
+    since: 2026-10-01
+    mode: enforce
+    enforce_from: 2027-01-01
+  - id: loans_by_hand_share
+    summary: Share of loans made at the counter, enforced since the day it was enforced from.
+    block: offering
+    measures: quality
+    unit: share
+    direction: lower
+    baseline: 0.5
+    status: enforce
+    since: 2026-11-15
+    mode: enforce
+    enforce_from: 2026-11-15
