@@ -188,6 +188,10 @@ A value may be a list, meaning any of them. An empty selector matches every part
 - `depth`: no chain of `reports_to` is longer than `max`.
 - `value`: for each part matching `each`, the field or attribute `field` lies in `min`..`max`
   or is one of `one_of`.
+- `chain`: for each part matching `each`, every chain of links carrying `carries` that starts
+  there ends at a part matching `ends`. A chain ends at a part with no such link of its own. A
+  chain that reaches a cycle has no end and is a violation. A part with no such link starts no
+  chain; a `links` rule with `min: 1` requires one.
 
 A rule form that cannot be written with these is a reason to add a form here, in public, in
 neutral words. It is never a reason for a private escape hatch.

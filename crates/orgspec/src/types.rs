@@ -360,6 +360,11 @@ pub enum Form {
         limits: Limits,
         required: bool,
     },
+    Chain {
+        each: Selector,
+        carries: Vec<String>,
+        ends: Selector,
+    },
 }
 
 impl Form {
@@ -375,6 +380,7 @@ impl Form {
             Form::Span { .. } => "span",
             Form::Depth { .. } => "depth",
             Form::Value { .. } => "value",
+            Form::Chain { .. } => "chain",
         }
     }
 
@@ -389,6 +395,7 @@ impl Form {
             "span" => &["each", "max", "count"],
             "depth" => &["max"],
             "value" => &["each", "field", "min", "max", "one_of", "required"],
+            "chain" => &["each", "carries", "ends"],
             _ => return None,
         };
         Some(keys)
@@ -402,6 +409,7 @@ impl Form {
             Form::Separate { to, .. } => to.iter().collect(),
             Form::Span { each, .. } => each.iter().collect(),
             Form::Value { each, .. } => vec![each],
+            Form::Chain { each, ends, .. } => vec![each, ends],
             Form::Restate | Form::Unknown | Form::Within { .. } | Form::Depth { .. } => vec![],
         }
     }
@@ -411,7 +419,8 @@ impl Form {
             Form::Links { carries, .. }
             | Form::Forbid { carries, .. }
             | Form::Separate { carries, .. }
-            | Form::Within { carries, .. } => carries,
+            | Form::Within { carries, .. }
+            | Form::Chain { carries, .. } => carries,
             _ => &[],
         }
     }
@@ -776,6 +785,13 @@ impl Reader<'_> {
             },
             "depth" => Form::Depth {
                 max: count(node, "max", at)?.ok_or_else(|| format!("{at}: missing key `max`"))?,
+            },
+            "chain" => Form::Chain {
+                each: self
+                    .optional_selector(node, "each", at, &id)?
+                    .unwrap_or_default(),
+                carries: carries(1)?,
+                ends: self.selector(need(node, "ends", at)?, &format!("{at}.ends"), &id, false)?,
             },
             _ => {
                 let bound = |key: &str| -> Result<Option<Node>, String> {

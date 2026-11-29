@@ -6,6 +6,13 @@ use super::common::{design, type_doc, violated, yaml_files};
 /// that breaks it.
 const FORMS: &[(&str, &[(&str, &str)])] = &[
     (
+        "chain",
+        &[
+            ("escalation_ends_at_human", "mender"),
+            ("escalation_ends_at_human", "sorter"),
+        ],
+    ),
+    (
         "parts",
         &[
             ("line_unit_staffed", "stacks"),
@@ -97,6 +104,28 @@ fn the_messages_say_what_was_counted() {
     assert!(depth.contains("has 3 links"), "{depth}");
     let value = message("rules/designs/value-breaks.yaml", "agent_share_bounded");
     assert_eq!(value, "`agent_share: 0.9` is above max 0.75");
+    let chain = |subject: &str| {
+        let report = design("rules/designs/chain-breaks.yaml");
+        let found = report.violations.iter().find(|v| v.subject == subject);
+        found.unwrap_or_else(|| panic!("{subject}")).message.clone()
+    };
+    assert_eq!(
+        chain("sorter"),
+        "a chain of `escalates` ends at `checker`, which matches no {block: position, held_by: human}"
+    );
+}
+
+#[test]
+fn a_chain_that_closes_a_cycle_has_no_end() {
+    use orgspec::graph::graph;
+    use orgspec::rules::chain_ends;
+    let g = graph([("a", "b"), ("b", "c"), ("c", "b"), ("d", "e")]);
+    assert_eq!(
+        chain_ends(&g, "a"),
+        Err(vec!["b".to_string(), "c".to_string()])
+    );
+    assert_eq!(chain_ends(&g, "d"), Ok(vec!["e".to_string()]));
+    assert_eq!(chain_ends(&g, "e"), Ok(vec![]));
 }
 
 #[test]
@@ -142,7 +171,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 15);
+    assert_eq!(checked, 16);
 }
 
 #[test]
