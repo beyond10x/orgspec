@@ -1,0 +1,24 @@
+---
+format: aep.planning-md/3
+id: story:selector-border
+kind: story
+status: draft
+title: Selector key border
+summary: 'G3: Select parts by whether the design''s border lists them.'
+tags:
+- G3
+- gaps-2026-11-29
+relations:
+- decomposes: epic:gaps-first-private-description
+revision: 1
+---
+## Outcome
+
+Stated in `design/organization-types.md:347` (G3, § "Gaps found by a first private type"). That text is the outcome; it is not repeated here.
+Wanted beyond that text: the key is usable in `forbid` and `value`.
+
+## Acceptance
+
+- `design/organization-types.md` documents the addition, and the gap leaves § "Gaps found by a first private type".
+- A fixture pair under `crates/orgspec/tests/fixtures/rules/` holds it and breaks it, and the integration test names both.
+- `task check` passes.
