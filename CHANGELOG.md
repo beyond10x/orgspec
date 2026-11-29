@@ -21,6 +21,11 @@
   counted in the summary line and under `excepted` in `--json`. An expired exception counts as
   none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
   part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+- `orgspec change --accept <file>`: orders the moves of a design that already breaks rules. The
+  file is the JSON `orgspec check --json` prints for the first design; a violation is matched
+  by rule and subject. No step may add a violation beyond the accepted ones, and an accepted
+  violation a step took away may not come back; the step that adds one is named. An order lists
+  the accepted violations the last design keeps (`kept:`, `kept` in `--json`).
 
 ## [0.2.0] - 2026-11-29
 

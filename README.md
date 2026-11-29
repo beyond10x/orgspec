@@ -62,7 +62,10 @@ The first two commands exit 0. The last exits 1 and names the rule
   [Example designs](https://beyond10x.github.io/orgspec/docs/organizations)
 - **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`.
   `orgspec change` prints the moves between two revisions of a design in an order in which
-  every intermediate design passes the check, or names the rule that blocks it.
+  every intermediate design passes the check, or names the rule that blocks it. With
+  `--accept accepted.json` (the output of `orgspec check --json` for the first design) the
+  designs may keep the violations the first design already has, and a step that adds one
+  beyond them is named.
   `orgspec simulate` runs the decision-queue model of the example pages on two or more designs
   under one load and prints one column per design, one row per KPI. `--decision <class>` picks
   the route, `--requests-per-day`, `--handling-minutes`, `--days` and `--seed` set the load,

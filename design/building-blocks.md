@@ -485,6 +485,34 @@ itself is named the same way. Moving accountability for a subject from one posit
 has no order: the removal first breaks `subject_without_accountable`, the addition first
 `subject_with_two_accountables`.
 
+A design in use often breaks a rule on purpose. `--accept <file>` names the violations the
+change carries along:
+
+- The file is what `orgspec check --json` prints for the first design:
+  `orgspec check --json from.yaml > accepted.json`. Read are the objects whose `organization`
+  is the design's, and of each entry of their `violations` only `rule` and `subject`. A file
+  written by hand needs no more:
+  `[{"organization": "kiosk", "violations": [{"rule": "subject_without_accountable",
+  "subject": "tea"}]}]`. A file that is no such JSON, or names no object of the design's
+  organization, exits 2.
+- A violation is accepted when an entry names its rule and its subject. Its message does not
+  count, so a forum whose interval changes from `52w` to `26w` still breaks the accepted
+  `forum_meets_weekly` of that forum.
+- The first design may break the accepted violations and no other; an accepted violation it
+  does not break is dropped. Every later design, the last included, may break only the accepted
+  violations the design before it broke. An accepted violation a step took away does not come
+  back: the accepted set only shrinks along the order.
+- A step that breaks a rule beyond them blocks and is named as without `--accept`
+  (`blocked: <rule> <subject> <message>; by move <n>: <move>`). An order prints, after the
+  steps, one line `kept: <rule> <subject> <message>` for each accepted violation the last
+  design still breaks, and the summary says how many were accepted and how many are kept.
+  `--json` adds `accepted` (the number read, null without `--accept`) and, for an order,
+  `kept`.
+- Exceptions work beside it: the check of every design takes out what an unexpired exception
+  covers on the day of `--today` first, and only the rest is held to the accepted violations.
+  A file written on one day lists no violation an exception covered then; when that exception
+  expires before the day of the change, its violation is not accepted.
+
 Measured 2026-11-29 on the largest example, `organizations/notes-company.yaml` (30 parts, 33
 links), debug build: a reorganization of 21 moves in 12 steps
 (`crates/orgspec/tests/fixtures/change/examples/notes-company-reorganized.yaml`) took 14 checks
