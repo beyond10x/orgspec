@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
 - `defaults` take `direction: in`: the default adds a link from the part matching `from` into
   each selected part that has no such link ending there. `direction: out` stays the default and
   names the other end under `to`.
