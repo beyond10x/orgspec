@@ -26,6 +26,8 @@ mdx:
 - `org.shared.SkillId`
 - `org.shared.ProficiencyId`
 - `org.shared.RequirementId`
+- `org.shared.RotationId`
+- `org.shared.HandoverId`
 - `org.shared.DecisionClassId`
 - `org.shared.DecisionRightId`
 - `org.shared.DecisionId`
@@ -33,9 +35,11 @@ mdx:
 - `org.shared.PolicyId`
 - `org.shared.WaiverId`
 - `org.shared.GrantId`
+- `org.shared.SignOffId`
 - `org.shared.OfferingId`
 - `org.shared.RelationshipId`
 - `org.shared.EngagementId`
+- `org.shared.RelationshipScopeId`
 - `org.shared.GoalId`
 - `org.shared.KeyResultId`
 - `org.shared.InitiativeId`

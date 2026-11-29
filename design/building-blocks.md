@@ -126,14 +126,20 @@ Each line: the block and what it is from first principles.
 - `membership`: a party belongs to an organization on a basis (employed, contracted, volunteer,
   owner, operated agent, seconded). Invited, active, suspended, ended.
 - `assignment`: a member holds a position, with a share of its time and a period. An agent's
-  assignment names the position that answers for it.
+  assignment names the position that answers for it. A rotation passes one position among a
+  pool of members, one period each, in the order the pool lists them; each change of holder is
+  a handover that the next holder, and only that member, acknowledges. The handovers not yet
+  acknowledged are a view (`UnacknowledgedHandovers`).
 - `competence`: a skill, the level a party has it at, and the level a role requires.
 
 ### 4 authority
 
 - `decision`: a class of decisions (spend, hire, price, release), the right to take it (who,
   in which unit's scope, in which mode: sole, advice, consent, majority, unanimous), and the
-  record of a decision taken: the options, the one chosen, who decided, what it supersedes.
+  record of a decision taken: the options, the one chosen, who decided, what it supersedes. A
+  right may name an approver: a decision taken under it waits for a sign-off (pending, approved
+  or declined), and an approval or a refusal by any other position is refused
+  (`NotTheApprover`).
 - `delegation`: a position passes a decision class to another position, with a limit and an
   end. A delegation never exceeds what the delegating position holds.
 - `policy`: a statement that binds a scope: a rule, a principle or a standard. Adopted by a
@@ -151,6 +157,9 @@ Each line: the block and what it is from first principles.
   product, a service, a programme.
 - `relationship`: a party outside the organization and the kind of tie: customer, supplier,
   partner, regulator, funder, beneficiary. An engagement says which offering the party takes.
+  A scope limits one assignment, one decision right or one policy to one relationship: a seller
+  for one customer, a price right for one customer, payment terms for one supplier. The three
+  lie in lower layers, so the relationship holds the scope.
 
 ### 6 direction
 
@@ -369,7 +378,8 @@ border: [lead]
 - What a link carries: `reports_to`, `answers_to`, `accountable`, `responsible`, `consulted`,
   `informed`, `decides`, `delegates`, `settles`, `demand`, `serves`, `hands_off`, `escalates`,
   `funds`, and the links the design's type adds.
-- Other fields of a link: `scope` (the unit a decision right is limited to), `class` (the
+- Other fields of a link: `scope` (the unit or the relationship part a decision right is
+  limited to), `class` (the
   decision class a delegation passes), `limit` (an amount), `mode` (`sole`, `advice`, `consent`,
   `majority`, `unanimous`), `after` (a duration) and `via` (the channel part it runs through).
 - `reports_to` ends at a position or at a unit: a lead reports to a board.
@@ -391,7 +401,7 @@ brackets is a reference to another part of that block.
 - `role`: `purpose`, `expects`
 - `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`
 - `decision_class`: `reversible`, `impact` (low, medium, high, critical)
-- `policy`: `category` (rule, principle, standard), `scope` [organization, unit]
+- `policy`: `category` (rule, principle, standard), `scope` [organization, unit, relationship]
 - `offering`: `audience` (internal, external)
 - `relationship`: `tie` (customer, supplier, partner, regulator, funder, beneficiary)
 - `goal`: `by`, `parent` [goal], `measure`
@@ -452,7 +462,8 @@ Structural rules of every design, whatever its type:
   names the part. An organization part is exempt, and so is a forum that convenes a part: it is
   reached through what it convenes, whether or not it settles a class.
 - `unknown_assignment`: with an assignments document (`orgspec check --assignments`), an
-  assignment names no position part. See `design/organization-types.md` § "Assignments".
+  assignment names no position part, or its `scope` names no relationship part. See
+  `design/organization-types.md` § "Assignments".
 - `unknown_exception`: an exception names no rule of the design's types (a structural rule is
   none), or its `subject` names no part, no link and not the organization. See
   `design/organization-types.md` § "Exceptions".
@@ -500,6 +511,34 @@ itself is named the same way. Moving accountability for a subject from one posit
 has no order: the removal first breaks `subject_without_accountable`, the addition first
 `subject_with_two_accountables`.
 
+A design in use often breaks a rule on purpose. `--accept <file>` names the violations the
+change carries along:
+
+- The file is what `orgspec check --json` prints for the first design:
+  `orgspec check --json from.yaml > accepted.json`. Read are the objects whose `organization`
+  is the design's, and of each entry of their `violations` only `rule` and `subject`. A file
+  written by hand needs no more:
+  `[{"organization": "kiosk", "violations": [{"rule": "subject_without_accountable",
+  "subject": "tea"}]}]`. A file that is no such JSON, or names no object of the design's
+  organization, exits 2.
+- A violation is accepted when an entry names its rule and its subject. Its message does not
+  count, so a forum whose interval changes from `52w` to `26w` still breaks the accepted
+  `forum_meets_weekly` of that forum.
+- The first design may break the accepted violations and no other; an accepted violation it
+  does not break is dropped. Every later design, the last included, may break only the accepted
+  violations the design before it broke. An accepted violation a step took away does not come
+  back: the accepted set only shrinks along the order.
+- A step that breaks a rule beyond them blocks and is named as without `--accept`
+  (`blocked: <rule> <subject> <message>; by move <n>: <move>`). An order prints, after the
+  steps, one line `kept: <rule> <subject> <message>` for each accepted violation the last
+  design still breaks, and the summary says how many were accepted and how many are kept.
+  `--json` adds `accepted` (the number read, null without `--accept`) and, for an order,
+  `kept`.
+- Exceptions work beside it: the check of every design takes out what an unexpired exception
+  covers on the day of `--today` first, and only the rest is held to the accepted violations.
+  A file written on one day lists no violation an exception covered then; when that exception
+  expires before the day of the change, its violation is not accepted.
+
 Measured 2026-11-29 on the largest example, `organizations/notes-company.yaml` (30 parts, 33
 links), debug build: a reorganization of 21 moves in 12 steps
 (`crates/orgspec/tests/fixtures/change/examples/notes-company-reorganized.yaml`) took 14 checks
@@ -531,6 +570,39 @@ delegation's limit, a forum's cadence, an escalation's time limit, the unit a po
 
 Limit: a simulation scores waiting, load, cost and reach. It does not score whether a decision
 was right.
+
+### The decision-queue model
+
+`crates/orgspec-sim` runs one decision route: requests of one class arrive at seeded minutes of
+each day, wait for the next meeting of the forum that settles the class, if one does, and are
+decided by the deciding part. `orgspec simulate` reads from that part:
+
+- `seats`: each seat decides one request at a time, and the seats decide in parallel. Without
+  `seats`, one seat; 1 to 100.
+- `held_by`: the behaviour profile of the holder kind. Without `held_by`, and for a deciding
+  unit, `human`. A holder kind without a profile is refused by name.
+
+The default profiles are one constant each, `orgspec_sim::Profile::{HUMAN, AGENT, MIXED}`.
+They are stated defaults, not measurements:
+
+| `held_by` | handling time               | wrong decisions | hours          |
+| --------- | --------------------------- | --------------- | -------------- |
+| `human`   | 100 % of `handling_minutes` | 50 in 1000      | 8 from 09:00   |
+| `agent`   | 25 %                        | 100 in 1000     | 24             |
+| `mixed`   | 50 %                        | 20 in 1000      | 12 from 07:00  |
+
+- Handling time is rounded up to whole minutes. A seat starts work only inside its hours; work
+  stops when they end and resumes when they begin again.
+- A wrong decision is found when it is taken. The request goes back into the queue at that
+  minute (on a forum route it waits for the next meeting), is decided again, and counts under
+  `reworked`. Its latency runs from its first arrival. Wrong decisions fall at fixed places,
+  not by a draw: of every 1000 decisions of a run, the profile's share. So the arrivals and
+  the readings depend on the load and the seed only, and two designs that differ in staffing
+  see the same requests.
+- Not read yet: `agent_share` (a `mixed` position takes the mixed profile on every seat), the
+  `mode` of the decision (every seat decides alone), and a profile document that overrides the
+  defaults. The example pages run one seat that is always present and never wrong
+  (`Profile::ALWAYS_PRESENT`).
 
 ## KPIs per block
 
@@ -596,12 +668,16 @@ file, with the code ESS printed and what was taken instead.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
   So a unit under a parent of another organization, a position whose role and unit belong to
   two organizations, and a change between revisions of two designs are not refused.
+- An entity keyed by the identifier of another entity is read through that identifier by no
+  command (`ESS-COMMAND-004`): a sign-off of a decision has an identity of its own, and that a
+  decision has at most one sign-off is not held.
 - A view filters on no union and on no optional parameter (`ESS-VIEW-002`, `ESS-SYNTH-005`), and
   a filter on an optional field is not answered while a row leaves it absent (`ESS-CF-TARGET`):
   the views publish such a field and the reader filters.
 - No element of a list at a stored index, no time plus duration, no order on durations
   (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level, the cadence of a forum and
-  the review interval of a grant are stored and not held.
+  the review interval of a grant are stored and not held, and neither are the length of a turn
+  of a rotation and which member of its pool is next.
 - Some rules validate and get no synthesized scenario (`ESS-SYNTH-001`, `-003`, `-004`, `-008`):
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under

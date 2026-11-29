@@ -6,6 +6,7 @@
 //!   revisions of one design, `apply(a, diff(a, b))` is `b` by [`same`].
 //! - [`steps`] puts the moves that pass only together into one step.
 //! - [`plan`] searches an order of the steps, depth first, and runs at most `bound` checks.
+//!   [`plan_accepting`] searches one in which the designs may break [`accepted`] violations.
 //!
 //! A part is the same part when it has the same name; a renamed part is removed and added. A
 //! link is the same link when every field is the same; a link whose target alone changed is
@@ -691,12 +692,15 @@ pub enum End {
 #[derive(Debug)]
 pub enum Plan {
     /// An order: the steps, each the indexes of its moves, such that every design after a step
-    /// passes the check.
+    /// passes the check but for accepted violations. `kept`: the accepted violations the last
+    /// design still breaks.
     Ordered {
         steps: Vec<Vec<usize>>,
         checks: usize,
+        kept: Vec<Violation>,
     },
-    /// The first or the last design breaks a rule itself, so no order passes.
+    /// The first or the last design breaks a rule itself beyond the accepted violations, so no
+    /// order passes. `violations` are those beyond the accepted ones.
     Broken {
         end: End,
         violations: Vec<Violation>,
@@ -722,6 +726,60 @@ impl Plan {
     }
 }
 
+/// Accepted violations, each as its rule and its subject. A violation is accepted when one
+/// entry names its rule and its subject; its message does not count.
+pub type Accepted = BTreeSet<(String, String)>;
+
+fn key(violation: &Violation) -> (String, String) {
+    (violation.rule.clone(), violation.subject.clone())
+}
+
+/// Reads a file of accepted violations for the design of `organization`: the JSON
+/// `orgspec check --json` prints, one array of objects, or one such object. Every object whose
+/// `organization` is `organization` adds the `rule` and `subject` of each entry of its
+/// `violations`; other keys are not read. Fails when the text is no such JSON or no object
+/// names the organization.
+pub fn accepted(text: &str, organization: &str) -> Result<Accepted, String> {
+    let value: Value =
+        serde_json::from_str(text).map_err(|e| format!("not the JSON of orgspec check: {e}"))?;
+    let objects = match &value {
+        Value::Array(items) => items.iter().collect(),
+        Value::Object(_) => vec![&value],
+        _ => return Err("not the JSON of orgspec check: no array or object".to_string()),
+    };
+    let mut out = Accepted::new();
+    let mut named = false;
+    for object in objects {
+        if object.get("organization").and_then(Value::as_str) != Some(organization) {
+            continue;
+        }
+        named = true;
+        let Some(violations) = object.get("violations").and_then(Value::as_array) else {
+            return Err(format!(
+                "the entry of `{organization}` has no list `violations`"
+            ));
+        };
+        for v in violations {
+            let field = |name: &str| {
+                v.get(name)
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+                    .ok_or_else(|| {
+                        format!("a violation of `{organization}` has no text `{name}`: {v}")
+                    })
+            };
+            out.insert((field("rule")?, field("subject")?));
+        }
+    }
+    if named {
+        Ok(out)
+    } else {
+        Err(format!(
+            "no entry names the organization `{organization}` of the design"
+        ))
+    }
+}
+
 type DeadEnd = (Vec<usize>, Vec<(usize, Violation)>);
 
 struct Search<'a, F> {
@@ -730,20 +788,22 @@ struct Search<'a, F> {
     valid: F,
     bound: usize,
     checks: usize,
-    seen: HashSet<Vec<bool>>,
+    seen: HashSet<(Vec<bool>, Accepted)>,
     path: Vec<usize>,
     deepest: Option<DeadEnd>,
     bound_reached: bool,
 }
 
 impl<F: FnMut(&Node) -> Vec<Violation>> Search<'_, F> {
-    /// Depth first from the design `doc` with the steps `taken` applied. True when every step
-    /// is taken; `path` is then the order.
-    fn run(&mut self, doc: &Node, taken: &mut Vec<bool>) -> bool {
+    /// Depth first from the design `doc` with the steps `taken` applied, which breaks the
+    /// accepted violations `allowed` and no other. True when every step is taken; `path` is
+    /// then the order. A next design may break only what `allowed` holds, and an accepted
+    /// violation it no longer breaks leaves `allowed` for the steps after it.
+    fn run(&mut self, doc: &Node, taken: &mut Vec<bool>, allowed: &Accepted) -> bool {
         if taken.iter().all(|t| *t) {
             return true;
         }
-        if !self.seen.insert(taken.clone()) {
+        if !self.seen.insert((taken.clone(), allowed.clone())) {
             return false;
         }
         let mut refusals = Vec::new();
@@ -768,20 +828,24 @@ impl<F: FnMut(&Node) -> Vec<Violation>> Search<'_, F> {
                     subject: picked[0].text(),
                     message,
                 }),
-                Ok(next) => match (self.valid)(&next).into_iter().next() {
-                    Some(violation) => Some(violation),
-                    None => {
-                        passed = true;
-                        taken[s] = true;
-                        self.path.push(s);
-                        if self.run(&next, taken) {
-                            return true;
+                Ok(next) => {
+                    let found = (self.valid)(&next);
+                    match found.iter().find(|v| !allowed.contains(&key(v))) {
+                        Some(violation) => Some(violation.clone()),
+                        None => {
+                            let left: Accepted = found.iter().map(key).collect();
+                            passed = true;
+                            taken[s] = true;
+                            self.path.push(s);
+                            if self.run(&next, taken, &left) {
+                                return true;
+                            }
+                            taken[s] = false;
+                            self.path.pop();
+                            None
                         }
-                        taken[s] = false;
-                        self.path.pop();
-                        None
                     }
-                },
+                }
             };
             if let Some(violation) = first {
                 refusals.push((s, violation));
@@ -809,10 +873,27 @@ pub fn plan(
     to: &Node,
     moves: &[Move],
     bound: usize,
+    valid: impl FnMut(&Node) -> Vec<Violation>,
+) -> Plan {
+    plan_accepting(from, to, moves, bound, &Accepted::new(), valid)
+}
+
+/// Searches an order as [`plan`] does, in which a design may break the `accepted` violations.
+/// The first design may break any of them; the accepted ones it does not break are dropped.
+/// Every later design, the last included, breaks no violation beyond those the design before
+/// it broke and were accepted: an accepted violation that a step took away does not come back.
+pub fn plan_accepting(
+    from: &Node,
+    to: &Node,
+    moves: &[Move],
+    bound: usize,
+    accepted: &Accepted,
     mut valid: impl FnMut(&Node) -> Vec<Violation>,
 ) -> Plan {
     let steps = steps(moves);
     let mut checks = 0;
+    let mut allowed = accepted.clone();
+    let mut kept = Vec::new();
     for (end, doc) in [(End::First, from), (End::Last, to)] {
         if checks >= bound {
             return Plan::Blocked {
@@ -824,13 +905,23 @@ pub fn plan(
             };
         }
         checks += 1;
-        let violations = valid(doc);
+        let found = valid(doc);
+        let violations: Vec<Violation> = found
+            .iter()
+            .filter(|v| !allowed.contains(&key(v)))
+            .cloned()
+            .collect();
         if !violations.is_empty() {
             return Plan::Broken {
                 end,
                 violations,
                 checks,
             };
+        }
+        if end == End::First {
+            allowed = found.iter().map(key).collect();
+        } else {
+            kept = found;
         }
     }
     let mut search = Search {
@@ -845,10 +936,11 @@ pub fn plan(
         bound_reached: false,
     };
     let mut taken = vec![false; steps.len()];
-    if search.run(from, &mut taken) {
+    if search.run(from, &mut taken, &allowed) {
         return Plan::Ordered {
             steps: search.path.iter().map(|&s| steps[s].clone()).collect(),
             checks: search.checks,
+            kept,
         };
     }
     let (path, refusals) = search.deepest.take().unwrap_or_default();
@@ -882,15 +974,35 @@ fn step_lines(moves: &[Move], steps: &[Vec<usize>], lines: &mut Vec<String>) {
 }
 
 /// What `orgspec change` prints: the moves step by step, or the rules that block, then one
-/// summary line that starts with `head`.
-pub fn lines(plan: &Plan, moves: &[Move], head: &str) -> Vec<String> {
+/// summary line that starts with `head`. `accepted` is the number of accepted violations
+/// `--accept` read, none without it.
+pub fn lines(plan: &Plan, moves: &[Move], head: &str, accepted: Option<usize>) -> Vec<String> {
     let mut lines = Vec::new();
     let count = moves.len();
+    let beyond = if accepted.is_some() {
+        " beyond the accepted ones"
+    } else {
+        ""
+    };
     match plan {
-        Plan::Ordered { steps, checks } => {
+        Plan::Ordered {
+            steps,
+            checks,
+            kept,
+        } => {
             step_lines(moves, steps, &mut lines);
+            for v in kept {
+                lines.push(format!("kept: {} {} {}", v.rule, v.subject, v.message));
+            }
+            let passes = match accepted {
+                None => "every step passes orgspec check".to_string(),
+                Some(n) => format!(
+                    "no step adds a violation beyond the {n} accepted, the last design keeps {} of them",
+                    kept.len()
+                ),
+            };
             lines.push(format!(
-                "{head}, {count} move(s) in {} step(s), every step passes orgspec check, {checks} check(s) of at most {MAX_CHECKS}",
+                "{head}, {count} move(s) in {} step(s), {passes}, {checks} check(s) of at most {MAX_CHECKS}",
                 steps.len()
             ));
         }
@@ -910,7 +1022,7 @@ pub fn lines(plan: &Plan, moves: &[Move], head: &str) -> Vec<String> {
                 ));
             }
             lines.push(format!(
-                "{head}, {count} move(s); no order: the {which} design breaks {} rule(s), {checks} check(s)",
+                "{head}, {count} move(s); no order: the {which} design breaks {} rule(s){beyond}, {checks} check(s)",
                 violations.len()
             ));
         }
@@ -941,7 +1053,7 @@ pub fn lines(plan: &Plan, moves: &[Move], head: &str) -> Vec<String> {
                 "no order".to_string()
             };
             lines.push(format!(
-                "{head}, {count} move(s); {found}: after {} of {steps} step(s) every next step breaks a rule, {checks} check(s)",
+                "{head}, {count} move(s); {found}: after {} of {steps} step(s) every next step breaks a rule{beyond}, {checks} check(s)",
                 applied.len()
             ));
         }
@@ -949,8 +1061,16 @@ pub fn lines(plan: &Plan, moves: &[Move], head: &str) -> Vec<String> {
     lines
 }
 
-/// What `orgspec change --json` prints.
-pub fn report(plan: &Plan, moves: &[Move], from: &str, to: &str, types: &[String]) -> Value {
+/// What `orgspec change --json` prints. `accepted` is as for [`lines`]; the object gives it as
+/// `accepted`, null without `--accept`.
+pub fn report(
+    plan: &Plan,
+    moves: &[Move],
+    from: &str,
+    to: &str,
+    types: &[String],
+    accepted: Option<usize>,
+) -> Value {
     let listed: Vec<Value> = moves
         .iter()
         .enumerate()
@@ -969,11 +1089,18 @@ pub fn report(plan: &Plan, moves: &[Move], from: &str, to: &str, types: &[String
         "ordered": matches!(plan, Plan::Ordered { .. }),
         "moves": listed,
         "bound": MAX_CHECKS,
+        "accepted": accepted,
     });
     match plan {
-        Plan::Ordered { steps, checks } => {
+        Plan::Ordered {
+            steps,
+            checks,
+            kept,
+        } => {
             let steps: Vec<Vec<usize>> = steps.iter().map(|s| numbers(s)).collect();
+            let kept: Vec<Value> = kept.iter().map(violation).collect();
             out["steps"] = json!(steps);
+            out["kept"] = json!(kept);
             out["checks"] = json!(checks);
             out["bound_reached"] = json!(false);
         }

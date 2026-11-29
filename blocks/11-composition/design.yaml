@@ -163,7 +163,9 @@ entities:
       - {name: carries, type: org.shared.Name}
       - name: scope_part_id
         type: Optional<org.shared.PartId>
-        summary: The unit part a `decides` link is limited to. Absent, the whole organization.
+        summary: >-
+          The unit part or the relationship part a `decides` link is limited to. Absent, the
+          whole organization.
       - name: class_part_id
         type: Optional<org.shared.PartId>
         summary: The decision class part a `delegates` link passes on.
@@ -209,8 +211,8 @@ errors:
     summary: Only a position part plays a role, and nothing changed.
   - name: org.design.LinkExists
     summary: The revision already has this link, and nothing was added.
-  - name: org.design.ScopeNotUnit
-    summary: The scope of a link is a unit part, and the part named is not one; nothing was added.
+  - name: org.design.ScopeNotUnitOrRelationship
+    summary: The scope of a link is a unit part or a relationship part, and the part named is neither; nothing was added.
   - name: org.design.ClassNotDecisionClass
     summary: The class of a link is a decision class part, and the part named is not one; nothing was added.
   # One error per structural rule of design/building-blocks.md, named after the rule's id.
@@ -591,8 +593,9 @@ commands:
   # UNMAPPED: `delegation_exceeds_limit` ("a limit above the limit its from part holds for the
   # class"). ESS has no guard that compares an input with the limit of the link the from part
   # holds, found through the class; `orgspec check` holds it.
-  # UNMAPPED: the design names no rule for a scope that is no unit part or a class that is no
-  # decision class part. Taken: refused as ScopeNotUnit and ClassNotDecisionClass (default deny).
+  # UNMAPPED: a scope that is no unit or relationship part and a class that is no decision class
+  # part are `unknown_reference` of `orgspec check`; the design names no error of its own for
+  # them. Taken: refused as ScopeNotUnitOrRelationship and ClassNotDecisionClass (default deny).
   - name: org.design.AddLink
     naming:
       display: Add a link
@@ -644,9 +647,12 @@ commands:
       - name: foreign-class-part
         when_related: {via: input.class_part_id, predicate: revision_id != input.revision_id}
         error: org.design.UnknownLinkParts
-      - name: scope-not-unit
-        when_related: {via: input.scope_part_id, predicate: block != Unit}
-        error: org.design.ScopeNotUnit
+      - name: scope-not-unit-or-relationship
+        when_related:
+          via: input.scope_part_id
+          predicate:
+            block: {not_in: [Unit, Relationship]}
+        error: org.design.ScopeNotUnitOrRelationship
       - name: class-not-decision-class
         when_related: {via: input.class_part_id, predicate: block != DecisionClass}
         error: org.design.ClassNotDecisionClass

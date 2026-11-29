@@ -1,0 +1,25 @@
+format: orgspec-organization/1
+organization: printer
+origin: invented
+summary: The print shop of relationship-holds.yaml, with a decision right and a policy scoped to an offering.
+parts:
+  printer: { block: organization }
+  board:   { block: unit, nature: governing, in: printer }
+  sales:   { block: unit, nature: line, in: printer }
+  seller:  { block: role }
+  lead:    { block: position, in: sales, role: seller }
+  desk:    { block: position, in: sales, role: seller }
+  prints:  { block: offering }
+  school:  { block: relationship, tie: customer }
+  walk_in: { block: relationship, tie: customer }
+  prices:  { block: decision_class }
+  terms:   { block: policy, category: rule, scope: prints }
+links:
+  - { from: lead, to: board, carries: reports_to }
+  - { from: desk, to: lead, carries: reports_to }
+  - { from: lead, to: prints, carries: accountable }
+  - { from: lead, to: terms, carries: accountable }
+  - { from: school, to: prints, carries: demand }
+  - { from: walk_in, to: prints, carries: demand }
+  - { from: lead, to: prices, carries: decides, scope: prints }
+  - { from: desk, to: prices, carries: decides, scope: walk_in }

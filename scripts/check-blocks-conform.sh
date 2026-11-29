@@ -6,7 +6,13 @@
 # times). So the suite is synthesized once per state of its sources
 # and kept in a cache on disk, keyed by the digest of those sources:
 #
-#   target/blocks-conform/<digest>.json
+#   <cache>/<digest>.json
+#
+# <cache> is BLOCKS_CONFORM_CACHE, else $XDG_CACHE_HOME/orgspec/blocks-conform-suites (default
+# ~/.cache/orgspec/blocks-conform-suites): one cache per user and machine, so every worktree and
+# every run on a build node reads it. A suite is about 32 MB; the cache keeps the 4 used last. CI
+# sets BLOCKS_CONFORM_CACHE inside the tree and keeps it with actions/cache under the digest.
+# Files of one run (report, accounting, the list) stay in target/blocks-conform/.
 #
 # The digest is the SHA-256 over the synthesis line below, the `ess --version` line,
 # blocks/ess-inputs.yaml and every file it lists under `specification:` and `scenarios:`, each
@@ -35,6 +41,8 @@
 #   check-blocks-conform.sh --slow    synthesize afresh, compare bytes with the cached suite of the
 #                                     same digest when there is one, keep it, then run it
 #   check-blocks-conform.sh --digest  print the digest
+#   check-blocks-conform.sh --cache-dir  print the cache directory
+#   check-blocks-conform.sh --prune   drop all but the 4 suites of the cache used last
 #
 # Exit status:
 #   0  every scenario passed or is a listed known failure
@@ -50,14 +58,29 @@ cd "$root"
 
 spec=blocks
 work=target/blocks-conform
+cache=${BLOCKS_CONFORM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/orgspec/blocks-conform-suites}
+keep=4
 jobs=${BLOCKS_CONFORM_JOBS:-4}
 known=${BLOCKS_CONFORM_KNOWN:-$spec/known-failing.txt}
 synth="ess verify conform synthesize --path $spec --scenarios $spec --compact --strict-requires"
 
 mode=${1:-run}
 case $mode in
-  run | --slow | --digest) ;;
+  run | --slow | --digest | --cache-dir | --prune) ;;
   *) echo "check-blocks-conform: unknown argument $mode" >&2; exit 2 ;;
+esac
+
+# prune: keep the $keep suites of the cache used last, by modification time; drop the rest.
+prune() {
+  [ -d "$cache" ] || return 0
+  ls -t "$cache"/*.json 2>/dev/null | tail -n +$((keep + 1)) | while IFS= read -r old; do
+    rm -f -- "$old" "$old.log"
+  done
+}
+
+case $mode in
+  --cache-dir) echo "$cache"; exit 0 ;;
+  --prune) prune; exit 0 ;;
 esac
 
 # The files the suite is made of, relative to blocks/: ess-inputs.yaml and its two lists.
@@ -88,12 +111,22 @@ if [ "$mode" = --digest ]; then
   exit 0
 fi
 
-mkdir -p "$work"
-suite=$work/$key.json
+mkdir -p "$work" "$cache"
+suite=$cache/$key.json
 report=$work/report.json
 listed=$work/known-failing.tsv
 declaration=$work/known-failures.json
 accounting=$work/accounting.json
+
+# store <file>: move a synthesized suite and its log into the cache under its digest. The copy
+# lands under a name of its own first, so a run beside this one never reads half a suite.
+store() {
+  cp "$1" "$cache/.$key.$$.json"
+  cp "$1.log" "$cache/.$key.$$.json.log"
+  mv -f "$cache/.$key.$$.json.log" "$suite.log"
+  mv -f "$cache/.$key.$$.json" "$suite"
+  rm -f "$1" "$1.log"
+}
 
 # synthesize <file>: write a fresh suite into <file>, its log beside it.
 synthesize() {
@@ -116,23 +149,16 @@ if [ "$mode" = --slow ]; then
       exit 1
     fi
   fi
-  mv "$work/fresh.json" "$suite"
-  mv "$work/fresh.json.log" "$suite.log"
+  store "$work/fresh.json"
 elif [ -f "$suite" ]; then
-  echo "check-blocks-conform: suite $key from the cache"
+  touch "$suite"
+  echo "check-blocks-conform: suite $key from the cache $cache"
 else
   synthesize "$work/next.json"
-  mv "$work/next.json" "$suite"
-  mv "$work/next.json.log" "$suite.log"
+  store "$work/next.json"
 fi
 
-# Keep one suite: the cache of other digests is stale.
-for old in "$work"/*.json; do
-  case $old in
-    "$suite" | "$report" | "$declaration" | "$accounting") ;;
-    *) rm -f "$old" "$old.log" ;;
-  esac
-done
+prune
 
 # The list as `<id><TAB><reason>` lines in id order. An id needs a `# root:` line above it.
 : > "$listed.raw"
