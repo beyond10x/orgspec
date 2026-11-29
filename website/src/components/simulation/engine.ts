@@ -21,6 +21,13 @@ export interface SimulationResult {
   daily: DailyResult[];
 }
 
+export interface VariantMeasurement {
+  completed: number;
+  pending: number;
+  decision_latency_seconds: number | null;
+  daily: DailyResult[];
+}
+
 export interface DecisionRun {
   advance_day(): string | undefined;
   free(): void;
@@ -29,9 +36,10 @@ export interface DecisionRun {
 interface Engine {
   default(options: {module_or_path: URL}): Promise<unknown>;
   begin_decisions(rate: number, handling: number, days: number, seed: number, forumMinutes: number): DecisionRun;
+  measure_variant(rate: number, handling: number, days: number, seed: number, forumMinutes: number): string;
 }
 
-const WASM_API_VERSION = '2';
+const WASM_API_VERSION = '3';
 const engines = new Map<string, Promise<Engine>>();
 
 export function loadEngine(url: string): Promise<Engine> {
@@ -46,6 +54,9 @@ export function loadEngine(url: string): Promise<Engine> {
     await engine.default({module_or_path: wasm});
     if (typeof engine.begin_decisions !== 'function') {
       throw new Error('The simulation engine is missing its day-by-day API.');
+    }
+    if (typeof engine.measure_variant !== 'function') {
+      throw new Error('The simulation engine is missing its experiment API.');
     }
     return engine;
   }).catch((error: unknown) => {

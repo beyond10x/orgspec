@@ -183,6 +183,13 @@ fn block_page(layer: &str, domain: &Source<Domain>, measured: bool) -> String {
         &domain.path,
     );
     source_link(&mut body, &domain.path);
+    if value.domain == "org.experiment" {
+        writeln!(
+            body,
+            "[Run the studio experiment](../../organizations/studio.md#design-experiment) to compare decision latency across the meeting intervals its design declares.\n"
+        )
+        .unwrap();
+    }
     for (title, items) in [
         ("Entities", &value.entities),
         ("Types", &value.types),
@@ -317,7 +324,7 @@ fn organization_pages(
     if has_decision_routes {
         writeln!(
             index,
-            "Open an example with decision routes to simulate its decision queue.\n"
+            "Open an example to simulate its decision queue, or [run the studio experiment](studio.md#design-experiment) to compare meeting intervals under the same load.\n"
         )
         .unwrap();
     }

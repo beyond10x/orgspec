@@ -1,6 +1,6 @@
 //! The decision rights and forum schedules declared by the public designs.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use orgspec::node::duration_seconds;
 use serde::Serialize;
@@ -17,13 +17,21 @@ pub(super) struct DecisionRoute<'a> {
     forum: Option<&'a str>,
     cadence_minutes: Option<f64>,
     cadence: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cadence_variants: Option<Vec<CadenceVariant<'a>>>,
     mode: Option<&'a str>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+struct CadenceVariant<'a> {
+    label: &'a str,
+    minutes: u64,
 }
 
 struct Forum<'a> {
     name: &'a str,
     scope: Option<&'a str>,
-    cadence: Option<&'a str>,
+    every: Option<&'a Value>,
 }
 
 fn routes(organization: &Organization) -> Vec<DecisionRoute<'_>> {
@@ -39,7 +47,7 @@ fn routes(organization: &Organization) -> Vec<DecisionRoute<'_>> {
             forums.entry(&link.to).or_default().push(Forum {
                 name: &link.from,
                 scope: link.scope.as_deref(),
-                cadence: part.every.as_ref().and_then(cadence_value),
+                every: part.every.as_ref(),
             });
         }
     }
@@ -73,7 +81,8 @@ fn routes(organization: &Organization) -> Vec<DecisionRoute<'_>> {
 }
 
 fn decision_route<'a>(link: &'a Link, forum: Option<&Forum<'a>>) -> DecisionRoute<'a> {
-    let cadence = forum.and_then(|forum| forum.cadence);
+    let every = forum.and_then(|forum| forum.every);
+    let cadence = every.and_then(cadence_value);
     DecisionRoute {
         decision_class: &link.to,
         decider: &link.from,
@@ -87,12 +96,29 @@ fn decision_route<'a>(link: &'a Link, forum: Option<&Forum<'a>>) -> DecisionRout
                 .map(|seconds| seconds as f64 / 60.0),
         },
         cadence,
+        cadence_variants: every.and_then(cadence_variants),
         mode: link.mode.as_deref(),
     }
 }
 
 fn cadence_value(value: &Value) -> Option<&str> {
     value.get("value").unwrap_or(value).as_str()
+}
+
+fn cadence_variants(every: &Value) -> Option<Vec<CadenceVariant<'_>>> {
+    let values = every.get("vary")?.as_sequence()?;
+    let mut seen = BTreeSet::new();
+    let mut variants = Vec::new();
+    for label in values.iter().filter_map(Value::as_str) {
+        let Some(seconds) = duration_seconds(label) else {
+            continue;
+        };
+        let minutes = seconds / 60;
+        if seconds.is_multiple_of(60) && (1..=525_600).contains(&minutes) && seen.insert(minutes) {
+            variants.push(CadenceVariant { label, minutes });
+        }
+    }
+    Some(variants)
 }
 
 pub fn by_document(examples: &[Source<Organization>]) -> BTreeMap<String, Vec<DecisionRoute<'_>>> {
@@ -134,6 +160,29 @@ mod tests {
         assert_eq!(found[1].scope, Some("remote"));
         assert_eq!(found[2].forum, Some("round"));
         assert_eq!(found[2].cadence_minutes, Some(1.5));
+        assert_eq!(found[2].cadence_variants, None);
+    }
+
+    #[test]
+    fn forum_variants_keep_the_first_declared_label_of_each_supported_interval() {
+        let every = serde_yaml_ng::from_str(
+            "{value: 7d, vary: [24h, 1d, 7d, 1w, 90s, 0m, 60s, 525600m, 525601m, never, 7]}",
+        )
+        .unwrap();
+        let variants = cadence_variants(&every).unwrap();
+        let intervals: Vec<_> = variants.iter().map(|v| (v.label, v.minutes)).collect();
+        assert_eq!(
+            intervals,
+            [
+                ("24h", 1440),
+                ("7d", 10080),
+                ("60s", 1),
+                ("525600m", 525600)
+            ]
+        );
+        assert_eq!(cadence_value(&every), Some("7d"));
+        let empty = serde_yaml_ng::from_str("{value: 7d, vary: [15s]}").unwrap();
+        assert_eq!(cadence_variants(&empty), Some(Vec::new()));
     }
 
     #[test]

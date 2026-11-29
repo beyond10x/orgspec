@@ -14,7 +14,7 @@ mdx:
 
 [Check a design with the release binary](../getting-started.md#check-a-design).
 
-Open an example with decision routes to simulate its decision queue.
+Open an example to simulate its decision queue, or [run the studio experiment](studio.md#design-experiment) to compare meeting intervals under the same load.
 
 - [agent-shop](agent-shop.md) — Four people and about nine agents that build and support one planner app.
 - [bakery-cooperative](bakery-cooperative.md) — A bakery owned by the twelve people who work in it.

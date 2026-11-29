@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Example pages can run decision experiments. Compare the baseline and each variant
+  under the same load, plot their daily KPIs and inspect the whole-run median latency.
+
 - The eight public example designs include a browser simulation of their decision
   queues. Watch daily throughput, backlog and median decision latency update as the
   run advances. Pause, step through a day or finish the run to inspect the results.

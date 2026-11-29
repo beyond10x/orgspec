@@ -79,6 +79,15 @@ pub struct DaySnapshot {
     pub run_mean_wait_minutes: Option<f64>,
 }
 
+#[derive(Debug, PartialEq, Serialize)]
+pub struct VariantMeasurement {
+    pub completed: u32,
+    pub pending: u32,
+    /// Median arrival-to-finish latency over every completion in the experiment window.
+    pub decision_latency_seconds: Option<u32>,
+    pub daily: Vec<DaySnapshot>,
+}
+
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
 pub struct DecisionRun {
     inputs: Inputs,
@@ -135,6 +144,10 @@ impl DecisionRun {
 
     /// Advances one day. After the configured horizon, returns None without changing state.
     pub fn advance_day(&mut self) -> Option<DaySnapshot> {
+        self.advance_day_collecting(&mut Vec::new())
+    }
+
+    fn advance_day_collecting(&mut self, latencies: &mut Vec<u32>) -> Option<DaySnapshot> {
         if self.day == self.inputs.days {
             return None;
         }
@@ -145,10 +158,10 @@ impl DecisionRun {
             arrivals.push(day_start + minute);
         }
         arrivals.sort_unstable();
-        Some(self.run_day(arrivals))
+        Some(self.run_day(arrivals, latencies))
     }
 
-    fn run_day(&mut self, arrivals: Vec<u32>) -> DaySnapshot {
+    fn run_day(&mut self, arrivals: Vec<u32>, latencies: &mut Vec<u32>) -> DaySnapshot {
         let arrivals_count = arrivals.len() as u32;
         self.total_arrived += arrivals_count;
         self.waiting.extend(arrivals);
@@ -157,7 +170,7 @@ impl DecisionRun {
         self.day += 1;
         let day_end = self.day * MINUTES_PER_DAY;
         let mut wait = 0;
-        let mut latencies = Vec::new();
+        let first_completion = latencies.len();
         loop {
             if let Some(handling) = &self.handling {
                 if handling.finish > day_end {
@@ -187,7 +200,8 @@ impl DecisionRun {
             });
         }
 
-        let completions = latencies.len() as u32;
+        let daily_latencies = &mut latencies[first_completion..];
+        let completions = daily_latencies.len() as u32;
         self.total_completed += completions;
         self.total_wait += wait;
         DaySnapshot {
@@ -196,12 +210,28 @@ impl DecisionRun {
             completions,
             pending: self.total_arrived - self.total_completed,
             mean_wait_minutes: mean_wait(wait, completions),
-            decision_latency_seconds: median_latency_seconds(&mut latencies),
+            decision_latency_seconds: median_latency_seconds(daily_latencies),
             total_arrived: self.total_arrived,
             total_completed: self.total_completed,
             run_mean_wait_minutes: mean_wait(self.total_wait, self.total_completed),
         }
     }
+}
+
+/// Evaluate one experiment variant using the same seeded arrivals as simulation playback.
+pub fn measure_variant(inputs: Inputs) -> Result<VariantMeasurement, InputError> {
+    let mut run = DecisionRun::new(inputs)?;
+    let mut latencies = Vec::new();
+    let mut daily = Vec::with_capacity(inputs.days as usize);
+    while let Some(snapshot) = run.advance_day_collecting(&mut latencies) {
+        daily.push(snapshot);
+    }
+    Ok(VariantMeasurement {
+        completed: run.total_completed,
+        pending: run.total_arrived - run.total_completed,
+        decision_latency_seconds: median_latency_seconds(&mut latencies),
+        daily,
+    })
 }
 
 pub fn simulate(inputs: Inputs) -> Result<Simulation, InputError> {
@@ -307,6 +337,25 @@ pub fn simulate_decisions(
     Ok(serde_json::to_string(&result)?)
 }
 
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen(js_name = measure_variant)]
+pub fn measure_variant_json(
+    requests_per_day: u32,
+    handling_minutes: u32,
+    days: u32,
+    seed: u32,
+    forum_minutes: u32,
+) -> Result<String, JsError> {
+    let result = measure_variant(Inputs {
+        requests_per_day,
+        handling_minutes,
+        days,
+        seed,
+        forum_minutes,
+    })?;
+    Ok(serde_json::to_string(&result)?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -345,8 +394,8 @@ mod tests {
             ..inputs()
         };
         let mut run = DecisionRun::new(input).unwrap();
-        let first = run.run_day(vec![0, 1380, 1439]);
-        let second = run.run_day(vec![1440, 2820, 2879]);
+        let first = run.run_day(vec![0, 1380, 1439], &mut Vec::new());
+        let second = run.run_day(vec![1440, 2820, 2879], &mut Vec::new());
         assert_eq!(
             (second.total_arrived, second.total_completed, second.pending),
             (6, 5, 1)
@@ -372,7 +421,7 @@ mod tests {
             ..inputs()
         };
         let mut run = DecisionRun::new(input).unwrap();
-        let result = run.run_day(vec![0, 60, 61, 130]);
+        let result = run.run_day(vec![0, 60, 61, 130], &mut Vec::new());
         // Eligible at 60, 120, 120 and 180. Serial work starts at 60, 120, 170 and 220.
         assert_eq!(result.completions, 4);
         assert_eq!(result.mean_wait_minutes, Some(79.75));
@@ -386,11 +435,11 @@ mod tests {
             ..inputs()
         })
         .unwrap();
-        let first = run.run_day(vec![0, 0, 1439]);
+        let first = run.run_day(vec![0, 0, 1439], &mut Vec::new());
         // Two finish early, and the third finishes at the first midnight with zero wait.
         assert_eq!(first.decision_latency_seconds, Some(60));
         assert_eq!(first.mean_wait_minutes, Some(1.0 / 3.0));
-        let second = run.run_day(vec![1440, 1440]);
+        let second = run.run_day(vec![1440, 1440], &mut Vec::new());
         assert_eq!(second.decision_latency_seconds, Some(90));
         assert_eq!(second.mean_wait_minutes, Some(0.5));
 
@@ -400,9 +449,9 @@ mod tests {
             ..inputs()
         })
         .unwrap();
-        let first = run.run_day(vec![0]);
+        let first = run.run_day(vec![0], &mut Vec::new());
         assert_eq!(first.mean_wait_minutes, Some(0.0));
-        let second = run.run_day(vec![2879]);
+        let second = run.run_day(vec![2879], &mut Vec::new());
         assert_eq!((second.completions, second.pending), (0, 1));
         assert_eq!(second.mean_wait_minutes, None);
         assert_eq!(second.decision_latency_seconds, None);
@@ -539,6 +588,67 @@ mod tests {
             ),
         ] {
             assert_eq!(simulate(input).unwrap_err().field, field);
+            assert_eq!(measure_variant(input).unwrap_err().field, field);
         }
+    }
+
+    #[test]
+    fn measures_the_pooled_median_and_replays_the_same_days() {
+        let input = Inputs {
+            requests_per_day: 2,
+            handling_minutes: 1,
+            days: 4,
+            seed: 42,
+            forum_minutes: MINUTES_PER_DAY,
+        };
+        let measurement = measure_variant(input).unwrap();
+        // With the daily forum the six observed latencies in minutes, in order
+        // of completion, are 1423, 398, 859, 112, 1373, 37.
+        assert_eq!(measurement.decision_latency_seconds, Some(37_710));
+        assert_eq!((measurement.completed, measurement.pending), (6, 2));
+        let mut playback = DecisionRun::new(input).unwrap();
+        assert_eq!(
+            measurement.daily,
+            std::iter::from_fn(|| playback.advance_day()).collect::<Vec<_>>()
+        );
+        let batch = simulate(input).unwrap();
+        assert_eq!(
+            (measurement.completed, measurement.pending),
+            (batch.completed, batch.pending)
+        );
+
+        // With the same arrivals, delaying service by a minute per request
+        // adds one minute to the first completion and two to the second in each batch.
+        let slower = measure_variant(Inputs {
+            handling_minutes: 2,
+            ..input
+        })
+        .unwrap();
+        assert_eq!(slower.decision_latency_seconds, Some(37_800));
+        for (before, after) in measurement.daily.iter().zip(&slower.daily) {
+            assert_eq!(before.completions, after.completions);
+            assert_eq!(before.arrivals, after.arrivals);
+            assert_eq!(
+                before.decision_latency_seconds.map(|seconds| seconds + 90),
+                after.decision_latency_seconds
+            );
+        }
+    }
+
+    #[test]
+    fn experiment_latency_is_absent_if_the_window_has_no_completions() {
+        let measurement = measure_variant(Inputs {
+            forum_minutes: 7 * MINUTES_PER_DAY,
+            ..inputs()
+        })
+        .unwrap();
+        assert_eq!((measurement.completed, measurement.pending), (0, 84));
+        assert_eq!(measurement.decision_latency_seconds, None);
+        assert!(
+            measurement
+                .daily
+                .iter()
+                .all(|day| day.decision_latency_seconds.is_none())
+        );
     }
 }

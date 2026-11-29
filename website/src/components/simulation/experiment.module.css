@@ -1,0 +1,110 @@
+.plan {
+  margin-block: .9rem 1.1rem;
+  padding-inline-start: .8rem;
+  border-inline-start: 2px solid var(--ifm-color-emphasis-400);
+  font-size: .92rem;
+}
+
+.candidates, .legend {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+}
+
+.candidates {
+  gap: .35rem .5rem;
+  margin: .45rem 0 0;
+}
+
+.candidates > li {
+  margin: 0;
+  padding: .12rem .5rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+}
+
+.candidates > li:first-child {
+  border-color: var(--ifm-color-emphasis-600);
+}
+
+figure.comparison {
+  --series-blue: #326aa8;
+  --series-orange: #ac5019;
+  --series-purple: #815398;
+  margin-block: 1rem;
+  padding: clamp(.7rem, 2vw, 1rem);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-theme='dark']) .comparison {
+  --series-blue: #8dbdf6;
+  --series-orange: #f4ab78;
+  --series-purple: #cda6ea;
+}
+
+.comparison figcaption {
+  margin-bottom: .65rem;
+  font-weight: 700;
+}
+
+.comparison select { max-width: 20rem; }
+
+.chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: 8.5rem auto;
+  gap: .35rem .6rem;
+  padding-inline-end: .25rem;
+}
+
+.axisUnit, .scale, .timeAxis, .note {
+  color: var(--ifm-color-emphasis-800);
+  font-size: .82rem;
+}
+.axisUnit { margin: 1rem 0 .5rem; }
+.scale, .timeAxis { display: flex; justify-content: space-between; line-height: 1; }
+.scale { flex-direction: column; min-width: 1.75rem; text-align: end; }
+.timeAxis { grid-column: 2; }
+.plot { position: relative; }
+.plot > svg { display: block; overflow: visible; }
+.gridLine { stroke: var(--ifm-color-emphasis-300); }
+.dayLine { stroke: var(--ifm-color-emphasis-600); stroke-dasharray: 2 4; }
+.empty {
+  position: absolute;
+  inset: 42% 0 auto;
+  text-align: center;
+  font-size: .85rem;
+}
+.day {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .8rem;
+  margin-top: .85rem;
+  font-size: .9rem;
+}
+.day input {
+  flex: 1;
+  min-width: 4rem;
+  accent-color: var(--ifm-color-primary);
+}
+.legend {
+  gap: .45rem 1.3rem;
+  margin: .6rem 0 0;
+}
+.legend > li {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: .1rem .35rem;
+  margin: 0;
+  font-size: .82rem;
+}
+.legend strong { grid-column: 2; }
+p.outcome { margin-block: .8rem .4rem; }
+.resultsTable caption { font-weight: 700; }
+.resultsTable :is(th, td):first-child { text-align: start; }
+p.note { margin-top: .5rem; }

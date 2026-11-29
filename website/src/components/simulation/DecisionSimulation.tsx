@@ -12,9 +12,10 @@ export interface DecisionRoute {
   forum: string | null;
   cadence: string | null;
   cadenceMinutes: number | null;
+  cadenceVariants?: {label: string; minutes: number}[];
 }
 
-const fields = {
+export const fields = {
   rate: {label: 'Requests per day', min: 1, max: 100},
   handling: {label: 'Handling time (minutes)', min: 1, max: 480},
   days: {label: 'Duration (days)', min: 1, max: 90},
@@ -55,7 +56,7 @@ function release(run: ActiveRun) {
   handle?.free();
 }
 
-function supported(route: DecisionRoute): boolean {
+export function supported(route: DecisionRoute): boolean {
   return route.forum === null || (route.cadenceMinutes !== null && Number.isInteger(route.cadenceMinutes) &&
     route.cadenceMinutes >= fields.cadence.min && route.cadenceMinutes <= fields.cadence.max);
 }
@@ -74,7 +75,7 @@ function firstRoute(routes: readonly DecisionRoute[]): number {
   return best;
 }
 
-function routeLabel(route: DecisionRoute): string {
+export function routeLabel(route: DecisionRoute): string {
   return [`${route.decisionClass} → ${route.decider}`, route.scope && `scope: ${route.scope}`, route.forum && `forum: ${route.forum}`].filter(Boolean).join(' · ');
 }
 
@@ -249,7 +250,8 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
 
   return (
     <div className={styles.panel}>
-      <p>Choose a route from this design and test how long requests wait for a decision.</p>
+      <p>Choose a route from this design and test how long requests wait for a decision.
+        {' '}To compare variants side by side, <a href="#design-experiment">run a design experiment</a>.</p>
       <form onSubmit={submit}>
         <fieldset className={styles.fields}>
           <legend className={styles.srOnly}>Simulation inputs</legend>

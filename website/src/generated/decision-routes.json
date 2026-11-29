@@ -161,6 +161,20 @@
       "forum": "planning",
       "cadenceMinutes": 20160.0,
       "cadence": "2w",
+      "cadenceVariants": [
+        {
+          "label": "1w",
+          "minutes": 10080
+        },
+        {
+          "label": "2w",
+          "minutes": 20160
+        },
+        {
+          "label": "4w",
+          "minutes": 40320
+        }
+      ],
       "mode": "advice"
     },
     {
@@ -181,6 +195,20 @@
       "forum": "weekly",
       "cadenceMinutes": 10080.0,
       "cadence": "7d",
+      "cadenceVariants": [
+        {
+          "label": "1d",
+          "minutes": 1440
+        },
+        {
+          "label": "7d",
+          "minutes": 10080
+        },
+        {
+          "label": "14d",
+          "minutes": 20160
+        }
+      ],
       "mode": "sole"
     },
     {

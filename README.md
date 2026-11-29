@@ -95,8 +95,14 @@ backlog, completed decisions and median decision latency. Pause to inspect a day
 or finish the run to compare the whole period.
 [Try the studio simulation](https://beyond10x.github.io/orgspec/docs/organizations/studio#decision-simulation)
 
+The **Design experiment** on each example compares variants with the same requests and seed.
+The studio declares three meeting intervals for priority decisions. Run the experiment
+to see which interval gives the lowest median decision latency. Compare the daily curves
+and the number of decisions still pending at the end of each run.
+[Run the studio experiment](https://beyond10x.github.io/orgspec/docs/organizations/studio#design-experiment)
+
 Planned work includes lowering a design to commands of the `design` block, simulating
-organization-wide workflows, searching design variants, rendering a design, and lifting an
+organization-wide workflows, searching across multiple design changes, rendering a design, and lifting an
 observed organization into a design.
 
 ## Contribute

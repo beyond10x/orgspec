@@ -14,6 +14,8 @@ mdx:
 
 [Read the raw YAML](https://raw.githubusercontent.com/beyond10x/orgspec/main/blocks/12-evaluation/experiment.yaml).
 
+[Run the studio experiment](../../organizations/studio.md#design-experiment) to compare decision latency across the meeting intervals its design declares.
+
 ## Entities
 
 - `org.experiment.Experiment` — One search over variants of a committed design revision, under a load, faults, a posture and a behaviour profile.
