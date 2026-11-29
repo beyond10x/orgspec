@@ -79,6 +79,43 @@ types:
       - {name: from, type: Timestamp}
       - {name: to, type: Timestamp}
 
+  - {name: org.kpi.ObjectiveId, kind: newtype, of: Uuid}
+  - {name: org.kpi.KpiLinkId, kind: newtype, of: Uuid}
+
+  - name: org.kpi.Aggregation
+    kind: enum
+    variants: [Sum, Mean, Median, P90, P95, P99, Min, Max, Count, Share]
+    naming:
+      summary: How the readings inside one window are combined into one value.
+
+  - name: org.kpi.Operator
+    kind: enum
+    variants: [AtLeast, AtMost, Above, Below, Exactly]
+    naming:
+      summary: How a value is compared with the target.
+
+  - name: org.kpi.TargetStatus
+    kind: enum
+    variants: [Met, Missed, TooFewSamples]
+    naming:
+      summary: >-
+        What the last reading said about the target. TooFewSamples: the window held fewer
+        readings than the objective's minimum, so the value says nothing.
+
+  - name: org.kpi.Better
+    kind: enum
+    variants: [Higher, Lower]
+    naming:
+      summary: The way a baseline may move.
+
+  - name: org.kpi.LinkNature
+    kind: enum
+    variants: [Input, Guardrail]
+    naming:
+      summary: >-
+        Input: the KPI is read from the other one. Guardrail: the other one must not get worse
+        while this one is moved.
+
 entities:
   # UNMAPPED: whether a gate KPI always measures correctness. The design calls correctness "a
   # count that must be 0" and a gate what "must be 0 for the design to be valid", and a rule with
@@ -170,6 +207,96 @@ entities:
       states: [Recorded]
       terminal: [Recorded]
 
+  # How a KPI is read and held: over what window, combined how, from how many readings, against
+  # which target, from which baseline it may not fall back, and whether it only reports or is
+  # enforced. A KPI has at most one objective that is not retired.
+  # UNMAPPED: "a baseline that may only improve within a tolerance" needs `baseline - tolerance`
+  # in a guard, and ESS 0.99.2 has no arithmetic in a guard (design/building-blocks.md § "What
+  # ESS lacks here"). Taken: the objective stores `floor`, the worst value the baseline may take,
+  # and every command that moves the baseline carries the new floor. The baseline may not pass
+  # the floor and the floor only moves the way the KPI improves, so the tolerance (the distance
+  # between the two) only shrinks.
+  - name: org.kpi.Objective
+    naming:
+      summary: >-
+        How one KPI is read and held: window, aggregation, minimum number of readings, a target
+        with an operator and its status, a baseline with its floor, and a mode.
+    identity:
+      name: objective_id
+      type: org.kpi.ObjectiveId
+    fields:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: window, type: Duration}
+      - {name: aggregation, type: org.kpi.Aggregation}
+      - {name: min_samples, type: Integer}
+      - {name: operator, type: org.kpi.Operator}
+      - {name: target, type: Decimal}
+      - {name: status, type: Optional<org.kpi.TargetStatus>}
+      - {name: better, type: org.kpi.Better}
+      - {name: baseline, type: Decimal}
+      - name: floor
+        type: Decimal
+        summary: The worst value the baseline may take; it moves only the way the KPI improves.
+      - {name: reviewed_by, type: Optional<org.shared.ForumId>}
+      - {name: enforce_from, type: Optional<Timestamp>}
+      - {name: set_at, type: Timestamp}
+    relations:
+      - {name: kpi, kind: references, target: org.kpi.Kpi, cardinality: one, via: kpi_id}
+      - {name: forum, kind: references, target: org.forum.Forum, cardinality: one, via: reviewed_by}
+    lifecycle:
+      initial: Reporting
+      states:
+        - {name: Reporting, summary: "Readings are compared with the target and reported; nothing is refused."}
+        - {name: Enforcing, summary: "From `enforce_from`, a missed target is a refusal; a forum reviews it."}
+        - {name: Retired, summary: "The objective no longer holds the KPI."}
+      terminal: [Retired]
+      transitions:
+        - {name: enforce, from: [Reporting], to: Enforcing}
+        - {name: retire, from: [Reporting, Enforcing], to: Retired}
+
+  - name: org.kpi.KpiLink
+    naming:
+      summary: One KPI is an input of another, or a guardrail of another.
+    identity:
+      name: link_id
+      type: org.kpi.KpiLinkId
+    fields:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: other_kpi_id, type: org.shared.KpiId}
+      - {name: nature, type: org.kpi.LinkNature}
+    relations:
+      - {name: kpi, kind: references, target: org.kpi.Kpi, cardinality: one, via: kpi_id}
+      - {name: other, kind: references, target: org.kpi.Kpi, cardinality: one, via: other_kpi_id}
+    lifecycle:
+      initial: Linked
+      states: [Linked]
+      terminal: [Linked]
+
+  # Who answers for a KPI. A KPI is read over a position, a role or a unit and names no party;
+  # the position that answers for it is held here, keyed by the KPI. `org.responsibility` (layer
+  # 10) holds the same for the blocks below it and cannot name a KPI (layer 12), so the edge is
+  # turned around (design/building-blocks.md § "The blocks").
+  - name: org.kpi.KpiAccountability
+    naming:
+      summary: >-
+        The one position that answers for a KPI. Held while a position answers for it; Vacant
+        after it was released.
+    identity:
+      name: kpi_id
+      type: org.shared.KpiId
+    fields:
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: since, type: Timestamp}
+    relations:
+      - {name: position, kind: references, target: org.position.Position, cardinality: one, via: position_id}
+    lifecycle:
+      initial: Held
+      states: [Held, Vacant]
+      terminal: []
+      transitions:
+        - {name: vacate, from: [Held], to: Vacant}
+        - {name: fill, from: [Vacant], to: Held}
+
 errors:
   - name: org.kpi.NoSuchKpi
     summary: No KPI has this id, and nothing changed.
@@ -193,6 +320,38 @@ errors:
     summary: A window ends after it starts, and nothing was recorded.
   - name: org.kpi.NoSuchRevision
     summary: No design revision has this id, and nothing was recorded.
+  - name: org.kpi.NoSuchObjective
+    summary: No objective has this id, and nothing changed.
+  - name: org.kpi.ObjectiveExists
+    summary: The KPI already has an objective that is not retired, and nothing was set.
+  - name: org.kpi.RetiredObjective
+    summary: The objective is retired, and nothing changed.
+  - name: org.kpi.NotReporting
+    summary: Only an objective that reports can start to enforce, and nothing changed.
+  - name: org.kpi.TooFewSamples
+    summary: An objective reads at least one sample per window, and nothing was set.
+  - name: org.kpi.FloorPastBaseline
+    summary: >-
+      The floor lies on the better side of the baseline, so the baseline would already break it,
+      and nothing changed.
+  - name: org.kpi.BaselineWorsened
+    summary: >-
+      The new baseline falls back past the floor, further than the tolerance allows, and nothing
+      changed.
+  - name: org.kpi.FloorLoosened
+    summary: The new floor lies on the worse side of the old one, and nothing changed.
+  - name: org.kpi.NoSuchForum
+    summary: No forum has this id, so nobody would review the enforced objective, and nothing changed.
+  - name: org.kpi.KpiLinksItself
+    summary: A KPI is no input and no guardrail of itself, and nothing was linked.
+  - name: org.kpi.LinkExists
+    summary: The two KPIs are already linked this way, and nothing changed.
+  - name: org.kpi.KpiAlreadyAccountable
+    summary: A position already answers for this KPI, and nothing changed.
+  - name: org.kpi.KpiWithoutAccountable
+    summary: No position answers for this KPI, so there is nothing to release.
+  - name: org.kpi.PositionNotFound
+    summary: The command names a position that is not on record, and nothing changed.
 
 events:
   - name: org.kpi.KpiDefined
@@ -226,6 +385,51 @@ events:
       - {name: kpi_id, type: org.shared.KpiId}
       - {name: value, type: Decimal}
       - {name: source, type: org.kpi.Source}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.ObjectiveSet
+    fields:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: target, type: Decimal}
+      - {name: baseline, type: Decimal}
+      - {name: floor, type: Decimal}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.BaselineMoved
+    fields:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: baseline, type: Decimal}
+      - {name: floor, type: Decimal}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.TargetStatusRecorded
+    fields:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: status, type: org.kpi.TargetStatus}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.EnforcingStarted
+    fields:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: reviewed_by, type: org.shared.ForumId}
+      - {name: enforce_from, type: Timestamp}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.ObjectiveRetired
+    fields:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.KpisLinked
+    fields:
+      - {name: link_id, type: org.kpi.KpiLinkId}
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: other_kpi_id, type: org.shared.KpiId}
+      - {name: nature, type: org.kpi.LinkNature}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.KpiAccountabilityAssigned
+    fields:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+  - name: org.kpi.KpiAccountabilityVacated
+    fields:
+      - {name: kpi_id, type: org.shared.KpiId}
       - {name: at, type: Timestamp}
 
 commands:
@@ -423,7 +627,361 @@ commands:
             source: input.source
             at: input.at
 
+  - name: org.kpi.SetObjective
+    naming:
+      display: Set how a KPI is read and held
+    input:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: window, type: Duration}
+      - {name: aggregation, type: org.kpi.Aggregation}
+      - {name: min_samples, type: Integer}
+      - {name: operator, type: org.kpi.Operator}
+      - {name: target, type: Decimal}
+      - {name: better, type: org.kpi.Better}
+      - {name: baseline, type: Decimal}
+      - {name: floor, type: Decimal}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: too-few-samples
+        when: min_samples < 1
+        error: org.kpi.TooFewSamples
+      - name: floor-above-baseline
+        when:
+          all:
+            - better == Higher
+            - floor > baseline
+        error: org.kpi.FloorPastBaseline
+      - name: floor-below-baseline
+        when:
+          all:
+            - better == Lower
+            - floor < baseline
+        error: org.kpi.FloorPastBaseline
+      - name: no-such-kpi
+        when_related: {via: input.kpi_id, exists: false}
+        error: org.kpi.NoSuchKpi
+      - name: kpi-retired
+        when_related: {via: input.kpi_id, predicate: state == Retired}
+        error: org.kpi.RetiredKpi
+      - name: objective-exists
+        when_related:
+          entity: org.kpi.Objective
+          where:
+            all:
+              - kpi_id == input.kpi_id
+              - state != Retired
+          exists: true
+        error: org.kpi.ObjectiveExists
+      - name: set
+        creates: org.kpi.Objective
+        instance: objective_id
+        sets:
+          kpi_id: input.kpi_id
+          window: input.window
+          aggregation: input.aggregation
+          min_samples: input.min_samples
+          operator: input.operator
+          target: input.target
+          better: input.better
+          baseline: input.baseline
+          floor: input.floor
+          set_at: input.at
+        emits: [org.kpi.ObjectiveSet]
+        payload:
+          org.kpi.ObjectiveSet:
+            objective_id: {generated: true}
+            kpi_id: input.kpi_id
+            target: input.target
+            baseline: input.baseline
+            floor: input.floor
+            at: input.at
+
+  # The ratchet: the baseline may fall back no further than the floor, and the floor moves only
+  # the way the KPI improves.
+  - name: org.kpi.MoveBaseline
+    naming:
+      display: Move the baseline of an objective
+    input:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: baseline, type: Decimal}
+      - {name: floor, type: Decimal}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-objective
+        unknown_instance: true
+        error: org.kpi.NoSuchObjective
+      - name: retired
+        when_subject: {predicate: state == Retired}
+        error: org.kpi.RetiredObjective
+      - name: higher-worsened
+        when_subject: {predicate: {all: [better == Higher, floor > input.baseline]}}
+        error: org.kpi.BaselineWorsened
+      - name: lower-worsened
+        when_subject: {predicate: {all: [better == Lower, floor < input.baseline]}}
+        error: org.kpi.BaselineWorsened
+      - name: higher-floor-loosened
+        when_subject: {predicate: {all: [better == Higher, floor > input.floor]}}
+        error: org.kpi.FloorLoosened
+      - name: lower-floor-loosened
+        when_subject: {predicate: {all: [better == Lower, floor < input.floor]}}
+        error: org.kpi.FloorLoosened
+      - name: higher-floor-past-baseline
+        when_subject: {predicate: {all: [better == Higher, input.floor > input.baseline]}}
+        error: org.kpi.FloorPastBaseline
+      - name: lower-floor-past-baseline
+        when_subject: {predicate: {all: [better == Lower, input.floor < input.baseline]}}
+        error: org.kpi.FloorPastBaseline
+      - name: moved
+        updates: org.kpi.Objective
+        instance: objective_id
+        sets:
+          baseline: input.baseline
+          floor: input.floor
+        emits: [org.kpi.BaselineMoved]
+        payload:
+          org.kpi.BaselineMoved:
+            objective_id: input.objective_id
+            baseline: input.baseline
+            floor: input.floor
+            at: input.at
+
+  - name: org.kpi.RecordTargetStatus
+    naming:
+      display: Record what the last reading said about the target
+    input:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: status, type: org.kpi.TargetStatus}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-objective
+        unknown_instance: true
+        error: org.kpi.NoSuchObjective
+      - name: retired
+        when_subject: {predicate: state == Retired}
+        error: org.kpi.RetiredObjective
+      - name: recorded
+        updates: org.kpi.Objective
+        instance: objective_id
+        sets:
+          status: input.status
+        emits: [org.kpi.TargetStatusRecorded]
+        payload:
+          org.kpi.TargetStatusRecorded:
+            objective_id: input.objective_id
+            status: input.status
+            at: input.at
+
+  # Enforcing needs a forum that reviews the objective: the command cannot be sent without one,
+  # and a forum that is not on record is refused.
+  - name: org.kpi.EnforceObjective
+    naming:
+      display: Start to enforce an objective
+    input:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: reviewed_by, type: org.shared.ForumId}
+      - {name: enforce_from, type: Timestamp}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-objective
+        unknown_instance: true
+        error: org.kpi.NoSuchObjective
+      - name: no-such-forum
+        when_related: {via: input.reviewed_by, exists: false}
+        error: org.kpi.NoSuchForum
+      - name: enforcing
+        moves: org.kpi.Objective.enforce
+        instance: objective_id
+        sets:
+          reviewed_by: input.reviewed_by
+          enforce_from: input.enforce_from
+        emits: [org.kpi.EnforcingStarted]
+        payload:
+          org.kpi.EnforcingStarted:
+            objective_id: input.objective_id
+            reviewed_by: input.reviewed_by
+            enforce_from: input.enforce_from
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.kpi.NotReporting
+
+  - name: org.kpi.RetireObjective
+    naming:
+      display: Retire an objective
+    input:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-objective
+        unknown_instance: true
+        error: org.kpi.NoSuchObjective
+      - name: retired
+        moves: org.kpi.Objective.retire
+        instance: objective_id
+        emits: [org.kpi.ObjectiveRetired]
+        payload:
+          org.kpi.ObjectiveRetired:
+            objective_id: input.objective_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.kpi.RetiredObjective
+
+  - name: org.kpi.LinkKpis
+    naming:
+      display: Make one KPI an input or a guardrail of another
+    input:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: other_kpi_id, type: org.shared.KpiId}
+      - {name: nature, type: org.kpi.LinkNature}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: links-itself
+        when: kpi_id == other_kpi_id
+        error: org.kpi.KpiLinksItself
+      - name: no-such-kpi
+        when_related: {via: input.kpi_id, exists: false}
+        error: org.kpi.NoSuchKpi
+      - name: no-such-other-kpi
+        when_related: {via: input.other_kpi_id, exists: false}
+        error: org.kpi.NoSuchKpi
+      - name: link-exists
+        when_related:
+          entity: org.kpi.KpiLink
+          where:
+            all:
+              - kpi_id == input.kpi_id
+              - other_kpi_id == input.other_kpi_id
+              - nature == input.nature
+          exists: true
+        error: org.kpi.LinkExists
+      - name: linked
+        creates: org.kpi.KpiLink
+        instance: link_id
+        sets:
+          kpi_id: input.kpi_id
+          other_kpi_id: input.other_kpi_id
+          nature: input.nature
+        emits: [org.kpi.KpisLinked]
+        payload:
+          org.kpi.KpisLinked:
+            link_id: {generated: true}
+            kpi_id: input.kpi_id
+            other_kpi_id: input.other_kpi_id
+            nature: input.nature
+            at: input.at
+
+  # UNMAPPED: as in org.responsibility.AssignAccountability, the first assignment is selected by
+  # `unknown_instance`, which answers before a related row is read (ESS-COMMAND-004), so it does
+  # not refuse a position that is not on record; filling a Vacant row again does.
+  - name: org.kpi.AssignKpiAccountability
+    naming:
+      display: Make a position answer for a KPI
+    input:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: assigned
+        unknown_instance: true
+        creates: org.kpi.KpiAccountability
+        instance: kpi_id
+        sets:
+          position_id: input.position_id
+          since: input.at
+        emits: [org.kpi.KpiAccountabilityAssigned]
+        payload:
+          org.kpi.KpiAccountabilityAssigned:
+            kpi_id: input.kpi_id
+            position_id: input.position_id
+            at: input.at
+      - name: already-accountable
+        when_subject: {predicate: state == Held}
+        error: org.kpi.KpiAlreadyAccountable
+      - name: no-such-position
+        when_related: {via: input.position_id, exists: false}
+        error: org.kpi.PositionNotFound
+      - name: reassigned
+        moves: org.kpi.KpiAccountability.fill
+        instance: kpi_id
+        sets:
+          position_id: input.position_id
+          since: input.at
+        emits: [org.kpi.KpiAccountabilityAssigned]
+        payload:
+          org.kpi.KpiAccountabilityAssigned:
+            kpi_id: input.kpi_id
+            position_id: input.position_id
+            at: input.at
+
+  - name: org.kpi.VacateKpiAccountability
+    naming:
+      display: Release the position that answers for a KPI
+    input:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-accountability
+        unknown_instance: true
+        error: org.kpi.KpiWithoutAccountable
+      - name: vacated
+        moves: org.kpi.KpiAccountability.vacate
+        instance: kpi_id
+        sets:
+          since: input.at
+        emits: [org.kpi.KpiAccountabilityVacated]
+        payload:
+          org.kpi.KpiAccountabilityVacated:
+            kpi_id: input.kpi_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.kpi.KpiWithoutAccountable
+
 views:
+  - name: org.kpi.Objectives
+    source: org.kpi.Objective
+    consistency: read_your_writes
+    params:
+      - {name: kpi_id, type: org.shared.KpiId}
+    filter: kpi_id == param.kpi_id
+    fields:
+      - {name: objective_id, type: org.kpi.ObjectiveId}
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: window, type: Duration}
+      - {name: aggregation, type: org.kpi.Aggregation}
+      - {name: min_samples, type: Integer}
+      - {name: operator, type: org.kpi.Operator}
+      - {name: target, type: Decimal}
+      - {name: status, type: Optional<org.kpi.TargetStatus>}
+      - {name: better, type: org.kpi.Better}
+      - {name: baseline, type: Decimal}
+      - {name: floor, type: Decimal}
+      - {name: reviewed_by, type: Optional<org.shared.ForumId>}
+      - {name: enforce_from, type: Optional<Timestamp>}
+      - {name: state, type: org.kpi.Objective.State}
+
+  - name: org.kpi.Links
+    source: org.kpi.KpiLink
+    consistency: read_your_writes
+    params:
+      - {name: kpi_id, type: org.shared.KpiId}
+    filter: kpi_id == param.kpi_id
+    fields:
+      - {name: link_id, type: org.kpi.KpiLinkId}
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: other_kpi_id, type: org.shared.KpiId}
+      - {name: nature, type: org.kpi.LinkNature}
+
+  - name: org.kpi.Accountable
+    source: org.kpi.KpiAccountability
+    consistency: read_your_writes
+    fields:
+      - {name: kpi_id, type: org.shared.KpiId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: since, type: Timestamp}
+      - {name: state, type: org.kpi.KpiAccountability.State}
+
   - name: org.kpi.Kpis
     source: org.kpi.Kpi
     consistency: read_your_writes

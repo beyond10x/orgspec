@@ -181,7 +181,8 @@ Each line: the block and what it is from first principles.
 
 - `responsibility`: who answers for what. A position is accountable for, responsible for,
   consulted on or informed about a subject. The subject is an offering, an asset, a goal, a
-  process, a policy, a budget, an agreement, a relationship, a unit, a risk or an obligation.
+  process, a policy, a budget, an agreement, a relationship, a unit, a risk, an obligation, a
+  forum, a channel, an escalation path or a decision class.
   Accountability is an entity of its own, keyed by the subject, so a second accountable
   position for one subject cannot be recorded; it is held or vacant, and a vacant row is the
   record that nobody answers. The other three duties are rows beside it.
@@ -210,7 +211,12 @@ of a unit, the limit of a delegation, reachability) are held by `orgspec check` 
 ### 12 evaluation
 
 - `kpi`: a KPI as data. Name, unit, the events it reads, the block it belongs to, and its
-  direction per posture (explore, scale, operate).
+  direction per posture (explore, scale, operate). An objective says how a KPI is read and held: a
+  window, an aggregation, a minimum number of readings, a target with an operator and its status,
+  a baseline with the floor it may not fall back past (the floor only moves the way the KPI
+  improves), and a mode, report or enforce; enforcing names the forum that reviews it. One KPI
+  is an input or a guardrail of another. The position that answers for a KPI is held here,
+  because `responsibility` lies below this layer.
 - `experiment`: a design, a load, a behaviour profile, faults, a search, and the result.
 
 ### Planned blocks
@@ -488,7 +494,8 @@ Measured with `ess 0.99.2`. Each place carries a comment that starts `# UNMAPPED
 file, with the code ESS printed and what was taken instead.
 
 - No arithmetic in a guard: spend is sent as a running total, and a delegation's limit is
-  compared against an amount the command carries.
+  compared against an amount the command carries, and a KPI objective stores the floor of
+  its baseline instead of a tolerance.
 - No guard over a chain of rows: a reporting cycle, a cycle of parent units or parent
   organizations, the chain of `answers_to` and the cover of a unit's sub-units are checked by
   `orgspec check`, not by a block's command.

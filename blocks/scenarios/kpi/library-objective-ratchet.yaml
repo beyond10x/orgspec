@@ -1,0 +1,187 @@
+# An invented library holds a KPI, loans per week, to a target of 400 over a window of seven
+# days, from a baseline of 350 that may fall back to 340 at most. The baseline improves to 380
+# and its floor rises to 375; a later baseline of 370 falls back past that floor and is refused,
+# and so is a floor lowered back to 340. A floor above the baseline is refused. The objective then
+# starts to enforce under the weekly forum that reviews it; enforcing twice is refused, and a
+# forum that is not on record is refused. Retired, the objective takes no new baseline.
+#
+#   0501 forum `weekly`, 0502 unit `lending desk` (not on record; the forum names it only),
+#   0503 party, 0504 organization
+type: ess-scenario/7
+domain: org.kpi
+scenario: library-objective-ratchet
+summary: A baseline moves only within its floor, the floor only rises, and enforcing needs a forum on record.
+
+arrange:
+  - instance: loans
+    entity: org.kpi.Kpi
+  - instance: objective
+    entity: org.kpi.Objective
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.kpi.DefineKpi
+    input:
+      name: loans per week
+      unit: loans
+      block: Offering
+      measures: Quality
+      reads: [org.work.WorkItemClosed]
+      gate: false
+      at: 2026-11-29T09:00:00Z
+    outcome: defined
+    capture: {instance: loans, event: org.kpi.KpiDefined, field: kpi_id}
+  - at: 2026-11-29T09:00:01Z
+    command: org.kpi.SetObjective
+    input:
+      kpi_id: {$instance: loans}
+      window: P7D
+      aggregation: Sum
+      min_samples: 4
+      operator: AtLeast
+      target: 400
+      better: Higher
+      baseline: 350
+      floor: 340
+      at: 2026-11-29T09:00:01Z
+    outcome: set
+    capture: {instance: objective, event: org.kpi.ObjectiveSet, field: objective_id}
+
+  # one objective per KPI
+  - at: 2026-11-29T09:00:02Z
+    command: org.kpi.SetObjective
+    input:
+      kpi_id: {$instance: loans}
+      window: P7D
+      aggregation: Sum
+      min_samples: 4
+      operator: AtLeast
+      target: 500
+      better: Higher
+      baseline: 350
+      floor: 340
+      at: 2026-11-29T09:00:02Z
+    outcome: objective-exists
+    error: {name: org.kpi.ObjectiveExists}
+    no_events: [org.kpi.ObjectiveSet]
+
+  - at: 2026-11-29T10:00:00Z
+    command: org.kpi.MoveBaseline
+    input: {objective_id: {$instance: objective}, baseline: 380, floor: 375, at: 2026-11-29T10:00:00Z}
+    outcome: moved
+    events:
+      - event: org.kpi.BaselineMoved
+        payload:
+          objective_id: {$instance: objective}
+          baseline: 380
+          floor: 375
+          at: 2026-11-29T10:00:00Z
+
+  # the ratchet
+  - at: 2026-11-29T10:00:01Z
+    command: org.kpi.MoveBaseline
+    input: {objective_id: {$instance: objective}, baseline: 370, floor: 375, at: 2026-11-29T10:00:01Z}
+    outcome: higher-worsened
+    error: {name: org.kpi.BaselineWorsened}
+    no_events: [org.kpi.BaselineMoved]
+  - at: 2026-11-29T10:00:02Z
+    command: org.kpi.MoveBaseline
+    input: {objective_id: {$instance: objective}, baseline: 380, floor: 340, at: 2026-11-29T10:00:02Z}
+    outcome: higher-floor-loosened
+    error: {name: org.kpi.FloorLoosened}
+    no_events: [org.kpi.BaselineMoved]
+  - at: 2026-11-29T10:00:03Z
+    command: org.kpi.MoveBaseline
+    input: {objective_id: {$instance: objective}, baseline: 380, floor: 390, at: 2026-11-29T10:00:03Z}
+    outcome: higher-floor-past-baseline
+    error: {name: org.kpi.FloorPastBaseline}
+    no_events: [org.kpi.BaselineMoved]
+
+  - at: 2026-11-29T11:00:00Z
+    command: org.kpi.RecordTargetStatus
+    input: {objective_id: {$instance: objective}, status: Missed, at: 2026-11-29T11:00:00Z}
+    outcome: recorded
+
+  # enforcing needs a forum on record
+  - at: 2026-11-29T11:59:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000503
+      kind: Organization
+      name: library
+      at: 2026-11-29T11:59:00Z
+    outcome: registered
+  - at: 2026-11-29T11:59:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000504
+      party_id: 00000000-0000-4000-8000-000000000503
+      name: library
+      purpose: Lends books to the people of a town.
+      form: PublicBody
+      at: 2026-11-29T11:59:01Z
+    outcome: founded
+  - at: 2026-11-29T12:00:00Z
+    command: org.forum.EstablishForum
+    input:
+      forum_id: 00000000-0000-4000-8000-000000000501
+      organization_id: 00000000-0000-4000-8000-000000000504
+      name: weekly
+      purpose: Reviews the lending of the past week.
+      convenes: {kind: Unit, value: 00000000-0000-4000-8000-000000000502}
+      every: P7D
+      settles: []
+      at: 2026-11-29T12:00:00Z
+    outcome: established
+  - at: 2026-11-29T12:00:01Z
+    command: org.kpi.EnforceObjective
+    input:
+      objective_id: {$instance: objective}
+      reviewed_by: 00000000-0000-4000-8000-000000000599
+      enforce_from: 2026-12-07T00:00:00Z
+      at: 2026-11-29T12:00:01Z
+    outcome: no-such-forum
+    error: {name: org.kpi.NoSuchForum}
+    no_events: [org.kpi.EnforcingStarted]
+  - at: 2026-11-29T12:00:02Z
+    command: org.kpi.EnforceObjective
+    input:
+      objective_id: {$instance: objective}
+      reviewed_by: 00000000-0000-4000-8000-000000000501
+      enforce_from: 2026-12-07T00:00:00Z
+      at: 2026-11-29T12:00:02Z
+    outcome: enforcing
+  - at: 2026-11-29T12:00:03Z
+    command: org.kpi.EnforceObjective
+    input:
+      objective_id: {$instance: objective}
+      reviewed_by: 00000000-0000-4000-8000-000000000501
+      enforce_from: 2026-12-07T00:00:00Z
+      at: 2026-11-29T12:00:03Z
+    outcome: wrong-state
+    error: {name: org.kpi.NotReporting}
+    no_events: [org.kpi.EnforcingStarted]
+
+  - at: 2026-11-29T13:00:00Z
+    command: org.kpi.RetireObjective
+    input: {objective_id: {$instance: objective}, at: 2026-11-29T13:00:00Z}
+    outcome: retired
+  - at: 2026-11-29T13:00:01Z
+    command: org.kpi.MoveBaseline
+    input: {objective_id: {$instance: objective}, baseline: 390, floor: 385, at: 2026-11-29T13:00:01Z}
+    outcome: retired
+    error: {name: org.kpi.RetiredObjective}
+    no_events: [org.kpi.BaselineMoved]
+
+assert:
+  - view: org.kpi.Objectives
+    params:
+      kpi_id: {$instance: loans}
+    contains:
+      objective_id: {$instance: objective}
+      baseline: 380
+      floor: 375
+      status: Missed
+      reviewed_by: 00000000-0000-4000-8000-000000000501
+      enforce_from: 2026-12-07T00:00:00Z
+      state: Retired

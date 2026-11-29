@@ -61,3 +61,4 @@ scenarios:
   - scenarios/work/clinic-handoff-accepted.yaml
   - scenarios/work/clinic-handoff-work-item-closed.yaml
   - scenarios/work/clinic-handoff-work-item-moved.yaml
+  - scenarios/kpi/library-objective-ratchet.yaml
