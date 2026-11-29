@@ -183,7 +183,7 @@ pub fn check(m: &Model) -> Vec<Violation> {
                         p.name != holder.name
                             && blocks::PLACING
                                 .iter()
-                                .any(|f| m.text(p, f).as_deref() == Some(holder.name.as_str()))
+                                .any(|f| m.names(p, f).contains(&holder.name))
                     };
                     let n = picked.iter().filter(inside).count() as u64;
                     if let Some(fault) = count_fault(n, *min, *max) {

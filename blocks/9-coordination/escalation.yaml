@@ -2,32 +2,44 @@ domain: org.escalation
 
 summary: >-
   What happens when a work item or a decision is stuck. An escalation path is an ordered list of
-  positions, each with a wait before the next one is asked. An escalation is one stuck subject
-  on a path: raised at the first level, acknowledged and resolved there, or moved to the next
-  level, and Exhausted when no level is left. A path with no level is refused.
+  levels, each a position or a party outside the organization (by its relationship: an arbiter,
+  a regulator, a parent body), each with a wait before the next one is asked. An escalation is
+  one stuck subject on a path: raised at the first level, acknowledged and resolved there, or
+  moved to the next level, and Exhausted when no level is left. A path with no level is refused.
 
 naming:
   wire: escalation
   display: Escalation
 
 types:
+  - name: org.escalation.Asked
+    kind: union
+    tag: kind
+    variants:
+      Position: org.shared.PositionId
+      Relationship: org.shared.RelationshipId
+    naming:
+      summary: >-
+        Who is asked at a level: a position of the organization, or a party outside it, which is
+        a relationship. Exactly one, by construction.
+
   # Named PathLevel, not Level: `org.shared.Level` is the Low to Critical scale.
   - name: org.escalation.PathLevel
     kind: struct
     fields:
-      - name: position_id
-        type: org.shared.PositionId
-        summary: The position asked at this level.
+      - name: asks
+        type: org.escalation.Asked
+        summary: The position or the party outside the organization asked at this level.
       # UNMAPPED: an escalation moves up only after the wait of its current level, and only the
-      # position of its current level acknowledges it. A guard cannot read the list element at
+      # one asked at its current level acknowledges it. A guard cannot read the list element at
       # a stored index (ESS-SPEC-012, `levels[level].wait` "invalid fact path identifier") and
       # has no arithmetic over a Timestamp and a Duration (ESS-SPEC-012,
-      # `level_since + 1h > input.at`). Taken: the wait and the position are data for whoever
+      # `level_since + 1h > input.at`). Taken: the wait and who is asked are data for whoever
       # drives the escalation (a clock, the simulator); the commands check neither, and the
       # views publish `level` and `level_since` so that a reader can.
       - name: wait
         type: Duration
-        summary: How long this position has before the escalation moves to the next level.
+        summary: How long the one asked has before the escalation moves to the next level.
     naming:
       summary: One level of an escalation path. The order of the list is the order of the levels.
 
@@ -44,7 +56,7 @@ entities:
   - name: org.escalation.EscalationPath
     naming:
       summary: >-
-        The positions to ask, in order, when something in a unit's scope is stuck. With a decision
+        Whom to ask, in order, when something in a unit's scope is stuck. With a decision
         class it is the path of stuck decisions of that class; without one, of stuck work. Set
         until retired; a retired path stays on record, because escalations name it.
     identity:
@@ -92,7 +104,7 @@ entities:
   - name: org.escalation.Escalation
     naming:
       summary: >-
-        One stuck subject on one path. Raised at level 1. The position of its level acknowledges
+        One stuck subject on one path. Raised at level 1. The one asked at its level acknowledges
         and then resolves it; while it stays Raised it moves to the next level, and it is
         Exhausted when the path has no next level.
     identity:
@@ -336,8 +348,8 @@ commands:
       wire: change-levels
       display: Change the levels of an escalation path
       summary: >-
-        Replaces the positions and waits of a path. The event carries the levels before and
-        after. An escalation already raised keeps its level number.
+        Replaces the levels of a path: whom to ask and the waits. The event carries the levels
+        before and after. An escalation already raised keeps its level number.
     input:
       - {name: path_id, type: org.shared.EscalationPathId}
       - {name: levels, type: List<org.escalation.PathLevel>}
@@ -465,7 +477,9 @@ commands:
     naming:
       wire: acknowledge
       display: Acknowledge an escalation
-      summary: The position of the current level takes the escalation. It moves up no further.
+      summary: >-
+        The one asked at the current level, a position or a party outside, takes the escalation.
+        It moves up no further.
     input:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: at, type: Timestamp}
@@ -546,7 +560,7 @@ commands:
     naming:
       wire: resolve
       display: Resolve an escalation
-      summary: The position that acknowledged it reports the subject is no longer stuck.
+      summary: The one that acknowledged it reports the subject is no longer stuck.
     input:
       - {name: escalation_id, type: org.shared.EscalationId}
       - {name: at, type: Timestamp}

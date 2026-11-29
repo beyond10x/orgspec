@@ -174,7 +174,7 @@ be a list, meaning any of them. An empty selector matches every part.
 
 - `parts`: the number of parts matching `match` lies in `min`..`max`. With `per`, the count is
   taken inside each part matching `per`: positions `in` that unit, units `in` that unit or
-  organization.
+  organization, forums that convene it (a forum of several units counts in each).
 - `links`: for each part matching `each`, the number of links that carry `carries` in
   `direction` (`in` or `out`), with the other end matching `other` if given, lies in
   `min`..`max`.
@@ -367,7 +367,9 @@ The line is between a kind of organization and one organization.
 
 - **A design names no party.** `held_by` says human, agent or mixed. Who holds a seat is an
   assignment, a separate document (`orgspec-assignments/1`) in the restricted tier. So a design
-  can be read by everyone inside the organization, and the assignments by fewer.
+  can be read by everyone inside the organization, and the assignments by fewer. A party outside
+  the organization (a supplier a forum convenes, an arbiter an escalation ends at) is a
+  `relationship` part: the kind of its tie, never who it is.
 - **References point one way.** A private type extends public types by name. A public file
   never names a private type, a private path, a host or a person.
 - **The tools read private files; they never write them into this repository.** The type path
@@ -434,13 +436,12 @@ The line is between a kind of organization and one organization.
 
 A first organization wrote a private type and design against `orgspec-type/1` and reported these
 gaps. Each is stated without the organization. G3 (selector key `border`), G4 (rule form
-`steps`) and G5 (rule form `holders` and the assignments document) are built and left this
-list; the rest is not built. The planning store holds one story per gap
+`steps`), G5 (rule form `holders` and the assignments document) and G6 (a forum `convenes` a
+list of parts, names parties outside in `outside`, and is reached when it only informs) are
+built and left this list; the rest is not built. The planning store holds one story per gap
 (`epic:gaps-first-private-description`).
 
 - G1 `defaults`: a default adds a link out of the selected part only. Wanted: `direction: in`.
 - G2 Selectors: no key selects a part by the kind of the unit it sits in. Wanted: `in_kind`.
-- G6 `forum`: `convenes` takes one unit, and a forum that settles no class is refused as
-  unreachable. A meeting of several units that only informs cannot be written.
 - G7 `value` reads the fields of a part, not of a link (`after`, `limit`, `mode`).
 - G8 `kpis`: `direction` has no value for a measure that is read only beside another one.

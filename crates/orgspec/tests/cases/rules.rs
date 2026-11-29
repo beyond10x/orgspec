@@ -77,6 +77,7 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
             ("review_before_decision", "weeding"),
         ],
     ),
+    ("forum", &[("line_unit_convened", "stacks")]),
 ];
 
 /// The design of a form that holds or breaks it, with its assignments when it has some.
@@ -243,7 +244,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 19);
+    assert_eq!(checked, 20);
 }
 
 #[test]

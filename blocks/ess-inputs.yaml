@@ -71,3 +71,5 @@ scenarios:
   - scenarios/kpi/library-objective-ratchet.yaml
   - scenarios/initiative/bakery-initiative-delivered.yaml
   - scenarios/capacity/bakery-capacity-allocated.yaml
+  - scenarios/forum/workshop-forum-convenes-several.yaml
+  - scenarios/escalation/workshop-escalation-outside-level.yaml

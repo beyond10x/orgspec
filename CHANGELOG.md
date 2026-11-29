@@ -21,6 +21,18 @@
   counted in the summary line and under `excepted` in `--json`. An expired exception counts as
   none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
   part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+- A forum's `convenes` takes one part or a list, each the organization, a unit or a position,
+  and a forum that convenes a part is reached: one that settles no class only informs and is no
+  longer refused as `unreachable_parts`. A `parts` rule with `per` counts a forum of several
+  units in each. `org.forum`: `convenes` is a list of `Convened` (organization, unit or
+  position), and a forum of none of them is refused (`NobodyConvened`).
+- A forum convenes parties outside the organization beside its own parts: `outside` lists
+  relationship parts in a design, and `org.forum` holds `outside` (relationship ids; one named
+  twice is refused, `DuplicateOutsideParty`). A design names an outside party as a
+  `relationship` part, by its tie, never by who it is.
+- An escalation level may be a party outside the organization: `org.escalation.PathLevel`
+  holds `asks`, a position or a relationship (was `position_id`), and `escalation_dead_end`
+  takes a chain that ends at a relationship part as ended.
 
 ## [0.2.0] - 2026-11-29
 
