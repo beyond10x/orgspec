@@ -8,7 +8,7 @@ import {alwaysVisible, quiet, scrollStill, settle} from './checks';
 // and name that are fully inside the viewport and not covered at their centre. Definitions of every count: ux/README.md.
 
 type Role = Parameters<Page['getByRole']>[0];
-type Geo = {shown: boolean; inView: boolean; uncovered: boolean; primary: boolean; distance: number};
+type Geo = {shown: boolean; inView: boolean; uncovered: boolean; primary: boolean; distance: number; cx: number; cy: number};
 
 export type Moment = {n: number; label: string; path: string; glance: number; scrolls: number; reveals: number; reading: number; shot?: string};
 export type Event = {t: number; type: string; [k: string]: unknown};
@@ -70,19 +70,21 @@ async function geometry(loc: Locator, primary: string): Promise<Geo[]> {
         if (clip.r - clip.l < 1 || clip.b - clip.t < 1) shown = false;
       }
     }
-    r = el.getBoundingClientRect();
+    // A link that wraps over two lines is aimed at on its widest line box, not at the centre of its bounding box.
+    const lines = Array.from(el.getClientRects()).filter(x => x.width > 0 && x.height > 0);
+    r = lines.length > 1 ? lines.reduce((a, b) => (b.width > a.width ? b : a)) : el.getBoundingClientRect();
     const tall = r.height > vh * 0.8;
     const inView = shown && r.left >= -0.5 && r.right <= vw + 0.5 && r.top >= -0.5 && (tall ? r.top < vh * 0.5 : r.bottom <= vh + 0.5);
     let uncovered = false;
+    const cx = r.left + r.width / 2;
+    const cy = tall ? r.top + Math.min(r.height, vh - r.top) / 2 : r.top + r.height / 2;
     if (inView) {
-      const cx = r.left + r.width / 2;
-      const cy = tall ? r.top + Math.min(r.height, vh - r.top) / 2 : r.top + r.height / 2;
       const hit = document.elementFromPoint(cx, cy);
       uncovered = !!hit && (hit === el || el.contains(hit));
     }
     const isPrimary = !!el.closest(primarySel);
     const distance = r.top < 0 ? -r.top : Math.max(0, r.bottom - vh);
-    return {shown, inView, uncovered, primary: isPrimary, distance};
+    return {shown, inView, uncovered, primary: isPrimary, distance, cx, cy};
   }), primary);
 }
 
@@ -206,6 +208,7 @@ export class ScreenOnlyUser {
   private async find(n: Target): Promise<{index: number; glance: number; scrolls: number; reveals: number}> {
     const loc = locate(this.page, n);
     let reveals = 0;
+    const used = new Set<string>();
     for (let attempt = 0; attempt <= adapter.reveal.length + 16; attempt++) {
       const geos = await geometry(loc, adapter.regions.primary);
       const ready = geos.map((g, i) => ({...g, i})).filter(g => g.inView && g.uncovered);
@@ -236,7 +239,7 @@ export class ScreenOnlyUser {
           return {index: i, glance: 3, scrolls, reveals};
         }
       }
-      const revealed = await this.reveal();
+      const revealed = await this.reveal(used);
       if (!revealed) break;
       reveals += 1;
     }
@@ -244,14 +247,25 @@ export class ScreenOnlyUser {
   }
 
   /** Steer: act on the first visible reveal control (a menu toggle, a collapsed sidebar category). */
-  private async reveal(): Promise<boolean> {
+  private async reveal(used: Set<string>): Promise<boolean> {
     for (const r of adapter.reveal) {
       const loc = locate(this.page, r);
       const geos = await geometry(loc, adapter.regions.primary);
-      const i = geos.findIndex(g => g.inView && g.uncovered);
+      let i = -1;
+      let name = '';
+      for (const [j, g] of geos.entries()) {
+        if (!g.inView || !g.uncovered) continue;
+        const n = (await loc.nth(j).getAttribute('aria-label')) ?? (await loc.nth(j).innerText());
+        if (used.has(n)) continue;
+        i = j;
+        name = n;
+        break;
+      }
       if (i < 0) continue;
-      const name = (await loc.nth(i).getAttribute('aria-label')) ?? (await loc.nth(i).innerText());
+      used.add(name);
       await this.click(loc, i);
+      await quiet(this.page);
+      await scrollStill(this.page);
       this.pass.steers += 1;
       this.pass.acted.push({role: r.role, name, kind: 'reveal'});
       this.log('steer', {control: name});
@@ -262,11 +276,9 @@ export class ScreenOnlyUser {
 
   private async click(loc: Locator, i: number): Promise<void> {
     await this.trackShift();
-    const box = await loc.nth(i).boundingBox();
-    if (!box) throw new Error('control vanished before the click');
-    const vh = this.page.viewportSize()?.height ?? 0;
-    const cy = box.height > vh * 0.8 ? box.y + Math.min(box.height, vh - box.y) / 2 : box.y + box.height / 2;
-    await this.page.mouse.click(box.x + box.width / 2, cy);
+    const g = (await geometry(loc, adapter.regions.primary))[i];
+    if (!g || !g.inView || !g.uncovered) throw new Error('control left the view before the click');
+    await this.page.mouse.click(g.cx, g.cy);
     this.pass.actions += 1;
   }
 
