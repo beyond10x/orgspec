@@ -17,7 +17,15 @@ Three things are wanted at once:
 
 ## The principle: a type narrows
 
-> Every organization of a type is a valid organization of each type it extends, down to `base`.
+> Every organization of a type breaks no rule of a type it extends, down to `base`, once what
+> its own type says for it is written out.
+
+"Written out" means three things: the links the type's defaults add, the dimensions its kinds
+fix, and nothing else. What stays the type's own is its vocabulary: a kind, an attribute or a
+link name that only it declares is unknown to the type it extends, so checked there the design
+is refused for `unknown_kind`, `unknown_attribute`, `missing_attribute`, `kind_block_mismatch`,
+`kind_dimension_mismatch` or `unknown_carries`, and for no other rule. The test
+`crates/orgspec/tests/cases/narrowing.rs` holds this for every example design.
 
 `base` is the type with no kinds and no rules beyond the blocks. A type may add; it never
 removes and never widens:
@@ -29,7 +37,9 @@ removes and never widens:
 
 What follows:
 
-- **Generic tools need no knowledge of a type.** A design of any type is a design of `base`.
+- **Generic tools need no knowledge of a type.** The blocks store a kind and never branch on
+  it, so a design of any type, with its defaults and the dimensions of its kinds written out,
+  is a design of the blocks.
 - **Types compose.** A rule only removes designs from the set of valid ones. So a type may
   extend several types at once, and the result is the designs valid under all of them. The
   order does not matter. Two types that cannot both hold (one requires at least two of a part,

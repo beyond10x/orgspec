@@ -47,8 +47,10 @@ This repository is public. That decides most of the rules below.
 
 ## Types and designs
 
-- A type narrows: every organization of a type is valid under each type it extends. There is no
-  override syntax, and none is added.
+- A type narrows: an organization of a type breaks no rule of a type it extends, once its
+  defaults and the dimensions of its kinds are written out; only its vocabulary (kinds,
+  attributes, link names) is unknown there. `tests/cases/narrowing.rs` of the checker holds it.
+  There is no override syntax, and none is added.
 - A rule a type needs and the rule forms cannot say is a reason to add a rule form, in public,
   in neutral words.
 - Every rule of the checker and of a public type has a broken design under
