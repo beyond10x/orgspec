@@ -1,10 +1,18 @@
 //! Every rule form and the default: one design that holds it and one that breaks it.
 
-use super::common::{design, type_doc, violated, yaml_files};
+use super::common::{design, design_with, fixtures, type_doc, violated, yaml_files};
 
 /// The fixture name of a rule form, and the rule and subject of every violation of the design
 /// that breaks it.
 const FORMS: &[(&str, &[(&str, &str)])] = &[
+    (
+        "holders",
+        &[
+            ("keeper_does_not_audit", "safe"),
+            ("till_has_two_keepers", "safe"),
+            ("till_has_two_keepers", "till"),
+        ],
+    ),
     (
         "chain",
         &[
@@ -55,16 +63,27 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
     ),
 ];
 
+/// The design of a form that holds or breaks it, with its assignments when it has some.
+fn form_design(form: &str, side: &str) -> orgspec::check::DesignReport {
+    let file = format!("rules/designs/{form}-{side}.yaml");
+    let assignments = format!("rules/assignments/{form}-{side}.yaml");
+    if fixtures().join(&assignments).is_file() {
+        design_with(&file, &assignments)
+    } else {
+        design(&file)
+    }
+}
+
 #[test]
 fn every_rule_form_is_held_by_one_design_and_broken_by_another() {
     for (form, expected) in FORMS {
-        let holds = design(&format!("rules/designs/{form}-holds.yaml"));
+        let holds = form_design(form, "holds");
         assert!(holds.valid, "{form}: {:#?}", holds.violations);
         assert!(holds.violations.is_empty(), "{form}");
         for (rule, _) in *expected {
             assert_eq!(holds.kpis.get(*rule), Some(&0), "{form}: kpi {rule}");
         }
-        let breaks = design(&format!("rules/designs/{form}-breaks.yaml"));
+        let breaks = form_design(form, "breaks");
         assert_eq!(
             violated(&breaks),
             *expected,
@@ -171,7 +190,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 16);
+    assert_eq!(checked, 17);
 }
 
 #[test]

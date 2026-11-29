@@ -1,6 +1,7 @@
 //! The two checks and their reports: a design against the structural rules and its types, and a
 //! type against the types it extends.
 
+use crate::assignments::Assignments;
 use crate::blocks;
 use crate::design::{self, Design, Model};
 use crate::graph;
@@ -56,6 +57,10 @@ pub struct DesignReport {
     pub kpis: BTreeMap<String, usize>,
     /// For every default, the links it added.
     pub defaults: BTreeMap<String, Vec<String>>,
+    /// The assignments document read beside the design, if any.
+    pub assignments: Option<String>,
+    /// The `holders` rules that were not read because no assignments document was given.
+    pub unread: Vec<String>,
     pub measures: Measures,
 }
 
@@ -113,8 +118,16 @@ impl DesignReport {
         }
         let gated = self.violations.iter().filter(|v| v.gate);
         let gates: BTreeSet<&str> = gated.clone().map(|v| v.rule.as_str()).collect();
+        let unread = if self.unread.is_empty() {
+            String::new()
+        } else {
+            format!(
+                ", {} holders rule(s) not read: no assignments",
+                self.unread.len()
+            )
+        };
         lines.push(format!(
-            "{head}, {} parts, {} links, {} violation(s) in {} gate(s), {} not gated",
+            "{head}, {} parts, {} links, {} violation(s) in {} gate(s), {} not gated{unread}",
             self.parts,
             self.links,
             gated.count(),
@@ -203,11 +216,32 @@ fn measures(m: &Model) -> Measures {
 /// Checks the design in `file` with the types found in `dirs`. Fails when the design or one of
 /// its types cannot be read.
 pub fn check_design(file: &Path, dirs: &[PathBuf]) -> Result<DesignReport, String> {
+    check_design_with(file, dirs, None)
+}
+
+/// Checks the design as [`check_design`] does, with who holds its positions. Fails as well when
+/// the assignments are for another organization.
+pub fn check_design_with(
+    file: &Path,
+    dirs: &[PathBuf],
+    assignments: Option<&Assignments>,
+) -> Result<DesignReport, String> {
     let doc = load(file, design::FORMAT)?;
     let design = Design::read(&doc)?;
     let named_by = format!("the design `{}`", design.organization);
     let resolution = TypePath::scan(dirs)?.resolve(&design.types, &named_by)?;
+    if let Some(read) = assignments
+        && read.organization != design.organization
+    {
+        return Err(format!(
+            "{} assigns the positions of `{}`, not of `{}`",
+            read.file.display(),
+            read.organization,
+            design.organization
+        ));
+    }
     let mut model = Model::new(&design, &resolution.set);
+    model.assignments = assignments;
     let mut report = DesignReport {
         file: file.display().to_string(),
         organization: design.organization.clone(),
@@ -220,6 +254,8 @@ pub fn check_design(file: &Path, dirs: &[PathBuf]) -> Result<DesignReport, Strin
         refusals: resolution.refusals.clone(),
         kpis: BTreeMap::new(),
         defaults: BTreeMap::new(),
+        assignments: assignments.map(|a| a.file.display().to_string()),
+        unread: Vec::new(),
         measures: Measures::default(),
     };
     if !report.refusals.is_empty() {
@@ -232,11 +268,22 @@ pub fn check_design(file: &Path, dirs: &[PathBuf]) -> Result<DesignReport, Strin
     report.violations.extend(rules::check(&model));
     report.violations.sort();
     let type_rules = resolution.set.rules();
+    if assignments.is_none() {
+        report.unread = type_rules
+            .iter()
+            .filter(|(_, rule, _)| matches!(rule.form, crate::types::Form::Holders { .. }))
+            .map(|(_, rule, _)| rule.id.clone())
+            .collect();
+        report.unread.sort();
+    }
     let ids = structure::RULES
         .iter()
         .copied()
         .chain(type_rules.iter().map(|(_, rule, _)| rule.id.as_str()));
     for id in ids {
+        if report.unread.iter().any(|u| u == id) {
+            continue;
+        }
         let count = report.violations.iter().filter(|v| v.rule == id).count();
         report.kpis.insert(id.to_string(), count);
     }

@@ -1,7 +1,7 @@
 //! The structural rules: one design that is valid, and one broken design per rule that reports
 //! that rule and no other gate.
 
-use super::common::{design, fixtures, violated, yaml_files};
+use super::common::{design, design_with, fixtures, violated, yaml_files};
 use orgspec::blocks;
 use orgspec::node::{self, Node};
 use orgspec::structure;
@@ -55,6 +55,7 @@ const BROKEN: &[(&str, &[&str])] = &[
             "plan",
         ],
     ),
+    ("unknown_assignment", &["board", "oven_room"]),
 ];
 
 #[test]
@@ -104,7 +105,13 @@ fn every_structural_rule_has_a_fixture_that_breaks_it_and_no_other_gate() {
     let listed: Vec<&str> = BROKEN.iter().map(|(rule, _)| *rule).collect();
     assert_eq!(listed, structure::RULES);
     for (rule, subjects) in BROKEN {
-        let report = design(&format!("structure/designs/{rule}.yaml"));
+        let file = format!("structure/designs/{rule}.yaml");
+        let assignments = format!("structure/assignments/{rule}.yaml");
+        let report = if fixtures().join(&assignments).is_file() {
+            design_with(&file, &assignments)
+        } else {
+            design(&file)
+        };
         let expected: Vec<(&str, &str)> = subjects.iter().map(|s| (*rule, *s)).collect();
         assert_eq!(violated(&report), expected, "{:#?}", report.violations);
         assert!(!report.valid, "{rule}");

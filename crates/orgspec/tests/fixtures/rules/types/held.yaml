@@ -1,0 +1,16 @@
+format: orgspec-type/1
+type: held
+origin: invented
+summary: An organization in which a till has two keepers and nobody who keeps the till also audits it. Rule form `holders`.
+rules:
+  - id: till_has_two_keepers
+    summary: The till is kept by two different holders, never by one alone.
+    rule: holders
+    each: { block: position, role: keeper }
+    min: 2
+    max: 3
+  - id: keeper_does_not_audit
+    summary: Nobody who keeps the till holds the auditor's seat.
+    rule: holders
+    each: { block: position, role: keeper }
+    distinct_from: { block: position, role: auditor }

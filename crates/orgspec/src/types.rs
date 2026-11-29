@@ -365,6 +365,12 @@ pub enum Form {
         carries: Vec<String>,
         ends: Selector,
     },
+    Holders {
+        each: Selector,
+        min: Option<u64>,
+        max: Option<u64>,
+        distinct_from: Option<Selector>,
+    },
 }
 
 impl Form {
@@ -381,6 +387,7 @@ impl Form {
             Form::Depth { .. } => "depth",
             Form::Value { .. } => "value",
             Form::Chain { .. } => "chain",
+            Form::Holders { .. } => "holders",
         }
     }
 
@@ -396,6 +403,7 @@ impl Form {
             "depth" => &["max"],
             "value" => &["each", "field", "min", "max", "one_of", "required"],
             "chain" => &["each", "carries", "ends"],
+            "holders" => &["each", "min", "max", "distinct_from"],
             _ => return None,
         };
         Some(keys)
@@ -410,6 +418,11 @@ impl Form {
             Form::Span { each, .. } => each.iter().collect(),
             Form::Value { each, .. } => vec![each],
             Form::Chain { each, ends, .. } => vec![each, ends],
+            Form::Holders {
+                each,
+                distinct_from,
+                ..
+            } => std::iter::once(each).chain(distinct_from).collect(),
             Form::Restate | Form::Unknown | Form::Within { .. } | Form::Depth { .. } => vec![],
         }
     }
@@ -785,6 +798,14 @@ impl Reader<'_> {
             },
             "depth" => Form::Depth {
                 max: count(node, "max", at)?.ok_or_else(|| format!("{at}: missing key `max`"))?,
+            },
+            "holders" => Form::Holders {
+                each: self
+                    .optional_selector(node, "each", at, &id)?
+                    .unwrap_or_default(),
+                min: count(node, "min", at)?,
+                max: count(node, "max", at)?,
+                distinct_from: self.optional_selector(node, "distinct_from", at, &id)?,
             },
             "chain" => Form::Chain {
                 each: self

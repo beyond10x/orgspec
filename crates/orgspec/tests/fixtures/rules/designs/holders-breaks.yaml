@@ -1,0 +1,18 @@
+format: orgspec-organization/1
+organization: library
+type: held
+origin: invented
+parts:
+  library:  { block: organization }
+  board:    { block: unit, nature: governing, in: library }
+  desk:     { block: unit, nature: line, in: library }
+  annex:    { block: unit, nature: line, in: library }
+  keeper:   { block: role }
+  auditor:  { block: role }
+  till:     { block: position, in: desk, role: keeper, seats: 2 }
+  safe:     { block: position, in: annex, role: keeper, seats: 4 }
+  check:    { block: position, in: desk, role: auditor }
+links:
+  - { from: till, to: board, carries: reports_to }
+  - { from: safe, to: board, carries: reports_to }
+  - { from: check, to: board, carries: reports_to }

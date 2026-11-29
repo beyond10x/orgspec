@@ -5,9 +5,10 @@
 #   scripts/check-broken.sh [--bin PATH]      PATH defaults to target/debug/orgspec
 #
 # organizations/broken/<rule_id>.yaml is a design that is valid except for one thing. The check
-# proves that a rule can refuse. Every gated rule of the checker and of the types under types/
-# (the `gated_rules` of `orgspec type check --json`) needs one: a rule without one is listed at
-# the end and fails the check.
+# proves that a rule can refuse. A design with a file of the same name under
+# organizations/broken/assignments/ is checked with it (`--assignments`). Every gated rule of
+# the checker and of the types under types/ (the `gated_rules` of `orgspec type check --json`)
+# needs one: a rule without one is listed at the end and fails the check.
 #
 # Exit 0: every broken design is refused for its rule alone and every gated rule has one.
 # Exit 1 otherwise.
@@ -36,7 +37,12 @@ for f in organizations/broken/*.yaml; do
   rule=$(basename "$f" .yaml)
   n=$((n + 1))
   status=0
-  out=$("$bin" check --json "$f" 2>&1) || status=$?
+  with=organizations/broken/assignments/$rule.yaml
+  if [ -f "$with" ]; then
+    out=$("$bin" check --json --assignments "$with" "$f" 2>&1) || status=$?
+  else
+    out=$("$bin" check --json "$f" 2>&1) || status=$?
+  fi
   if [ "$status" -ne 1 ]; then
     echo "check-broken: $f: exit $status, wanted 1"
     bad=$((bad + 1))

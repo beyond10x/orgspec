@@ -687,6 +687,12 @@ impl TypeSet {
                     min: min.unwrap_or(0),
                     max: max.unwrap_or(u64::MAX),
                 }),
+                Form::Holders { each, min, max, .. } => counted.push(Counted {
+                    key: format!("holders {}", each.text()),
+                    subject,
+                    min: min.unwrap_or(0),
+                    max: max.unwrap_or(u64::MAX),
+                }),
                 Form::Value {
                     each,
                     field,

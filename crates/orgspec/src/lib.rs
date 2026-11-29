@@ -7,6 +7,7 @@
 //! The formats and the rules are described in `design/building-blocks.md` and
 //! `design/organization-types.md`. The blocks and their fields are data in [`blocks`].
 
+pub mod assignments;
 pub mod blocks;
 pub mod check;
 pub mod design;

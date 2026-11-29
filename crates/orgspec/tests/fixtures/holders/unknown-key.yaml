@@ -1,0 +1,5 @@
+format: orgspec-assignments/1
+organization: library
+origin: invented
+assignments:
+  - { position: till, holder: h1, share: 0.5 }

@@ -352,6 +352,40 @@ pub fn check(m: &Model) -> Vec<Violation> {
                     }
                 }
             }
+            Form::Holders {
+                each,
+                min,
+                max,
+                distinct_from,
+            } => {
+                let Some(assignments) = m.assignments else {
+                    continue;
+                };
+                let held = assignments.holders();
+                let none = BTreeSet::new();
+                let holders_of = |name: &str| held.get(name).unwrap_or(&none);
+                for part in parts.iter().filter(|p| matches(m, each, p)) {
+                    let holders = holders_of(&part.name);
+                    if let Some(fault) = count_fault(holders.len() as u64, *min, *max) {
+                        let message = format!("has {} holder(s), {fault}", holders.len());
+                        add(&part.name, message);
+                    }
+                    let Some(apart) = distinct_from else { continue };
+                    for other in parts.iter().filter(|o| o.name != part.name) {
+                        if !matches(m, apart, other) {
+                            continue;
+                        }
+                        for holder in holders.intersection(holders_of(&other.name)) {
+                            let message = format!(
+                                "holder `{holder}` also holds `{}`, which matches {}",
+                                other.name,
+                                apart.text()
+                            );
+                            add(&part.name, message);
+                        }
+                    }
+                }
+            }
             Form::Value {
                 each,
                 field,

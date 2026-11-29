@@ -1,5 +1,6 @@
 //! An organization design document (`orgspec-organization/1`) and what is read off it.
 
+use crate::assignments::Assignments;
 use crate::graph::{self, Graph};
 use crate::node::Node;
 use crate::types::Kind;
@@ -221,6 +222,8 @@ pub struct Model<'a> {
     /// The links the design wrote, then the links the defaults added.
     pub links: Vec<Link>,
     parts: BTreeMap<&'a str, &'a Part>,
+    /// Who holds which position, when an assignments document was read.
+    pub assignments: Option<&'a Assignments>,
 }
 
 impl<'a> Model<'a> {
@@ -229,6 +232,7 @@ impl<'a> Model<'a> {
             design,
             set,
             links: design.links.clone(),
+            assignments: None,
             parts: design.parts.iter().map(|p| (p.name.as_str(), p)).collect(),
         }
     }

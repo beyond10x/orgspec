@@ -413,6 +413,8 @@ Structural rules of every design, whatever its type:
 - `border_without_part`: `border` names no part.
 - `unreachable_parts`: no link, no `in`, `role` or `convenes`, and no border entry names the
   part. An organization part is exempt.
+- `unknown_assignment`: with an assignments document (`orgspec check --assignments`), an
+  assignment names no position part. See `design/organization-types.md` § "Assignments".
 
 ## Simulation
 

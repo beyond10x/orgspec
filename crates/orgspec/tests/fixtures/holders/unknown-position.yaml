@@ -1,0 +1,9 @@
+format: orgspec-assignments/1
+organization: library
+origin: invented
+assignments:
+  - { position: till, holder: h1 }
+  - { position: till, holder: h2 }
+  - { position: check, holder: h3 }
+  - { position: board, holder: h4 }
+  - { position: shelf, holder: h5 }
