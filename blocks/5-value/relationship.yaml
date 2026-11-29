@@ -4,7 +4,9 @@ summary: >-
   A party outside the organization and the tie to it: customer, supplier, partner, regulator,
   funder or beneficiary. A relationship starts as a prospect, becomes active, may be suspended
   and ends. An engagement says which offering the party takes or supplies; it is opened only on
-  an active relationship. Who answers for a relationship is a row of `org.responsibility`.
+  an active relationship. A relationship is assessed (healthy, at risk, unhappy) with evidence;
+  the row keeps the latest assessment. Who answers for a relationship is a row of
+  `org.responsibility`.
 
 naming:
   wire: relationship
@@ -18,6 +20,14 @@ types:
       summary: >-
         What the party is to the organization. A customer or a beneficiary takes an offering, a
         supplier supplies one; the block stores the tie and does not derive a direction from it.
+
+  - name: org.relationship.Health
+    kind: enum
+    variants: [Healthy, AtRisk, Unhappy]
+    naming:
+      summary: >-
+        How the relationship stands when it is assessed: healthy, at risk of being lost, or the
+        party is unhappy with it.
 
 entities:
   - name: org.relationship.Relationship
@@ -43,6 +53,15 @@ entities:
         type: Timestamp
       - name: ended_at
         type: Optional<Timestamp>
+      - name: health
+        type: Optional<org.relationship.Health>
+        summary: The health of the latest assessment; absent until the relationship is assessed.
+      - name: health_evidence
+        type: Optional<String>
+        summary: The evidence of the latest assessment.
+      - name: assessed_at
+        type: Optional<Timestamp>
+        summary: When the latest assessment was recorded.
     relations:
       - name: organization
         kind: references
@@ -290,6 +309,15 @@ events:
       - {name: relationship_id, type: org.shared.RelationshipId}
       - {name: at, type: Timestamp}
 
+  # One assessment of a relationship with its evidence. The events are the history; the row keeps
+  # the latest.
+  - name: org.relationship.RelationshipAssessed
+    fields:
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: health, type: org.relationship.Health}
+      - {name: evidence, type: String}
+      - {name: at, type: Timestamp}
+
   - name: org.relationship.EngagementOpened
     fields:
       - {name: engagement_id, type: org.shared.EngagementId}
@@ -489,6 +517,47 @@ commands:
         error: org.relationship.RelationshipStateConflict
         payload:
           org.relationship.RelationshipStateConflict: {state: {subject: state}}
+
+  - name: org.relationship.AssessRelationship
+    naming:
+      wire: assess-relationship
+      display: Assess a relationship
+      summary: >-
+        Records how the relationship stands (healthy, at risk, unhappy) and the evidence for it.
+        Each assessment is an event; the latest one replaces the one before on the row. A
+        prospect, an active and a suspended relationship are assessed; an ended one is not.
+    input:
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: health, type: org.relationship.Health}
+      - {name: evidence, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-relationship
+        unknown_instance: true
+        error: org.relationship.NoSuchRelationship
+        payload:
+          org.relationship.NoSuchRelationship: {relationship_id: input.relationship_id}
+      - name: relationship-ended
+        when_subject:
+          predicate: state == Ended
+        error: org.relationship.RelationshipAlreadyEnded
+        payload:
+          org.relationship.RelationshipAlreadyEnded: {relationship_id: input.relationship_id}
+      - name: assessed
+        updates: org.relationship.Relationship
+        instance: relationship_id
+        sets:
+          health: input.health
+          health_evidence: input.evidence
+          assessed_at: input.at
+        emits: [org.relationship.RelationshipAssessed]
+        payload:
+          org.relationship.RelationshipAssessed:
+            relationship_id: input.relationship_id
+            health: input.health
+            evidence: input.evidence
+            at: input.at
+        summary: The assessment is on record and is the latest of the relationship.
 
   - name: org.relationship.OpenEngagement
     naming:
@@ -758,10 +827,31 @@ views:
       - {name: tie, type: org.relationship.Tie}
       - {name: opened_at, type: Timestamp}
       - {name: ended_at, type: Optional<Timestamp>}
+      - {name: health, type: Optional<org.relationship.Health>}
+      - {name: health_evidence, type: Optional<String>}
+      - {name: assessed_at, type: Optional<Timestamp>}
       - {name: state, type: org.relationship.Relationship.State}
     naming:
       wire: relationships
       display: Relationships
+
+  # The latest assessment of one relationship. Health, evidence and time are absent until it is
+  # assessed; the earlier assessments are the RelationshipAssessed events.
+  - name: org.relationship.LatestAssessment
+    source: org.relationship.Relationship
+    consistency: read_your_writes
+    params:
+      - {name: relationship_id, type: org.shared.RelationshipId}
+    filter: {all: [relationship_id == param.relationship_id]}
+    fields:
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: health, type: Optional<org.relationship.Health>}
+      - {name: health_evidence, type: Optional<String>}
+      - {name: assessed_at, type: Optional<Timestamp>}
+      - {name: state, type: org.relationship.Relationship.State}
+    naming:
+      wire: latest-assessment
+      display: Latest assessment of a relationship
 
   - name: org.relationship.Engagements
     source: org.relationship.Engagement

@@ -1,0 +1,190 @@
+# An invented bakery has a hygiene rule of its own, with no law or contract behind it. A cleaning
+# round is set as the control that meets the rule, and the round's log is recorded as evidence
+# for it. A control is set only for a policy on record and not retired. A retired control takes
+# no evidence. A control set before the policy was retired stays as it is.
+#
+#   0d01 party, 0d02 organization, 0d03 unit `bakehouse`, 0d06 policy, 0d07 and 0d0a controls,
+#   0d08 process `cleaning round`, 0d09 a control refused, 0d99 an identifier nobody recorded
+type: ess-scenario/7
+domain: org.obligation
+scenario: bakery-policy-control
+summary: A control meets an internal policy and takes evidence for it; an unknown or retired policy takes no control, and a retired control takes no evidence.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d01
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      party_id: 00000000-0000-4000-8000-000000000d01
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000d03
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      name: bakehouse
+      nature: Line
+      basis: Function
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.policy.DraftPolicy
+    input:
+      policy_id: 00000000-0000-4000-8000-000000000d06
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      scope: 00000000-0000-4000-8000-000000000d03
+      category: Rule
+      title: Hygiene
+      statement: Every surface that touches dough is cleaned at the end of each shift.
+      at: 2026-11-27T09:00:03Z
+    outcome: drafted
+
+  # the cleaning round meets the rule, and its log is the evidence
+  - at: 2026-11-27T09:01:00Z
+    command: org.obligation.SetPolicyControl
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d07
+      policy_id: 00000000-0000-4000-8000-000000000d06
+      means: {kind: Process, value: 00000000-0000-4000-8000-000000000d08}
+      evidence_every: P7D
+      at: 2026-11-27T09:01:00Z
+    outcome: set
+    events:
+      - event: org.obligation.PolicyControlSet
+        payload:
+          control_id: 00000000-0000-4000-8000-000000000d07
+          policy_id: 00000000-0000-4000-8000-000000000d06
+          means: {kind: Process, value: 00000000-0000-4000-8000-000000000d08}
+          evidence_every: P7D
+          at: 2026-11-27T09:01:00Z
+  - at: 2026-11-27T09:02:00Z
+    command: org.obligation.RecordPolicyEvidence
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d07
+      reference: cleaning log, week 48
+      at: 2026-11-27T09:02:00Z
+    outcome: recorded
+    events:
+      - event: org.obligation.PolicyEvidenceRecorded
+        payload:
+          control_id: 00000000-0000-4000-8000-000000000d07
+          policy_id: 00000000-0000-4000-8000-000000000d06
+          reference: cleaning log, week 48
+          at: 2026-11-27T09:02:00Z
+  - at: 2026-11-27T09:02:01Z
+    command: org.obligation.SetPolicyControl
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d0a
+      policy_id: 00000000-0000-4000-8000-000000000d06
+      means: {kind: Process, value: 00000000-0000-4000-8000-000000000d08}
+      evidence_every: P30D
+      at: 2026-11-27T09:02:01Z
+    outcome: set
+
+  # default deny: a control names a policy on record, and evidence a control on record
+  - at: 2026-11-27T09:03:00Z
+    command: org.obligation.SetPolicyControl
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d09
+      policy_id: 00000000-0000-4000-8000-000000000d99
+      means: {kind: Process, value: 00000000-0000-4000-8000-000000000d08}
+      evidence_every: P7D
+      at: 2026-11-27T09:03:00Z
+    outcome: no-such-policy
+    error:
+      name: org.obligation.PolicyNotFound
+      fields: {policy_id: 00000000-0000-4000-8000-000000000d99}
+    no_events: [org.obligation.PolicyControlSet]
+  - at: 2026-11-27T09:03:01Z
+    command: org.obligation.RecordPolicyEvidence
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d99
+      reference: nothing
+      at: 2026-11-27T09:03:01Z
+    outcome: no-such-control
+    error:
+      name: org.obligation.PolicyControlNotFound
+      fields: {control_id: 00000000-0000-4000-8000-000000000d99}
+    no_events: [org.obligation.PolicyEvidenceRecorded]
+
+  # a retired control takes no evidence and no second retirement
+  - at: 2026-11-27T09:04:00Z
+    command: org.obligation.RetirePolicyControl
+    input: {control_id: 00000000-0000-4000-8000-000000000d07, at: 2026-11-27T09:04:00Z}
+    outcome: retired
+    events:
+      - event: org.obligation.PolicyControlRetired
+        payload:
+          control_id: 00000000-0000-4000-8000-000000000d07
+          policy_id: 00000000-0000-4000-8000-000000000d06
+          at: 2026-11-27T09:04:00Z
+  - at: 2026-11-27T09:04:01Z
+    command: org.obligation.RecordPolicyEvidence
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d07
+      reference: cleaning log, week 49
+      at: 2026-11-27T09:04:01Z
+    outcome: retired
+    error:
+      name: org.obligation.PolicyControlStateConflict
+      fields: {state: Retired}
+    no_events: [org.obligation.PolicyEvidenceRecorded]
+  - at: 2026-11-27T09:04:02Z
+    command: org.obligation.RetirePolicyControl
+    input: {control_id: 00000000-0000-4000-8000-000000000d07, at: 2026-11-27T09:04:02Z}
+    outcome: wrong-state
+    error:
+      name: org.obligation.PolicyControlStateConflict
+      fields: {state: Retired}
+    no_events: [org.obligation.PolicyControlRetired]
+
+  # a retired policy takes no new control
+  - at: 2026-11-27T09:05:00Z
+    command: org.policy.RetirePolicy
+    input: {policy_id: 00000000-0000-4000-8000-000000000d06, at: 2026-11-27T09:05:00Z}
+    outcome: retired
+  - at: 2026-11-27T09:05:01Z
+    command: org.obligation.SetPolicyControl
+    input:
+      control_id: 00000000-0000-4000-8000-000000000d09
+      policy_id: 00000000-0000-4000-8000-000000000d06
+      means: {kind: Process, value: 00000000-0000-4000-8000-000000000d08}
+      evidence_every: P7D
+      at: 2026-11-27T09:05:01Z
+    outcome: policy-retired
+    error:
+      name: org.obligation.PolicyRetired
+      fields: {policy_id: 00000000-0000-4000-8000-000000000d06}
+    no_events: [org.obligation.PolicyControlSet]
+
+assert:
+  - view: org.obligation.ControlsOfPolicy
+    params:
+      policy_id: 00000000-0000-4000-8000-000000000d06
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: org.obligation.ControlsOfPolicy
+    params:
+      policy_id: 00000000-0000-4000-8000-000000000d06
+    contains:
+      control_id: 00000000-0000-4000-8000-000000000d0a
+      evidence_every: P30D
+  - view: org.obligation.PolicyControls
+    contains:
+      control_id: 00000000-0000-4000-8000-000000000d07
+      policy_id: 00000000-0000-4000-8000-000000000d06
+      retired_at: 2026-11-27T09:04:00Z
+      state: Retired

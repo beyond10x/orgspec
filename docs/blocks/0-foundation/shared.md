@@ -66,6 +66,7 @@ mdx:
 - `org.shared.RiskId`
 - `org.shared.ObligationId`
 - `org.shared.ControlId`
+- `org.shared.PolicyControlId`
 - `org.shared.TypeId`
 - `org.shared.TypeRevisionId`
 - `org.shared.DesignId`

@@ -89,3 +89,6 @@ scenarios:
   - scenarios/membership/studio-membership-organization-suspended.yaml
   - scenarios/unit/studio-unit-organization-suspended.yaml
   - scenarios/role/studio-role-organization-suspended.yaml
+  - scenarios/relationship/florist-customer-assessed.yaml
+  - scenarios/obligation/cafe-noncompliance-accepted.yaml
+  - scenarios/obligation/bakery-policy-control.yaml

@@ -177,6 +177,9 @@ Each line: the block and what it is from first principles.
   A scope limits one assignment, one decision right or one policy to one relationship: a seller
   for one customer, a price right for one customer, payment terms for one supplier. The three
   lie in lower layers, so the relationship holds the scope.
+  A relationship is assessed (`AssessRelationship`): healthy, at risk or unhappy, with the
+  evidence for it. Each assessment is an event (`RelationshipAssessed`); the row keeps the latest,
+  which the view `LatestAssessment` shows. An ended relationship is not assessed.
 
 ### 6 direction
 
@@ -238,7 +241,14 @@ Each line: the block and what it is from first principles.
   record that nobody answers. The other three duties are rows beside it.
 - `risk`: what could go wrong with a subject, how likely, how bad, and the treatment.
 - `obligation`: a duty from outside (a law, a contract, a standard) and the control that meets
-  it, with its evidence.
+  it, with its evidence. An obligation may be knowingly not complied with: the outcome
+  `NonComplianceAccepted` (`AcceptNonCompliance`) names the decision not to comply and the
+  consequence it accepts, and is refused without a decision on record and taken
+  (`NonComplianceWithoutDecision`). The organization may comply again (met) or the obligation
+  may stop applying. A policy control meets one of the organization's own policies the same
+  way, with no obligation behind it (`SetPolicyControl`, `RecordPolicyEvidence`,
+  `RetirePolicyControl`, view `ControlsOfPolicy`); a policy that is unknown or retired takes
+  none.
 
 ### 11 composition
 
