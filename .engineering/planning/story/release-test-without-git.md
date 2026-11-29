@@ -2,16 +2,18 @@
 format: aep.planning-md/3
 id: story:release-test-without-git
 kind: story
-status: proposed
+status: implemented
 title: scripts/release.test.sh passes without .git, so the gate runs on the build node
 scope:
 - confidence: cited
   path: AGENTS.md
 - confidence: cited
   path: scripts/release.test.sh
-revision: 3
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T15:36:59Z", actor: "human:operator", revision: 3}
+- {from: "proposed", to: "active", at: "2026-11-29T15:42:43Z", actor: "human:operator", revision: 4}
+- {from: "active", to: "implemented", at: "2026-11-29T15:49:38Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

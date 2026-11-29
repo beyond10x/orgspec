@@ -101,6 +101,18 @@ sh "$package" sums "$version" "$work/dist"
 expect_failure "symlink archive member" sh "$package" verify "$version" "$work/dist"
 grep -Fq 'irregular archive members' "$work/out" || fail "symlink was not refused before extraction"
 
+copy=$work/without-git
+mkdir -p "$copy/scripts"
+cp -R "$root/types" "$root/organizations" "$copy/"
+cp "$root/LICENSE" "$root/README.md" "$root/Cargo.toml" "$root/CHANGELOG.md" "$copy/"
+cp "$package" "$copy/scripts/"
+[ ! -e "$copy/.git" ] || fail "the copy has a .git"
+GIT_CEILING_DIRECTORIES=$work sh "$copy/scripts/release-package.sh" archive "$version" \
+  x86_64-unknown-linux-musl "$binary" "$work/without-git-dist" > /dev/null \
+  || fail "packaging failed in a tree without .git"
+cmp -s "$work/repacked/$linux.tar.gz" "$work/without-git-dist/$linux.tar.gz" \
+  || fail "a tree without .git packaged other documents"
+
 sh "$root/scripts/release-paths.sh" "$binary"
 printf '/%s/builder/source.rs\n' home > "$work/path"
 expect_failure "runner home in binary" sh "$root/scripts/release-paths.sh" "$work/path"
