@@ -80,6 +80,19 @@ jobs:
           echo "$dir/bin" >> "$GITHUB_PATH"
           "$dir/bin/ess" --version
 
+      - name: Digest of the blocks suite
+        id: suite
+        if: steps.paths.outputs.skip != 'true'
+        run: echo "digest=$(sh scripts/check-blocks-conform.sh --digest)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.paths.outputs.skip != 'true'
+        with:
+          path: ${{ github.workspace }}/target/blocks-conform-suites
+          key: blocks-suite-${{ steps.suite.outputs.digest }}
+
       - name: Run the gate
         if: steps.paths.outputs.skip != 'true'
+        env:
+          BLOCKS_CONFORM_CACHE: ${{ github.workspace }}/target/blocks-conform-suites
         run: task check

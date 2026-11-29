@@ -48,7 +48,7 @@ tasks:
       - scripts/check-public.sh
 
   check:blocks:
-    desc: Validate the building blocks (blocks/), hold their layering and the KPI catalogue, and run their conformance suite on the interpreter. The suite is synthesized once per digest of its sources into target/blocks-conform/ (scripts/check-blocks-conform.sh).
+    desc: Validate the building blocks (blocks/), hold their layering and the KPI catalogue, and run their conformance suite on the interpreter. The suite is synthesized once per digest of its sources into a cache shared by every worktree on a build node and kept by CI (scripts/check-blocks-conform.sh --cache-dir).
     cmds:
       - ess specify validate --path blocks --strict-requires
       - task: check:layers
