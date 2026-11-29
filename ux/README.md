@@ -9,9 +9,9 @@ The public site (`website/`) improves in measured rounds that never make a measu
 | `known-failing.json` | gate failures the site shows today, each tied to a finding |
 | `baseline.json` | the ratchet: one value per scenario and key, lower is better |
 | `findings/UXF-nnn.md` | one record per finding |
-| `rounds/R-nn/` | one round: `report.md`, `round.json`, `shots/`, `sessions/`; the reviews and `triage.md` are added after the command |
+| `rounds/R-nn/` | one round: `report.md`, `round.json`, `shots/`, `sessions/`, `results/` (the raw result of every test, paths relative to the run's output directory); the reviews and `triage.md` are added after the command |
 | `rounds/trend.md` | one row per round with the ratchet keys |
-| `../website/ux/` | Playwright config, specs (`layout`, `screen-only`, `break`, `ratchet`, `findings`), `lib/`, `tools/ux.ts` |
+| `../website/ux/` | Playwright config, specs (`layout`, `screen-only`, `break`, `ratchet`, `round`, `findings`), `lib/`, `tools/ux.ts` |
 | `../scripts/ux.sh` | the command: `check`, `round <n>`, `ratchet` |
 
 ## Commands
@@ -21,7 +21,9 @@ The public site (`website/`) improves in measured rounds that never make a measu
   than its sources. The step after the build must end within 120 s; it prints its ten slowest tests, and
   Playwright stops a test at 60 s.
 - `slot --here --tokens 6 --timeout 20m task ux:round -- <n>` runs the gates in round mode (also the
-  measured-only viewports, and a JPEG of every moment 0.75 s after it) and writes `rounds/R-nn/`.
+  measured-only viewports, and a JPEG of every moment 0.75 s after it) and writes `rounds/R-nn/`. The next run
+  deletes `website/ux/.out/`; the round keeps its raw results in `rounds/R-nn/results/`, its moment JPEGs only as the
+  worst moments and the contact sheets.
 - `sh scripts/ux.sh ratchet --update` rewrites `baseline.json` from the last run: improvements are taken, a value
   worse within its tolerance keeps the old value, a value worse beyond it needs `--decision <id>` (the round's
   decision, e.g. `R-02`), written beside the value.
@@ -45,7 +47,10 @@ an entry that matches no failure fails the run (its fix landed: remove the entry
 | `keyboard` | the same controls reached with Tab and pressed with Enter complete the task; PageDown/PageUp bring the truth into view | tasks |
 
 The break-tests (`website/ux/specs/break.spec.ts`, `ratchet.spec.ts`) show each check failing on a page broken on
-purpose, and each rule of the ratchet and of the known-failing list. `findings.spec.ts` refuses a closed S1 or S2
+purpose, and each rule of the ratchet and of the known-failing list. `round.spec.ts` holds what a round keeps:
+its ratchet compares with the reference baseline like the gate, the gate failures of the measured-only viewports are
+kept (`measured_only.<scenario>.failures.<gate>` and `measured_failures` in `round.json`, a table in `report.md`), and
+the raw results are copied into the round. `findings.spec.ts` refuses a closed S1 or S2
 finding without `regression_asset`. No guidance cue: L0 and gate 6 do not apply; gate 4's "every fix in at most 2
 actions" has no fixes on a docs site.
 

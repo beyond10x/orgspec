@@ -14,6 +14,7 @@ import {chromium} from '@playwright/test';
 import {checkFindings} from '../lib/findings.ts';
 import {entryKey, staleEntries, type Failure, type Known} from '../lib/known.ts';
 import {compare, update, type Baseline, type Measured} from '../lib/ratchet.ts';
+import {keepRaw, measuredFailures, measuredOnly as measuredOnlyRows, roundRatchet} from '../lib/round.ts';
 
 const here = import.meta.dirname;
 const repoRoot = path.resolve(here, '..', '..', '..');
@@ -40,7 +41,7 @@ type Result = {
   unknown: Failure[];
   metrics: Record<string, number>;
   info?: {task?: string; anchor?: boolean; viewport?: string; theme?: string; completed?: boolean; reason?: string;
-    keyboard?: {completed: boolean; keys: number; reason: string}; moments?: Moment[]; measured_failures?: Failure[]};
+    keyboard?: {completed: boolean; keys: number; reason: string}; moments?: Moment[]};
 };
 
 const adapter = readJson<Adapter>(path.join(uxDir, 'adapter.json'));
@@ -258,16 +259,13 @@ async function round(nArg: string | undefined): Promise<number> {
     const unknown = gating.flatMap(r => (r.unknown ?? []).filter(f => f.gate === g)).length;
     return {gate: g, failures: fs_.length, unknown, findings, result: unknown ? 'fail' : fs_.length ? 'known-failing' : 'pass'};
   });
-  const ratchetProblems = baseline ? compare(baseline, measured(rs)) : ['no baseline'];
+  const ref = referenceBaseline();
+  const ratchetProblems = roundRatchet(baseline, measured(rs), ref.baseline);
 
   // Scenarios.
   const scen: Record<string, Record<string, number>> = {};
   for (const r of tasks.filter(t => t.gating)) { const {external_requests: _, ...m} = r.metrics; scen[r.id] = m; }
-  const measuredOnly: Record<string, Record<string, number> & {completed?: number}> = {};
-  for (const r of tasks.filter(t => !t.gating)) {
-    const {external_requests: _, ...m} = r.metrics;
-    measuredOnly[r.id] = {...m, completed: r.info?.completed ? 1 : 0, keyboard_completed: r.info?.keyboard?.completed ? 1 : 0};
-  }
+  const measuredOnly = measuredOnlyRows(tasks);
   const pages: Record<string, Record<string, number>> = {};
   for (const r of rs.filter(p => p.kind === 'page')) pages[r.id] = r.metrics;
 
@@ -307,14 +305,19 @@ async function round(nArg: string | undefined): Promise<number> {
     sheets.push(name);
   }
 
-  // Sessions.
-  const sessionsDir = path.join(outDir, 'sessions');
-  for (const f of fs.existsSync(sessionsDir) ? fs.readdirSync(sessionsDir) : []) fs.copyFileSync(path.join(sessionsDir, f), path.join(dir, 'sessions', f));
+  // Sessions and the raw results: the next run deletes outDir.
+  const kept = keepRaw(outDir, dir);
+  // Failures at the measured-only viewports, by gate and viewport: they do not gate, but they are kept.
+  const measuredFails: Record<string, Record<string, number>> = {};
+  for (const f of measuredFailures(rs)) {
+    const byViewport = measuredFails[f.gate] ??= {};
+    byViewport[f.viewport ?? '?'] = (byViewport[f.viewport ?? '?'] ?? 0) + 1;
+  }
 
   const roundJson = {
     round: id, date, commit, dirty, recording: 'JSONL per task session (sessions/), from website/ux/lib/bot.ts; no rrweb, no Playwright trace',
-    gates, ratchet: {problems: ratchetProblems}, scenarios: scen, measured_only: measuredOnly, pages,
-    worst: worst.map((w, i) => ({...w, shot: worstShots[i] || undefined})), sheets,
+    gates, ratchet: {problems: ratchetProblems}, scenarios: scen, measured_only: measuredOnly, measured_failures: measuredFails, pages,
+    worst: worst.map((w, i) => ({...w, shot: worstShots[i] || undefined})), sheets, raw: {results: kept.results, sessions: kept.sessions},
     missing_inputs: ['survey (no person in round 0)', 'L4 keyed replay and L5 probe (not built: no paid APIs)', 'review-heuristics.md and review-report.md (two review agents run after this command)', 'triage.md'],
   };
   fs.writeFileSync(path.join(dir, 'round.json'), JSON.stringify(roundJson, null, 1) + '\n');
@@ -340,6 +343,12 @@ async function round(nArg: string | undefined): Promise<number> {
   }
   const failedMeasured = tasks.filter(t => !t.gating && !t.info?.completed);
   if (failedMeasured.length) { L.push(''); for (const t of failedMeasured) L.push(`- ${t.id}: ${t.info?.reason}`); }
+  const measuredViewports = adapter.viewports.measured.map(v => v.name);
+  L.push('', 'Gate failures at the measured-only viewports (page records and task moments; not gated):', '');
+  L.push(`| gate | ${measuredViewports.join(' | ')} |`, `|---|${measuredViewports.map(() => '---').join('|')}|`);
+  const failedGates = Object.keys(measuredFails).sort();
+  for (const g of failedGates) L.push(`| ${g} | ${measuredViewports.map(v => String(measuredFails[g][v] ?? 0)).join(' | ')} |`);
+  if (failedGates.length === 0) L.push(`| – | ${measuredViewports.map(() => '0').join(' | ')} |`);
   const gatingPages = rs.filter(p => p.kind === 'page' && p.gating).length;
   L.push('', '## Pages', '', `${gatingPages} pages of the sitemap, ${Object.keys(pages).length - gatingPages} measured-only page records (\`<page>@<viewport>\`). Records with a count above 0; a gating record sums both gating viewports and both themes:`, '');
   L.push('| page | counts |', '|---|---|');
@@ -358,7 +367,7 @@ async function round(nArg: string | undefined): Promise<number> {
   for (const s of sheets) L.push(`- [${s}](shots/${s})`);
   L.push('', '## Missing inputs', '');
   for (const m of roundJson.missing_inputs) L.push(`- ${m}`);
-  L.push('', `Recording: ${roundJson.recording}.`, '');
+  L.push('', `Recording: ${roundJson.recording}. Raw results: \`results/\` (${kept.results} files, one per test), sessions: \`sessions/\` (${kept.sessions} files).`, '');
   fs.writeFileSync(path.join(dir, 'report.md'), L.join('\n'));
 
   // trend.md
