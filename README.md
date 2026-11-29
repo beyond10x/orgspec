@@ -120,7 +120,9 @@ observed organization into a design.
 
 ## Contribute
 
-Run `task check` from the source tree. The repository gate uses
+Run `task check` from the source tree. After a change to `blocks/`, run `task slow:blocks`
+first: it synthesizes the conformance suite, which the gate does not, and writes
+`blocks-suite.digest` to commit with the change. The repository gate uses
 [Task](https://taskfile.dev), the Rust toolchain in `rust-toolchain.toml`, cargo-nextest, `jq`,
 `yq` (mikefarah v4), and the `ess` version in `blocks/ess-inputs.yaml`.
 [Repository rules](https://github.com/beyond10x/orgspec/blob/main/AGENTS.md)

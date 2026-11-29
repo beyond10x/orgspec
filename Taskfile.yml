@@ -1,5 +1,7 @@
 version: '3'
 
+output: prefixed
+
 tasks:
   docs:
     desc: Verify generated documentation and build the public site into website/build.
@@ -32,10 +34,15 @@ tasks:
         fi
 
   check:
-    desc: Run the repository gate.
+    desc: Run the repository gate. check:blocks runs beside check:code, so a synthesis of the blocks suite overlaps the Rust build, lints and tests; each output line starts with the name of its task.
+    deps:
+      - task: check:blocks
+      - task: check:code
+
+  check:code:
+    desc: The parts of the gate other than check:blocks, one after another.
     cmds:
       - task: check:public
-      - task: check:blocks
       - task: check:scripts
       - task: check:docs
       - task: check:rust
@@ -48,7 +55,7 @@ tasks:
       - scripts/check-public.sh
 
   check:blocks:
-    desc: Validate the building blocks (blocks/), hold their layering and the KPI catalogue, and run their conformance suite on the interpreter. The suite is synthesized once per digest of its sources into a cache shared by every worktree on a build node and kept by CI (scripts/check-blocks-conform.sh --cache-dir).
+    desc: Validate the building blocks (blocks/), hold their layering and the KPI catalogue, and run their conformance suite on the interpreter. The gate synthesizes no suite; it runs the cached suite blocks-suite.digest names and refuses, naming slow:blocks, when the record names other sources or the cache of the build node or CI holds no such suite (scripts/check-blocks-conform.sh --cache-dir).
     cmds:
       - ess specify validate --path blocks --strict-requires
       - task: check:layers
@@ -56,7 +63,7 @@ tasks:
       - scripts/check-blocks-conform.sh
 
   slow:blocks:
-    desc: Slow lane. Synthesize the conformance suite of blocks/ afresh, compare it byte for byte with the cached suite of the same digest, and run it.
+    desc: Slow lane, run after blocks/ changed. Synthesize the conformance suite of blocks/ afresh, compare it with blocks-suite.digest when that names the same sources and byte for byte with the cached suite of the same digest, keep it in the cache, write blocks-suite.digest when the sources changed (commit it), and run the suite.
     cmds:
       - scripts/check-blocks-conform.sh --slow
 

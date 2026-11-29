@@ -2,11 +2,25 @@
 # Run the conformance suite of the building blocks (blocks/) on ESS's interpreter, with every
 # authored scenario that blocks/ess-inputs.yaml lists, inside the gate's budget.
 #
-# Synthesis is the expensive part and running the suite the cheap one (the first run prints both
-# times). So the suite is synthesized once per state of its sources
-# and kept in a cache on disk, keyed by the digest of those sources:
+# Synthesis is the expensive part and running the suite the cheap one (the slow lane prints both
+# times). So the suite is synthesized once per state of its sources, in the slow lane
+# (`task slow:blocks`, `--slow`) and never in the gate, and kept in a cache on disk, keyed by
+# the digest of those sources:
 #
 #   <cache>/<digest>.json
+#
+# The record. blocks-suite.digest is committed and names the digest of the sources and the
+# SHA-256 of the suite synthesized from them:
+#
+#   sources <digest>
+#   suite <sha256 of <cache>/<digest>.json>
+#
+# The slow lane writes it when the sources changed and compares a fresh synthesis with it when
+# they did not. The gate synthesizes nothing: it refuses when the record names other sources,
+# when the cache holds no suite of the record's sources, and when the cached suite is not the
+# one the record names; each refusal names `task slow:blocks`. On build-1d, 2026-11-29, a
+# synthesis took 66-111 s (1131 to 1143 scenarios) and the gate around it 117-172 s; the budget is
+# 120 s. BLOCKS_CONFORM_RECORD names another record (for a test of this script).
 #
 # <cache> is BLOCKS_CONFORM_CACHE, else $XDG_CACHE_HOME/orgspec/blocks-conform-suites (default
 # ~/.cache/orgspec/blocks-conform-suites): one cache per user and machine, so every worktree and
@@ -37,9 +51,13 @@
 #   - every failed scenario is on the list;
 #   - every other scenario passed.
 #
-#   check-blocks-conform.sh           run the cached suite; synthesize it first when there is none
-#   check-blocks-conform.sh --slow    synthesize afresh, compare bytes with the cached suite of the
-#                                     same digest when there is one, keep it, then run it
+#   check-blocks-conform.sh           run the cached suite the record names; synthesize nothing
+#   check-blocks-conform.sh --slow    synthesize afresh, compare it with the record when the record
+#                                     names these sources and bytes with the cached suite of the
+#                                     same digest when there is one, keep it, write the record when
+#                                     the sources changed, then run it
+#   check-blocks-conform.sh --record <suite>
+#                                     write the record of the current sources and <suite>
 #   check-blocks-conform.sh --digest  print the digest
 #   check-blocks-conform.sh --cache-dir  print the cache directory
 #   check-blocks-conform.sh --prune   drop all but the 4 suites of the cache used last
@@ -50,7 +68,9 @@
 #   0  every scenario passed or is a listed known failure
 #   1  a scenario that is not listed failed, or one ended error, unsupported or skipped, or the
 #      run did not cover the suite, or synthesis dropped an authored scenario; or --slow found a
-#      cached suite that differs from a fresh synthesis
+#      cached suite or a record that differs from a fresh synthesis; or the gate found a record
+#      of other sources, no cached suite of the record's sources, or a cached suite that is not
+#      the recorded one
 #   2  synthesis failed; the list is malformed; or `ess` refused the list: a listed scenario
 #      passed (take it off the list) or is not in the suite
 set -eu
@@ -64,11 +84,12 @@ cache=${BLOCKS_CONFORM_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/orgspec/blocks-con
 keep=4
 jobs=${BLOCKS_CONFORM_JOBS:-4}
 known=${BLOCKS_CONFORM_KNOWN:-$spec/known-failing.txt}
+record=${BLOCKS_CONFORM_RECORD:-blocks-suite.digest}
 synth="ess verify conform synthesize --path $spec --scenarios $spec --compact --strict-requires"
 
 mode=${1:-run}
 case $mode in
-  run | --slow | --digest | --cache-dir | --prune | --authored) ;;
+  run | --slow | --record | --digest | --cache-dir | --prune | --authored) ;;
   *) echo "check-blocks-conform: unknown argument $mode" >&2; exit 2 ;;
 esac
 
@@ -129,9 +150,48 @@ if [ "$mode" = --digest ]; then
   echo "$key"
   exit 0
 fi
+suite=$cache/$key.json
+
+sha() {
+  sha256sum < "$1" | cut -d' ' -f1
+}
+
+# recorded <field>: the value of <field> (sources or suite) in the record; empty without one.
+recorded() {
+  [ -f "$record" ] || return 0
+  awk -v field="$1" '$1 == field { print $2 }' "$record"
+}
+
+# write_record <suite>: the record of the current sources and <suite>, written in one move.
+write_record() {
+  printf 'sources %s\nsuite %s\n' "$key" "$(sha "$1")" > "$record.$$"
+  mv -f "$record.$$" "$record"
+}
+
+if [ "$mode" = --record ]; then
+  [ -f "${2:-}" ] || { echo "check-blocks-conform: --record needs a suite file" >&2; exit 2; }
+  write_record "$2"
+  exit 0
+fi
+
+# The gate synthesizes nothing. It runs the cached suite the record names, or refuses.
+if [ "$mode" = run ]; then
+  have=$(recorded sources)
+  if [ "$have" != "$key" ]; then
+    echo "check-blocks-conform: $record names the sources ${have:-(none)} and blocks/ are $key; the gate does not synthesize: run \`task slow:blocks\`, then commit $record" >&2
+    exit 1
+  fi
+  if [ ! -f "$suite" ]; then
+    echo "check-blocks-conform: the suite of $key is not in the cache $cache; the gate does not synthesize: run \`task slow:blocks\`" >&2
+    exit 1
+  fi
+  if [ "$(sha "$suite")" != "$(recorded suite)" ]; then
+    echo "check-blocks-conform: the cached suite $suite is not the suite $record names: run \`task slow:blocks\`" >&2
+    exit 1
+  fi
+fi
 
 mkdir -p "$work" "$cache"
-suite=$cache/$key.json
 report=$work/report.json
 listed=$work/known-failing.tsv
 declaration=$work/known-failures.json
@@ -160,6 +220,14 @@ synthesize() {
 
 if [ "$mode" = --slow ]; then
   synthesize "$work/fresh.json"
+  if [ "$(recorded sources)" = "$key" ]; then
+    if [ "$(sha "$work/fresh.json")" = "$(recorded suite)" ]; then
+      echo "check-blocks-conform: a fresh synthesis is the suite $record names"
+    else
+      echo "check-blocks-conform: a fresh synthesis differs from the suite $record names for the same sources" >&2
+      exit 1
+    fi
+  fi
   if [ -f "$suite" ]; then
     if cmp -s "$work/fresh.json" "$suite"; then
       echo "check-blocks-conform: the cached suite $suite is byte for byte a fresh synthesis"
@@ -169,12 +237,13 @@ if [ "$mode" = --slow ]; then
     fi
   fi
   store "$work/fresh.json"
-elif [ -f "$suite" ]; then
-  touch "$suite"
-  echo "check-blocks-conform: suite $key from the cache $cache"
+  if [ "$(recorded sources)" != "$key" ]; then
+    write_record "$suite"
+    echo "check-blocks-conform: wrote $record for the sources $key: commit it"
+  fi
 else
-  synthesize "$work/next.json"
-  store "$work/next.json"
+  touch "$suite"
+  echo "check-blocks-conform: suite $key from the cache $cache, the one $record names"
 fi
 
 prune

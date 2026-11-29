@@ -60,11 +60,29 @@ This repository is public. That decides most of the rules below.
 ## Gate
 
 - `task check` is the gate. Parts: `check:public`, `check:blocks`, `check:scripts`,
-  `check:rust`, `test`, `check:types`.
-- The test step ends within 120 s and no test runs over 60 s. An expensive product is made once
-  per digest of its sources (`scripts/check-blocks-conform.sh` keeps the synthesized suite in
-  `$XDG_CACHE_HOME/orgspec/blocks-conform-suites`, one cache for every worktree on a machine,
-  and CI restores it with `actions/cache` under the digest), never once per test or per worktree.
+  `check:rust`, `test`, `check:types`. `check:blocks` runs beside the others (`check:code`);
+  each output line starts with the name of its task.
+- The gate ends within 120 s and no test runs over 60 s. An expensive product is made once per
+  digest of its sources, never once per test or per worktree, and never in the gate.
+- The conformance suite of `blocks/` is synthesized only in the slow lane, `task slow:blocks`,
+  run after `blocks/` or the `ess` version changed. It keeps the suite in
+  `$XDG_CACHE_HOME/orgspec/blocks-conform-suites` (one cache for every worktree on a machine)
+  and writes `blocks-suite.digest`: the digest of the sources and the SHA-256 of the suite.
+  Commit that file with the change. When it already names the same sources, the slow lane
+  compares a fresh synthesis with it instead.
+- `check:blocks` runs the cached suite `blocks-suite.digest` names. It refuses, naming the slow
+  lane, when the record names other sources, when no suite of them is cached, or when the cached
+  suite is not the recorded one. In CI the job `blocks-suite` runs the slow lane only when
+  `actions/cache` holds no suite of the digest, and the job `gate` restores it.
+- Two branches that both changed `blocks/` conflict in `blocks-suite.digest` when merged: run
+  `task slow:blocks` on the merge and commit the record it writes.
+- Why, measured on build-1d on 2026-11-29 with an empty suite cache, back to back: the gate took
+  117-172 s, of it the synthesis 72-111 s (1131 to 1143 scenarios), the suite run 24-39 s and
+  every other part 13-20 s together. `BLOCKS_CONFORM_JOBS` 4, 8, 12 and 16 synthesized in 68-79,
+  66-81, 80-90 and 85 s: no gain on a loaded node, and `slot` grants `task check` one slot
+  whatever the count. `check:blocks` beside the Rust steps alone left 131-133 s. With the slow
+  lane the gate refuses a miss in 11-12 s and passes in 28-29 s with the suite cached; the slow
+  lane takes 106 s (synthesis 82 s) as a job of its own.
 - The tests make no network request and no model call.
 - No Python in anything that stays here. Scripts are POSIX sh; tools are Rust.
 - Manifests and configuration files carry no comments.
@@ -104,6 +122,7 @@ This repository is public. That decides most of the rules below.
 ## Layout
 
 - `blocks/`: the ESS system; `blocks/scenarios/`: hand-written scenarios.
+- `blocks-suite.digest`: the record of the synthesized conformance suite of `blocks/` (slow lane).
 - `types/`: public organization types (`orgspec-type/1`).
 - `organizations/`: invented example designs (`orgspec-organization/1`);
   `organizations/broken/`: one refused design per rule.
