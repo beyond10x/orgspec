@@ -80,6 +80,11 @@ errors:
     fields:
       - {name: organization_id, type: org.shared.OrganizationId}
 
+  - name: org.role.OrganizationSuspended
+    summary: The organization named is suspended, and no role was drafted until it resumes.
+    fields:
+      - {name: organization_id, type: org.shared.OrganizationId}
+
 events:
   - name: org.role.RoleDrafted
     fields:
@@ -130,6 +135,14 @@ events:
       - {name: at, type: Timestamp}
 
 commands:
+  # UNMAPPED: a role whose name another role of the same organization has, one not retired, is
+  # not refused. The guard `when_related: {entity: Role, where: [organization_id ==
+  # input.organization_id, name == input.name, state != Retired], exists: true}` validates, and
+  # synthesis then reaches no drafted role on any route (ESS-SYNTH-004, "the route runs through
+  # DraftRole/drafted, which no input reaches"; measured 2026-11-29: about 100 scenarios of role,
+  # position, capacity, competence, process and work lost). Taken: not refused here; the KPI
+  # `role_name_taken_twice` in kpis/catalogue.yaml counts two such roles. Open question for the
+  # owner: a rule of `orgspec check` over the role parts of a design.
   - name: org.role.DraftRole
     naming:
       wire: draft-role
@@ -153,6 +166,11 @@ commands:
         error: org.role.OrganizationDissolved
         payload:
           org.role.OrganizationDissolved: {organization_id: input.organization_id}
+      - name: organization-suspended
+        when_related: {via: input.organization_id, predicate: state == Suspended}
+        error: org.role.OrganizationSuspended
+        payload:
+          org.role.OrganizationSuspended: {organization_id: input.organization_id}
       - name: drafted
         creates: org.role.Role
         instance: role_id
@@ -264,6 +282,11 @@ commands:
         summary: A retired role keeps the purpose and expectations it had.
 
   # A new name is not a new revision: what the holder is expected to do did not change.
+  # UNMAPPED: a rename to a name another role of the same organization has is not refused here.
+  # A guard over the roles of the subject's organization (`organization_id ==
+  # subject.organization_id`) beside the `when_subject_state` guards of this command is
+  # ESS-COMMAND-009 (`unsupported_construct`: "one command reads one kind of related row in this
+  # cut"). The KPI `role_name_taken_twice` in kpis/catalogue.yaml counts it.
   - name: org.role.RenameRole
     naming:
       wire: rename-role

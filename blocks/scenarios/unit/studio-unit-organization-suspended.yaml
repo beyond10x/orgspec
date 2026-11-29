@@ -1,0 +1,81 @@
+# An invented pottery studio starts and is suspended over the winter. While it is suspended it
+# forms no unit. Resumed, it forms its glazing unit.
+#
+#   0e01 party studio, 0e02 organization, 0e11 unit `glazing`
+type: ess-scenario/7
+domain: org.unit
+scenario: studio-unit-organization-suspended
+summary: A suspended organization forms no unit (OrganizationSuspended); resumed it does.
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000e01
+      kind: Organization
+      name: studio
+      at: 2026-11-30T09:00:00Z
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      party_id: 00000000-0000-4000-8000-000000000e01
+      name: studio
+      purpose: Throws and fires tableware for the cafes of a town.
+      form: Company
+      at: 2026-11-30T09:00:01Z
+    outcome: founded
+  - at: 2026-11-30T09:00:02Z
+    command: org.organization.StartOperating
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      at: 2026-11-30T09:00:02Z
+    outcome: started
+  - at: 2026-12-20T18:00:00Z
+    command: org.organization.SuspendOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      at: 2026-12-20T18:00:00Z
+    outcome: suspended
+
+  - at: 2027-01-10T09:00:00Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000e11
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      name: glazing
+      nature: Line
+      basis: Function
+      at: 2027-01-10T09:00:00Z
+    outcome: organization-suspended
+    error:
+      name: org.unit.OrganizationSuspended
+      fields: {organization_id: 00000000-0000-4000-8000-000000000e02}
+    no_events: [org.unit.UnitFormed]
+
+  - at: 2027-02-01T09:00:00Z
+    command: org.organization.ResumeOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      at: 2027-02-01T09:00:00Z
+    outcome: resumed
+  - at: 2027-02-01T09:00:01Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000e11
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      name: glazing
+      nature: Line
+      basis: Function
+      at: 2027-02-01T09:00:01Z
+    outcome: formed
+
+assert:
+  - view: org.unit.Units
+    contains:
+      unit_id: 00000000-0000-4000-8000-000000000e11
+      organization_id: 00000000-0000-4000-8000-000000000e02
+      name: glazing
+      formed_at: 2027-02-01T09:00:01Z
+      state: Formed

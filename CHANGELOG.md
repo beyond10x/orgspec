@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+- `org.membership`: an invitation may go to an address before its party is registered
+  (`InviteAddress`, event `AddressInvited`; `org.membership.Address`, an opaque string). The
+  party is bound when the invitation is accepted (`RedeemInvitation`, events
+  `InvitationAccepted` and `MemberJoined`); a second acceptance is refused
+  (`InvitationAlreadyAccepted`), and so is accepting an invitation that names its party
+  (`NotInvitedByAddress`). Joining an invitation to an address is not refused (`ESS-SYNTH-003`);
+  the KPI `member_without_party` counts it. A membership's `party_id` is optional, and so is
+  `party_id` in `MemberJoined`, `MembershipEnded` and the views. The view `MembershipsOfParty`
+  is withdrawn (a filter on an optional field: `ESS-SYNTH-005`, `ESS-CF-TARGET`); read
+  `Memberships` and filter by `party_id`.
+- `org.membership`: a second membership of one party in one organization, while the first has
+  not ended, is refused (`MembershipAlreadyOpen`). An accepted invitation to an address is not
+  refused (`ESS-COMMAND-009`); the KPI `membership_open_twice` counts it.
+- `org.membership`, `org.unit` and `org.role` refuse creation in a suspended organization
+  (`OrganizationSuspended`); `org.membership` now also refuses it in a dissolved one
+  (`OrganizationDissolved`), as unit and role did.
+- `org.role`: a role name taken by another role of the same organization is not refused. The
+  guard validates and costs the suite about 100 synthesized scenarios (`ESS-SYNTH-004`); a
+  rename is `ESS-COMMAND-009`. The block carries an `# UNMAPPED:` note, and the KPI
+  `role_name_taken_twice` counts it.
+
 - KPIs of a type take `owner`, a selector of positions (`block: position` when it names no
   block). Its kinds and keys are checked like a rule's. Structural rule `kpi_without_owner`
   refuses a design in which the owner matches no position; `orgspec check --json` lists the

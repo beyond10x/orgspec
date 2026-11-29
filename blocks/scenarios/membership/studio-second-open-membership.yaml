@@ -1,0 +1,164 @@
+# An invented pottery studio invites a glazer, who joins. A second membership of the glazer in
+# the studio is refused while the first is open, invited or active. A second studio may invite
+# the same glazer. Once the first membership ended, the glazer returns on a new one.
+#
+#   0d31 party studio, 0d32 organization, 0d33 party glazer, 0d34 party of a second studio,
+#   0d35 second organization, 0d41 first membership, 0d42 second membership,
+#   0d43 membership in the second studio
+type: ess-scenario/7
+domain: org.membership
+scenario: studio-second-open-membership
+summary: A second membership of one party in one organization is refused while the first is not ended (MembershipAlreadyOpen); after it ended, a new one is invited.
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d31
+      kind: Organization
+      name: studio
+      at: 2026-11-30T09:00:00Z
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      party_id: 00000000-0000-4000-8000-000000000d31
+      name: studio
+      purpose: Throws and fires tableware for the cafes of a town.
+      form: Company
+      at: 2026-11-30T09:00:01Z
+    outcome: founded
+  - at: 2026-11-30T09:00:02Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d33
+      kind: Human
+      name: glazer
+      at: 2026-11-30T09:00:02Z
+    outcome: registered
+  - at: 2026-11-30T09:00:03Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d41
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      basis: Employed
+      at: 2026-11-30T09:00:03Z
+    outcome: invited
+
+  # an open invitation already ties the glazer to the studio
+  - at: 2026-11-30T09:00:04Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d42
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      basis: Owner
+      at: 2026-11-30T09:00:04Z
+    outcome: already-a-member
+    error:
+      name: org.membership.MembershipAlreadyOpen
+      fields:
+        party_id: 00000000-0000-4000-8000-000000000d33
+        organization_id: 00000000-0000-4000-8000-000000000d32
+    no_events: [org.membership.MemberInvited]
+
+  - at: 2026-11-30T09:00:05Z
+    command: org.membership.JoinOrganization
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d41
+      at: 2026-11-30T09:00:05Z
+    outcome: joined
+
+  # and so does an active one
+  - at: 2026-11-30T09:00:06Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d42
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      basis: Owner
+      at: 2026-11-30T09:00:06Z
+    outcome: already-a-member
+    error:
+      name: org.membership.MembershipAlreadyOpen
+      fields:
+        party_id: 00000000-0000-4000-8000-000000000d33
+        organization_id: 00000000-0000-4000-8000-000000000d32
+    no_events: [org.membership.MemberInvited]
+
+  # another organization may invite the same party
+  - at: 2026-11-30T09:00:07Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d34
+      kind: Organization
+      name: kiln cooperative
+      at: 2026-11-30T09:00:07Z
+    outcome: registered
+  - at: 2026-11-30T09:00:08Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d35
+      party_id: 00000000-0000-4000-8000-000000000d34
+      name: kiln cooperative
+      purpose: Shares one kiln among the potters of a town.
+      form: Cooperative
+      at: 2026-11-30T09:00:08Z
+    outcome: founded
+  - at: 2026-11-30T09:00:09Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d43
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d35
+      basis: Owner
+      at: 2026-11-30T09:00:09Z
+    outcome: invited
+
+  # after the first membership ended, the glazer returns on a new one
+  - at: 2026-12-31T17:00:00Z
+    command: org.membership.EndMembership
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d41
+      at: 2026-12-31T17:00:00Z
+    outcome: ended
+  - at: 2027-03-01T09:00:00Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d42
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      basis: Contracted
+      at: 2027-03-01T09:00:00Z
+    outcome: invited
+    events:
+      - event: org.membership.MemberInvited
+        payload:
+          membership_id: 00000000-0000-4000-8000-000000000d42
+          party_id: 00000000-0000-4000-8000-000000000d33
+          organization_id: 00000000-0000-4000-8000-000000000d32
+          basis: Contracted
+          at: 2027-03-01T09:00:00Z
+
+assert:
+  - view: org.membership.Memberships
+    contains:
+      membership_id: 00000000-0000-4000-8000-000000000d41
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      state: Ended
+  - view: org.membership.Memberships
+    contains:
+      membership_id: 00000000-0000-4000-8000-000000000d42
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d32
+      basis: Contracted
+      state: Invited
+  - view: org.membership.Memberships
+    contains:
+      membership_id: 00000000-0000-4000-8000-000000000d43
+      party_id: 00000000-0000-4000-8000-000000000d33
+      organization_id: 00000000-0000-4000-8000-000000000d35
+      state: Invited

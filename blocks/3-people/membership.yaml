@@ -19,10 +19,18 @@ types:
         Why the party belongs. Operated is the basis of an agent or a service that the
         organization runs. Seconded is a member lent by another organization.
 
+  - name: org.membership.Address
+    kind: newtype
+    of: String
+    naming:
+      summary: >-
+        Where an invitation is sent before its party is registered: an e-mail address, a handle,
+        a phone number. The block stores it as given and does not read it.
+
 entities:
-  # UNMAPPED: nothing in the design says whether one party may hold two open memberships of one
-  # organization (an owner who is also employed). No uniqueness guard is declared; open question
-  # for the owner.
+  # One party holds one open membership of one organization: a second one is refused while the
+  # first is not ended (InviteMember, `already-a-member`). An owner who is also employed holds
+  # one membership on one basis.
   # UNMAPPED: that basis Operated is given only to a party of kind Agent or Service is not held
   # here. InviteMember reads that the party is registered and does not read its kind
   # (`org.party.Party.kind`). Open question for the owner: whether a human or an organization
@@ -32,13 +40,19 @@ entities:
       summary: >-
         One party's tie to one organization. Invited until the party joins, Active while it
         belongs, Suspended while the tie rests, Ended for good. An ended membership stays on
-        record, because past assignments name it; a party that returns gets a new one.
+        record, because past assignments name it; a party that returns gets a new one. An
+        invitation may go to an address before the party is registered; the party is bound
+        when the invitation is accepted.
     identity:
       name: membership_id
       type: org.shared.MembershipId
     fields:
+      # Absent only while an invitation to an address is not accepted.
       - name: party_id
-        type: org.shared.PartyId
+        type: Optional<org.shared.PartyId>
+      # Present only on an invitation to an address; kept after acceptance.
+      - name: address
+        type: Optional<org.membership.Address>
       - name: organization_id
         type: org.shared.OrganizationId
       - name: basis
@@ -92,6 +106,36 @@ errors:
       - {name: membership_id, type: org.shared.MembershipId}
       - {name: state, type: org.membership.Membership.State}
 
+  - name: org.membership.OrganizationSuspended
+    summary: The organization is suspended, and no membership was created until it resumes.
+    fields:
+      - {name: organization_id, type: org.shared.OrganizationId}
+
+  - name: org.membership.OrganizationDissolved
+    summary: The organization is dissolved, and no membership was created.
+    fields:
+      - {name: organization_id, type: org.shared.OrganizationId}
+
+  - name: org.membership.MembershipAlreadyOpen
+    summary: >-
+      The party holds a membership of this organization that has not ended, and no second one
+      was created.
+    fields:
+      - {name: party_id, type: org.shared.PartyId}
+      - {name: organization_id, type: org.shared.OrganizationId}
+
+  - name: org.membership.InvitationAlreadyAccepted
+    summary: The invitation was accepted before, and nothing changed.
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+
+  - name: org.membership.NotInvitedByAddress
+    summary: >-
+      The invitation names its party already, so there is no address to accept; the party joins
+      it. Nothing changed.
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+
 events:
   - name: org.membership.MemberInvited
     fields:
@@ -101,10 +145,28 @@ events:
       - {name: basis, type: org.membership.Basis}
       - {name: at, type: Timestamp}
 
-  - name: org.membership.MemberJoined
+  - name: org.membership.AddressInvited
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+      - {name: address, type: org.membership.Address}
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: basis, type: org.membership.Basis}
+      - {name: at, type: Timestamp}
+
+  # The invitation to an address was accepted: the party named is bound to the membership.
+  - name: org.membership.InvitationAccepted
     fields:
       - {name: membership_id, type: org.shared.MembershipId}
       - {name: party_id, type: org.shared.PartyId}
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: at, type: Timestamp}
+
+  # `party_id` is absent only when JoinOrganization joined an invitation to an address, which
+  # binds no party (see the note on JoinOrganization); RedeemInvitation always sends it.
+  - name: org.membership.MemberJoined
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+      - {name: party_id, type: Optional<org.shared.PartyId>}
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: at, type: Timestamp}
 
@@ -118,10 +180,11 @@ events:
       - {name: membership_id, type: org.shared.MembershipId}
       - {name: at, type: Timestamp}
 
+  # `party_id` is absent when an invitation to an address ended before it was accepted.
   - name: org.membership.MembershipEnded
     fields:
       - {name: membership_id, type: org.shared.MembershipId}
-      - {name: party_id, type: org.shared.PartyId}
+      - {name: party_id, type: Optional<org.shared.PartyId>}
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: ended_from, type: org.membership.Membership.State}
       - {name: at, type: Timestamp}
@@ -151,6 +214,32 @@ commands:
         error: org.membership.OrganizationNotFound
         payload:
           org.membership.OrganizationNotFound: {organization_id: input.organization_id}
+      - name: organization-dissolved
+        when_related: {via: input.organization_id, predicate: state == Dissolved}
+        error: org.membership.OrganizationDissolved
+        payload:
+          org.membership.OrganizationDissolved: {organization_id: input.organization_id}
+      - name: organization-suspended
+        when_related: {via: input.organization_id, predicate: state == Suspended}
+        error: org.membership.OrganizationSuspended
+        payload:
+          org.membership.OrganizationSuspended: {organization_id: input.organization_id}
+      - name: already-a-member
+        when_related:
+          entity: org.membership.Membership
+          where:
+            all:
+              - defined(party_id)
+              - party_id == input.party_id
+              - organization_id == input.organization_id
+              - state != Ended
+          exists: true
+        error: org.membership.MembershipAlreadyOpen
+        payload:
+          org.membership.MembershipAlreadyOpen:
+            party_id: input.party_id
+            organization_id: input.organization_id
+        summary: A party holds one open membership of an organization; a returning one gets a new one.
       - name: invited
         creates: org.membership.Membership
         instance: membership_id
@@ -169,6 +258,61 @@ commands:
             at: input.at
         summary: The membership exists and is Invited.
 
+  # Invite an address that is not a party yet: a person not registered, an agent not set up.
+  - name: org.membership.InviteAddress
+    naming:
+      wire: invite-address
+      display: Invite an address
+      summary: >-
+        Offers the tie to an organization to an address. The membership is Invited and names no
+        party until the invitation is accepted (RedeemInvitation).
+    input:
+      - {name: membership_id, type: org.shared.MembershipId}
+      - {name: address, type: org.membership.Address}
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: basis, type: org.membership.Basis}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-organization
+        when_related: {via: input.organization_id, exists: false}
+        error: org.membership.OrganizationNotFound
+        payload:
+          org.membership.OrganizationNotFound: {organization_id: input.organization_id}
+      - name: organization-dissolved
+        when_related: {via: input.organization_id, predicate: state == Dissolved}
+        error: org.membership.OrganizationDissolved
+        payload:
+          org.membership.OrganizationDissolved: {organization_id: input.organization_id}
+      - name: organization-suspended
+        when_related: {via: input.organization_id, predicate: state == Suspended}
+        error: org.membership.OrganizationSuspended
+        payload:
+          org.membership.OrganizationSuspended: {organization_id: input.organization_id}
+      - name: invited
+        creates: org.membership.Membership
+        instance: membership_id
+        sets:
+          address: input.address
+          organization_id: input.organization_id
+          basis: input.basis
+          invited_at: input.at
+        emits: [org.membership.AddressInvited]
+        payload:
+          org.membership.AddressInvited:
+            membership_id: input.membership_id
+            address: input.address
+            organization_id: input.organization_id
+            basis: input.basis
+            at: input.at
+        summary: The membership exists, is Invited and names no party yet.
+
+  # UNMAPPED: joining an invitation to an address, which binds no party, is not refused. The
+  # refusal `when_subject: {predicate: defined(address)}` validates, and synthesis then arranges
+  # no invited membership that refutes it (ESS-SYNTH-003, "no candidate satisfies stored address
+  # selecting this branch"; measured 2026-11-29: `joined`, the transition `join` and the
+  # invariant scenarios after it got none). An invitation to an address is redeemed
+  # (RedeemInvitation); the KPI `member_without_party` in kpis/catalogue.yaml counts a join that
+  # binds no party.
   - name: org.membership.JoinOrganization
     naming:
       wire: join-organization
@@ -203,6 +347,78 @@ commands:
             membership_id: input.membership_id
             state: {subject: state}
         summary: Only an invited membership is joined.
+
+  # Accept an invitation to an address: bind the party and join in one step.
+  # Named Redeem, not Accept: synthesis routes a membership to Active through the first command
+  # by name that moves it there, and a route through this command sends a party nobody
+  # registered, which `no-such-party` refuses (ESS-CF-OUTCOME on every suspend, resume and end
+  # scenario, measured 2026-11-29 under the name AcceptInvitation).
+  # UNMAPPED: that the party redeeming holds no other open membership of the same organization
+  # is not refused here. The row-set guard of InviteMember with `organization_id ==
+  # subject.organization_id` beside this command's `when_subject` guards is ESS-COMMAND-009
+  # (`unsupported_construct`: "one command reads one kind of related row in this cut"). The KPI
+  # `membership_open_twice` in kpis/catalogue.yaml counts it.
+  - name: org.membership.RedeemInvitation
+    naming:
+      wire: redeem-invitation
+      display: Accept an invitation
+      summary: >-
+        The party that received an invitation at an address accepts it. The party is bound to
+        the membership, and the membership is Active. An invitation is accepted once.
+    input:
+      - {name: membership_id, type: org.shared.MembershipId}
+      - {name: party_id, type: org.shared.PartyId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-membership
+        unknown_instance: true
+        error: org.membership.MembershipNotFound
+        payload:
+          org.membership.MembershipNotFound: {membership_id: input.membership_id}
+      - name: already-accepted
+        when_subject: {predicate: {state: {in: [Active, Suspended]}}}
+        error: org.membership.InvitationAlreadyAccepted
+        payload:
+          org.membership.InvitationAlreadyAccepted: {membership_id: input.membership_id}
+        summary: A second acceptance changes nothing; the party bound first stays bound.
+      - name: not-by-address
+        when_subject: {predicate: not defined(address)}
+        error: org.membership.NotInvitedByAddress
+        payload:
+          org.membership.NotInvitedByAddress: {membership_id: input.membership_id}
+        summary: An invitation of a registered party is joined (JoinOrganization), not accepted.
+      - name: no-such-party
+        when_related: {via: input.party_id, exists: false}
+        error: org.membership.PartyNotFound
+        payload:
+          org.membership.PartyNotFound: {party_id: input.party_id}
+      - name: accepted
+        moves: org.membership.Membership.join
+        instance: membership_id
+        sets:
+          party_id: input.party_id
+          joined_at: input.at
+        emits: [org.membership.InvitationAccepted, org.membership.MemberJoined]
+        payload:
+          org.membership.InvitationAccepted:
+            membership_id: input.membership_id
+            party_id: input.party_id
+            organization_id: {subject: organization_id}
+            at: input.at
+          org.membership.MemberJoined:
+            membership_id: input.membership_id
+            party_id: input.party_id
+            organization_id: {subject: organization_id}
+            at: input.at
+        summary: The party is bound to the membership and belongs to the organization.
+      - name: wrong-state
+        wrong_state: true
+        error: org.membership.MembershipStateConflict
+        payload:
+          org.membership.MembershipStateConflict:
+            membership_id: input.membership_id
+            state: {subject: state}
+        summary: An ended invitation is not accepted.
 
   - name: org.membership.SuspendMembership
     naming:
@@ -311,7 +527,8 @@ views:
     consistency: read_your_writes
     fields:
       - {name: membership_id, type: org.shared.MembershipId}
-      - {name: party_id, type: org.shared.PartyId}
+      - {name: party_id, type: Optional<org.shared.PartyId>}
+      - {name: address, type: Optional<org.membership.Address>}
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: basis, type: org.membership.Basis}
       - {name: invited_at, type: Timestamp}
@@ -334,25 +551,15 @@ views:
         - state == Active
     fields:
       - {name: membership_id, type: org.shared.MembershipId}
-      - {name: party_id, type: org.shared.PartyId}
+      - {name: party_id, type: Optional<org.shared.PartyId>}
       - {name: basis, type: org.membership.Basis}
       - {name: joined_at, type: Optional<Timestamp>}
     naming:
       wire: members-of-organization
       display: Members of an organization
 
-  # Every organization one party belongs to: the same party can be a member of two.
-  - name: org.membership.MembershipsOfParty
-    source: org.membership.Membership
-    consistency: read_your_writes
-    params:
-      - {name: party_id, type: org.shared.PartyId}
-    filter: party_id == param.party_id
-    fields:
-      - {name: membership_id, type: org.shared.MembershipId}
-      - {name: organization_id, type: org.shared.OrganizationId}
-      - {name: basis, type: org.membership.Basis}
-      - {name: state, type: org.membership.Membership.State}
-    naming:
-      wire: memberships-of-party
-      display: Memberships of a party
+  # UNMAPPED: the view of every membership of one party (MembershipsOfParty, a filter
+  # `party_id == param.party_id`) is withdrawn, because `party_id` is optional now. As written
+  # it is ESS-SYNTH-005 ("undecided for an entity in Invited" or "Ended"), and with
+  # `defined(party_id)` added the interpreter answers no read of it (ESS-CF-TARGET, "cannot
+  # expose interpreted view"), measured 2026-11-29. A reader filters Memberships by `party_id`.

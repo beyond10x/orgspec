@@ -80,3 +80,8 @@ scenarios:
   - scenarios/organization/workshop-organization-wound-down.yaml
   - scenarios/position/bakery-position-held-by-service.yaml
   - scenarios/design/bakery-service-without-answers-to.yaml
+  - scenarios/membership/studio-invitation-by-address.yaml
+  - scenarios/membership/studio-second-open-membership.yaml
+  - scenarios/membership/studio-membership-organization-suspended.yaml
+  - scenarios/unit/studio-unit-organization-suspended.yaml
+  - scenarios/role/studio-role-organization-suspended.yaml

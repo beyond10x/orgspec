@@ -133,6 +133,18 @@ kpis:
     reads: [org.role.RoleRevised]
     status: planned
 
+  - id: role_name_taken_twice
+    block: role
+    measures: correctness
+    over: organization
+    unit: count
+    summary: Names that two roles of one organization, neither retired, carry at once.
+    how: Pairs of roles of the organization with no RoleRetired whose name in the last of RoleDrafted and RoleRenamed is the same. Neither DraftRole nor RenameRole refuses a taken name (see the UNMAPPED notes in blocks/2-structure/role.yaml). Must be 0.
+    direction: lower
+    gate: true
+    reads: [org.role.RoleDrafted, org.role.RoleRenamed, org.role.RoleRetired]
+    status: planned
+
   - id: reporting_cycle
     block: position
     measures: correctness
@@ -217,6 +229,30 @@ kpis:
     direction: lower
     gate: false
     reads: [org.membership.MemberJoined, org.membership.MembershipEnded]
+    status: planned
+
+  - id: membership_open_twice
+    block: membership
+    measures: correctness
+    over: organization
+    unit: count
+    summary: Parties that hold two memberships of one organization, neither ended.
+    how: Pairs of memberships of the organization with no MembershipEnded whose party is the same, the party read from MemberInvited or InvitationAccepted. InviteMember refuses the second one; RedeemInvitation does not (see the UNMAPPED note in blocks/3-people/membership.yaml). Must be 0.
+    direction: lower
+    gate: true
+    reads: [org.membership.MemberInvited, org.membership.InvitationAccepted, org.membership.MembershipEnded]
+    status: planned
+
+  - id: member_without_party
+    block: membership
+    measures: correctness
+    over: organization
+    unit: count
+    summary: Memberships joined while no party was bound to them.
+    how: MemberJoined events with no party_id. An invitation to an address is redeemed, which binds its party; JoinOrganization of one is not refused (see the UNMAPPED note in blocks/3-people/membership.yaml). Must be 0.
+    direction: lower
+    gate: true
+    reads: [org.membership.MemberJoined]
     status: planned
 
   - id: agent_without_accountable_human
