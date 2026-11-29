@@ -4,9 +4,9 @@ import type {DailyResult} from './engine';
 import styles from './simulation.module.css';
 
 const indicators = [
-  {key: 'pending', label: 'End-of-day backlog', unit: 'pending requests', color: 'var(--ifm-color-primary)'},
+  {key: 'pending', label: 'End-of-day backlog', unit: 'pending', color: 'var(--ifm-color-primary)'},
   {key: 'completions', label: 'Daily throughput', unit: 'decisions/day', color: 'var(--trend-throughput)'},
-  {key: 'decision_latency_seconds', label: 'Decision latency', unit: 'median seconds', color: 'var(--trend-latency)'},
+  {key: 'decision_latency_seconds', label: 'Decision latency', unit: 's', color: 'var(--trend-latency)'},
 ] as const;
 
 const axisFormat = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
@@ -47,7 +47,8 @@ function Trend({daily, days, indicator}: {
     <figure aria-labelledby={id} data-observations={points.length} className={styles.trend}>
       <figcaption>
         <strong id={id}>{indicator.label}</strong>
-        <span><b>{currentValue === null ? '—' : valueFormat.format(currentValue)}</b> {indicator.unit}</span>
+        <span>{indicator.key === 'decision_latency_seconds' && 'Median '}
+          <b>{currentValue === null ? '—' : valueFormat.format(currentValue)}</b> {indicator.unit}</span>
       </figcaption>
       <div className={styles.chart} aria-hidden="true">
         <div className={styles.scale}>

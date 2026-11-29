@@ -32,7 +32,9 @@ export default function QueueResult({result, description, days}: {result: Simula
                 <th scope="row">{row.day}</th>
                 <td>{row.arrivals}</td><td>{row.completions}</td><td>{row.pending}</td>
                 <td aria-label={row.decision_latency_seconds === null ? 'No completions' : undefined}>{row.decision_latency_seconds ?? '—'}</td>
-                <td aria-label={row.mean_wait_minutes === null ? 'No completions' : undefined}>{row.mean_wait_minutes ?? '—'}</td>
+                <td aria-label={row.mean_wait_minutes === null ? 'No completions' : undefined}>
+                  {row.mean_wait_minutes === null ? '—' : format.format(row.mean_wait_minutes)}
+                </td>
               </tr>
             ))}</tbody>
           </table>
