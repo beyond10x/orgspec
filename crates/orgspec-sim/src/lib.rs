@@ -5,7 +5,7 @@
 //! can start whenever the route is free. Completions exactly at a day's end
 //! belong to that day, including the end of the simulation horizon.
 
-use std::fmt;
+use std::{collections::VecDeque, fmt};
 
 use serde::Serialize;
 
@@ -64,7 +64,40 @@ pub struct Day {
     pub pending: u32,
 }
 
-pub fn simulate(inputs: Inputs) -> Result<Simulation, InputError> {
+#[derive(Debug, PartialEq, Serialize)]
+pub struct DaySnapshot {
+    pub day: u32,
+    pub arrivals: u32,
+    pub completions: u32,
+    pub pending: u32,
+    /// Mean arrival-to-start wait for requests completed on this day.
+    pub mean_wait_minutes: Option<f64>,
+    /// Median arrival-to-finish latency for requests completed on this day.
+    pub decision_latency_seconds: Option<u32>,
+    pub total_arrived: u32,
+    pub total_completed: u32,
+    pub run_mean_wait_minutes: Option<f64>,
+}
+
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen)]
+pub struct DecisionRun {
+    inputs: Inputs,
+    rng: Rng,
+    day: u32,
+    waiting: VecDeque<u32>,
+    handling: Option<Handling>,
+    total_arrived: u32,
+    total_completed: u32,
+    total_wait: u64,
+}
+
+struct Handling {
+    arrival: u32,
+    start: u32,
+    finish: u32,
+}
+
+fn validate(inputs: Inputs) -> Result<(), InputError> {
     for (field, value, min, max) in [
         ("requests_per_day", inputs.requests_per_day, 1, 100),
         ("handling_minutes", inputs.handling_minutes, 1, 480),
@@ -82,60 +115,127 @@ pub fn simulate(inputs: Inputs) -> Result<Simulation, InputError> {
         }
     }
 
-    let mut rng = Rng::new(inputs.seed);
-    let mut arrivals = Vec::with_capacity((inputs.days * inputs.requests_per_day) as usize);
-    for day in 0..inputs.days {
-        let first = arrivals.len();
-        for _ in 0..inputs.requests_per_day {
-            let minute = (rng.draw() % u64::from(MINUTES_PER_DAY)) as u32;
-            arrivals.push(day * MINUTES_PER_DAY + minute);
-        }
-        arrivals[first..].sort_unstable();
-    }
-    Ok(run_queue(inputs, arrivals))
+    Ok(())
 }
 
-fn run_queue(inputs: Inputs, arrivals: Vec<u32>) -> Simulation {
-    let mut daily: Vec<Day> = (1..=inputs.days)
-        .map(|day| Day {
-            day,
-            arrivals: 0,
-            completions: 0,
-            pending: 0,
+impl DecisionRun {
+    pub fn new(inputs: Inputs) -> Result<Self, InputError> {
+        validate(inputs)?;
+        Ok(Self {
+            inputs,
+            rng: Rng::new(inputs.seed),
+            day: 0,
+            waiting: VecDeque::new(),
+            handling: None,
+            total_arrived: 0,
+            total_completed: 0,
+            total_wait: 0,
         })
-        .collect();
-    let horizon = inputs.days * MINUTES_PER_DAY;
-    let mut available_at = 0;
-    let mut completed = 0;
-    let mut total_wait = 0u64;
-    let arrived = arrivals.len() as u32;
-    for arrival in arrivals {
-        daily[(arrival / MINUTES_PER_DAY) as usize].arrivals += 1;
-        let eligible_at = match inputs.forum_minutes {
-            0 => arrival,
-            interval => (arrival / interval + 1) * interval,
-        };
-        let start = available_at.max(eligible_at);
-        available_at = start + inputs.handling_minutes;
-        if available_at <= horizon {
-            daily[((available_at - 1) / MINUTES_PER_DAY) as usize].completions += 1;
-            completed += 1;
-            total_wait += u64::from(start - arrival);
-        }
     }
 
-    let mut pending = 0;
-    for day in &mut daily {
-        pending = pending + day.arrivals - day.completions;
-        day.pending = pending;
+    /// Advances one day. After the configured horizon, returns None without changing state.
+    pub fn advance_day(&mut self) -> Option<DaySnapshot> {
+        if self.day == self.inputs.days {
+            return None;
+        }
+        let day_start = self.day * MINUTES_PER_DAY;
+        let mut arrivals = Vec::with_capacity(self.inputs.requests_per_day as usize);
+        for _ in 0..self.inputs.requests_per_day {
+            let minute = (self.rng.draw() % u64::from(MINUTES_PER_DAY)) as u32;
+            arrivals.push(day_start + minute);
+        }
+        arrivals.sort_unstable();
+        Some(self.run_day(arrivals))
     }
-    Simulation {
-        arrived,
-        completed,
-        pending,
-        mean_wait_minutes: (completed > 0).then(|| total_wait as f64 / f64::from(completed)),
+
+    fn run_day(&mut self, arrivals: Vec<u32>) -> DaySnapshot {
+        let arrivals_count = arrivals.len() as u32;
+        self.total_arrived += arrivals_count;
+        self.waiting.extend(arrivals);
+
+        let mut available_at = self.day * MINUTES_PER_DAY;
+        self.day += 1;
+        let day_end = self.day * MINUTES_PER_DAY;
+        let mut wait = 0;
+        let mut latencies = Vec::new();
+        loop {
+            if let Some(handling) = &self.handling {
+                if handling.finish > day_end {
+                    break;
+                }
+                wait += u64::from(handling.start - handling.arrival);
+                latencies.push(handling.finish - handling.arrival);
+                available_at = handling.finish;
+                self.handling = None;
+            }
+            let Some(&arrival) = self.waiting.front() else {
+                break;
+            };
+            let eligible = match self.inputs.forum_minutes {
+                0 => arrival,
+                interval => (arrival / interval + 1) * interval,
+            };
+            let start = available_at.max(eligible);
+            if start >= day_end {
+                break;
+            }
+            self.waiting.pop_front();
+            self.handling = Some(Handling {
+                arrival,
+                start,
+                finish: start + self.inputs.handling_minutes,
+            });
+        }
+
+        let completions = latencies.len() as u32;
+        self.total_completed += completions;
+        self.total_wait += wait;
+        DaySnapshot {
+            day: self.day,
+            arrivals: arrivals_count,
+            completions,
+            pending: self.total_arrived - self.total_completed,
+            mean_wait_minutes: mean_wait(wait, completions),
+            decision_latency_seconds: median_latency_seconds(&mut latencies),
+            total_arrived: self.total_arrived,
+            total_completed: self.total_completed,
+            run_mean_wait_minutes: mean_wait(self.total_wait, self.total_completed),
+        }
+    }
+}
+
+pub fn simulate(inputs: Inputs) -> Result<Simulation, InputError> {
+    let mut run = DecisionRun::new(inputs)?;
+    let mut daily = Vec::with_capacity(inputs.days as usize);
+    while let Some(day) = run.advance_day() {
+        daily.push(Day {
+            day: day.day,
+            arrivals: day.arrivals,
+            completions: day.completions,
+            pending: day.pending,
+        });
+    }
+    Ok(Simulation {
+        arrived: run.total_arrived,
+        completed: run.total_completed,
+        pending: run.total_arrived - run.total_completed,
+        mean_wait_minutes: mean_wait(run.total_wait, run.total_completed),
         daily,
+    })
+}
+
+fn mean_wait(total: u64, completed: u32) -> Option<f64> {
+    (completed > 0).then(|| total as f64 / f64::from(completed))
+}
+
+fn median_latency_seconds(latencies: &mut [u32]) -> Option<u32> {
+    if latencies.is_empty() {
+        return None;
     }
+    latencies.sort_unstable();
+    let low = latencies[(latencies.len() - 1) / 2];
+    let high = latencies[latencies.len() / 2];
+    Some((low + high) * 60 / 2)
 }
 
 /// SplitMix64 with the seed mixing used by AgenticSpec's simulator.
@@ -156,6 +256,35 @@ impl Rng {
         let z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         let z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn begin_decisions(
+    requests_per_day: u32,
+    handling_minutes: u32,
+    days: u32,
+    seed: u32,
+    forum_minutes: u32,
+) -> Result<DecisionRun, JsError> {
+    Ok(DecisionRun::new(Inputs {
+        requests_per_day,
+        handling_minutes,
+        days,
+        seed,
+        forum_minutes,
+    })?)
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+impl DecisionRun {
+    #[wasm_bindgen(js_name = advance_day)]
+    pub fn advance_day_json(&mut self) -> Result<Option<String>, JsError> {
+        self.advance_day()
+            .map(|day| serde_json::to_string(&day).map_err(JsError::from))
+            .transpose()
     }
 }
 
@@ -215,29 +344,23 @@ mod tests {
             days: 2,
             ..inputs()
         };
-        let result = run_queue(input, vec![0, 1380, 1439, 1440, 2820, 2879]);
+        let mut run = DecisionRun::new(input).unwrap();
+        let first = run.run_day(vec![0, 1380, 1439]);
+        let second = run.run_day(vec![1440, 2820, 2879]);
         assert_eq!(
-            (result.arrived, result.completed, result.pending),
+            (second.total_arrived, second.total_completed, second.pending),
             (6, 5, 1)
         );
-        assert_eq!(result.mean_wait_minutes, Some(12.2));
         assert_eq!(
-            result.daily,
-            [
-                Day {
-                    day: 1,
-                    arrivals: 3,
-                    completions: 2,
-                    pending: 1
-                },
-                Day {
-                    day: 2,
-                    arrivals: 3,
-                    completions: 3,
-                    pending: 1
-                },
-            ]
+            (first.day, first.arrivals, first.completions, first.pending),
+            (1, 3, 2, 1)
         );
+        assert_eq!(first.mean_wait_minutes, Some(0.0));
+        assert_eq!(first.decision_latency_seconds, Some(3600));
+        assert_eq!(second.mean_wait_minutes, Some(61.0 / 3.0));
+        assert_eq!(second.run_mean_wait_minutes, Some(12.2));
+        assert_eq!(second.decision_latency_seconds, Some(3660));
+        assert!(run.advance_day().is_none());
     }
 
     #[test]
@@ -248,10 +371,104 @@ mod tests {
             forum_minutes: 60,
             ..inputs()
         };
-        let result = run_queue(input, vec![0, 60, 61, 130]);
+        let mut run = DecisionRun::new(input).unwrap();
+        let result = run.run_day(vec![0, 60, 61, 130]);
         // Eligible at 60, 120, 120 and 180. Serial work starts at 60, 120, 170 and 220.
-        assert_eq!(result.completed, 4);
+        assert_eq!(result.completions, 4);
         assert_eq!(result.mean_wait_minutes, Some(79.75));
+    }
+
+    #[test]
+    fn averages_the_even_median_and_leaves_empty_daily_metrics_missing() {
+        let mut run = DecisionRun::new(Inputs {
+            handling_minutes: 1,
+            days: 2,
+            ..inputs()
+        })
+        .unwrap();
+        let first = run.run_day(vec![0, 0, 1439]);
+        // Two finish early, and the third finishes at the first midnight with zero wait.
+        assert_eq!(first.decision_latency_seconds, Some(60));
+        assert_eq!(first.mean_wait_minutes, Some(1.0 / 3.0));
+        let second = run.run_day(vec![1440, 1440]);
+        assert_eq!(second.decision_latency_seconds, Some(90));
+        assert_eq!(second.mean_wait_minutes, Some(0.5));
+
+        let mut run = DecisionRun::new(Inputs {
+            handling_minutes: 60,
+            days: 2,
+            ..inputs()
+        })
+        .unwrap();
+        let first = run.run_day(vec![0]);
+        assert_eq!(first.mean_wait_minutes, Some(0.0));
+        let second = run.run_day(vec![2879]);
+        assert_eq!((second.completions, second.pending), (0, 1));
+        assert_eq!(second.mean_wait_minutes, None);
+        assert_eq!(second.decision_latency_seconds, None);
+        assert_eq!(second.run_mean_wait_minutes, Some(0.0));
+    }
+
+    #[test]
+    fn stepped_days_match_batch_and_keep_previous_seeded_results() {
+        for (forum_minutes, completions, wait) in [
+            (0, [26, 30, 28], 5825.0),
+            (60, [25, 30, 28], 8520.0),
+            (1440, [0, 28, 28], 68449.0),
+        ] {
+            let input = Inputs {
+                forum_minutes,
+                ..inputs()
+            };
+            let batch = simulate(input).unwrap();
+            let mut run = DecisionRun::new(input).unwrap();
+            let mut total_completed = 0;
+            for (row, completed) in batch.daily.iter().zip(completions) {
+                let snapshot = run.advance_day().unwrap();
+                total_completed += completed;
+                assert_eq!(snapshot.day, row.day);
+                assert_eq!(snapshot.arrivals, row.arrivals);
+                assert_eq!(snapshot.completions, row.completions);
+                assert_eq!(snapshot.pending, row.pending);
+                assert_eq!(snapshot.total_arrived, input.requests_per_day * row.day);
+                assert_eq!(snapshot.total_completed, total_completed);
+                if row.day == input.days {
+                    assert_eq!(snapshot.run_mean_wait_minutes, batch.mean_wait_minutes);
+                    assert_eq!(snapshot.pending, batch.pending);
+                }
+            }
+            assert_eq!(
+                batch.mean_wait_minutes,
+                Some(wait / f64::from(total_completed))
+            );
+            assert!(run.advance_day().is_none());
+        }
+    }
+
+    #[test]
+    fn partial_run_draws_only_one_days_arrivals_and_retains_its_queue() {
+        let input = Inputs {
+            days: 90,
+            forum_minutes: 1440,
+            ..inputs()
+        };
+        let mut run = DecisionRun::new(input).unwrap();
+        let mut expected_rng = Rng::new(input.seed);
+        assert_eq!(run.rng.0, expected_rng.0);
+        let first = run.advance_day().unwrap();
+        for _ in 0..input.requests_per_day {
+            expected_rng.draw();
+        }
+        assert_eq!(run.rng.0, expected_rng.0);
+        assert_eq!(first.total_arrived, input.requests_per_day);
+        assert_eq!(first.completions, 0);
+        assert_eq!(first.pending, input.requests_per_day);
+        assert!(run.waiting.iter().all(|&arrival| arrival < MINUTES_PER_DAY));
+        assert!(run.handling.is_none());
+        assert_eq!(
+            run.advance_day().unwrap().completions,
+            input.requests_per_day
+        );
     }
 
     #[test]

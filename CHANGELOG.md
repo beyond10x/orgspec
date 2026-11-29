@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 - The eight public example designs include a browser simulation of their decision
-  queues. Choose a decision route and workload to see completions, waits and backlog.
+  queues. Watch daily throughput, backlog and median decision latency update as the
+  run advances. Pause, step through a day or finish the run to inspect the results.
 
 - The public site uses the same Docusaurus product page, theme and documentation
   sidebar as agenticspec. Links shipped in the 0.1.0 downloads still reach their pages.

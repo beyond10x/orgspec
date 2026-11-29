@@ -1,6 +1,6 @@
-import {useId, useRef, useState, type FormEvent, type ReactNode} from 'react';
+import {useEffect, useId, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import {loadEngine, type SimulationResult} from './engine';
+import {loadEngine, type DaySnapshot, type DecisionRun, type SimulationResult} from './engine';
 import QueueResult from './QueueResult';
 import styles from './simulation.module.css';
 
@@ -23,6 +23,37 @@ const fields = {
 } as const;
 type Field = keyof typeof fields;
 type Values = Record<Field, string>;
+
+const DAY_INTERVAL_MS = 500;
+type Phase = 'loading' | 'running' | 'paused' | 'complete' | 'failed';
+
+interface Playback {
+  phase: Phase;
+  days: number;
+  signature: string;
+  description: string;
+  result: SimulationResult;
+}
+
+interface ActiveRun {
+  playback: Playback;
+  handle: DecisionRun | null;
+  timer: number | null;
+}
+
+function clearTimer(run: ActiveRun) {
+  if (run.timer !== null) {
+    window.clearTimeout(run.timer);
+    run.timer = null;
+  }
+}
+
+function release(run: ActiveRun) {
+  clearTimer(run);
+  const handle = run.handle;
+  run.handle = null;
+  handle?.free();
+}
 
 function supported(route: DecisionRoute): boolean {
   return route.forum === null || (route.cadenceMinutes !== null && Number.isInteger(route.cadenceMinutes) &&
@@ -57,15 +88,35 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
     days: String(Math.min(90, Math.max(14, Math.ceil((route.cadenceMinutes ?? 0) / 1440) + 7))),
     cadence: String(route.cadenceMinutes ?? ''),
   }));
-  const [lastRun, setLastRun] = useState<{result: SimulationResult; signature: string; description: string} | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [playback, setPlayback] = useState<Playback | null>(null);
   const [error, setError] = useState('');
-  const running = useRef(false);
+  const active = useRef<ActiveRun | null>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const focusPlayback = useRef(false);
   const signature = JSON.stringify([index, values]);
-  const stale = lastRun !== null && lastRun.signature !== signature;
+  const stale = playback !== null && playback.signature !== signature;
+  const canAdvance = playback?.phase === 'running' || playback?.phase === 'paused';
+  const paused = playback?.phase === 'paused';
   const endsBeforeFirstCompletion = route.forum !== null && supported(route) &&
     Number(values.days) > 0 && Number(values.cadence) > 0 &&
     Number(values.cadence) + Number(values.handling) > Number(values.days) * 1440;
+
+  useEffect(() => () => {
+    const run = active.current;
+    active.current = null;
+    if (run) release(run);
+  }, []);
+
+  useEffect(() => {
+    if (!focusPlayback.current || playback?.phase !== 'running' || !controls.current) return;
+    focusPlayback.current = false;
+    const group = controls.current;
+    group.focus({preventScroll: true});
+    const rect = group.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      group.scrollIntoView({block: 'center'});
+    }
+  }, [playback]);
 
   function select(next: number) {
     setIndex(next);
@@ -84,9 +135,81 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
     );
   }
 
+  function publish(run: ActiveRun, phase: Phase, result = run.playback.result) {
+    run.playback = {...run.playback, phase, result};
+    setPlayback(run.playback);
+  }
+
+  function stop(run: ActiveRun) {
+    active.current = null;
+    release(run);
+  }
+
+  function fail(run: ActiveRun, cause: unknown) {
+    stop(run);
+    focusPlayback.current = false;
+    publish(run, 'failed');
+    setError(`Simulation could not run. ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
+
+  function schedule(run: ActiveRun) {
+    run.timer = window.setTimeout(() => {
+      run.timer = null;
+      if (active.current === run && run.playback.phase === 'running') advance(run);
+    }, DAY_INTERVAL_MS);
+  }
+
+  function advance(run: ActiveRun, finish = false) {
+    const handle = run.handle;
+    if (active.current !== run || !handle) return;
+    clearTimer(run);
+    const {days, phase} = run.playback;
+    const daily = [...run.playback.result.daily];
+    const lastDay = finish ? days : daily.length + 1;
+    let result = run.playback.result;
+    try {
+      for (let day = daily.length + 1; day <= lastDay; day++) {
+        const raw = handle.advance_day();
+        if (raw === undefined) throw new Error(`The simulation ended before day ${day}.`);
+        const snapshot: DaySnapshot = JSON.parse(raw);
+        if (snapshot.day !== day) throw new Error(`The simulation returned the wrong day for day ${day}.`);
+        const {arrivals, completions, pending, mean_wait_minutes, decision_latency_seconds} = snapshot;
+        daily.push({day, arrivals, completions, pending, mean_wait_minutes, decision_latency_seconds});
+        result = {
+          arrived: snapshot.total_arrived,
+          completed: snapshot.total_completed,
+          pending,
+          mean_wait_minutes: snapshot.run_mean_wait_minutes,
+          daily,
+        };
+      }
+      if (lastDay === days) {
+        stop(run);
+        publish(run, 'complete', result);
+      } else {
+        publish(run, phase, result);
+        if (phase === 'running') schedule(run);
+      }
+    } catch (cause) {
+      fail(run, cause);
+    }
+  }
+
+  function togglePause() {
+    const run = active.current;
+    if (!run) return;
+    if (run.playback.phase === 'running') {
+      clearTimer(run);
+      publish(run, 'paused');
+    } else if (run.playback.phase === 'paused') {
+      publish(run, 'running');
+      schedule(run);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (running.current || !supported(route)) return;
+    if (!supported(route)) return;
     const cadence = route.forum === null ? 0 : Number(values.cadence);
     const rate = Number(values.rate), handling = Number(values.handling), days = Number(values.days), seed = Number(values.seed);
     for (const field of Object.keys(fields) as Field[]) {
@@ -97,21 +220,30 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
         return;
       }
     }
-    running.current = true;
-    setBusy(true);
+    if (active.current) stop(active.current);
+    const meeting = route.forum === null ? 'direct' : `${route.forum} every ${cadence} min`;
+    const description = [`${route.decisionClass} → ${route.decider}`, route.scope && `scope: ${route.scope}`, meeting,
+      `${days} days`, `${rate} requests/day`, `${handling} min/request`, `seed ${seed}`].filter(Boolean).join(' · ');
+    const run: ActiveRun = {
+      playback: {
+        phase: 'loading', days, signature, description,
+        result: {arrived: 0, completed: 0, pending: 0, mean_wait_minutes: null, daily: []},
+      },
+      handle: null,
+      timer: null,
+    };
+    active.current = run;
+    focusPlayback.current = true;
+    setPlayback(run.playback);
     setError('');
     try {
       const engine = await loadEngine(moduleUrl);
-      const result: SimulationResult = JSON.parse(engine.simulate_decisions(rate, handling, days, seed, cadence));
-      const meeting = route.forum === null ? 'direct' : `${route.forum} every ${cadence} min`;
-      const description = [`${route.decisionClass} → ${route.decider}`, route.scope && `scope: ${route.scope}`, meeting,
-        `${days} days`, `${rate} requests/day`, `${handling} min/request`, `seed ${seed}`].filter(Boolean).join(' · ');
-      setLastRun({result, signature, description});
+      if (active.current !== run) return;
+      run.handle = engine.begin_decisions(rate, handling, days, seed, cadence);
+      publish(run, 'running');
+      schedule(run);
     } catch (cause) {
-      setError(`Simulation could not run. ${cause instanceof Error ? cause.message : String(cause)}`);
-    } finally {
-      running.current = false;
-      setBusy(false);
+      if (active.current === run) fail(run, cause);
     }
   }
 
@@ -119,7 +251,7 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
     <div className={styles.panel}>
       <p>Choose a route from this design and test how long requests wait for a decision.</p>
       <form onSubmit={submit}>
-        <fieldset disabled={busy} className={styles.fields}>
+        <fieldset className={styles.fields}>
           <legend className={styles.srOnly}>Simulation inputs</legend>
           <label className={styles.field} htmlFor={id + '-route'}>Decision route</label>
           <select id={id + '-route'} className={styles.select} value={index} onChange={event => select(Number(event.currentTarget.value))}>
@@ -139,17 +271,42 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
           {route.forum && supported(route) && Number(values.cadence) !== route.cadenceMinutes &&
             <p className={styles.context}>Scenario override. The design specifies {route.cadenceMinutes} minutes between meetings.</p>}
           {endsBeforeFirstCompletion && <p className={styles.context}>The run ends before the first forum decision can finish at these settings.</p>}
-          <button className="button button--primary" type="submit" disabled={!supported(route) || busy}>
-            {busy ? 'Running…' : 'Run simulation'}
+          <button className="button button--primary" type="submit" disabled={!supported(route)}>
+            Run simulation
           </button>
         </fieldset>
       </form>
       <p role="status" aria-live="polite" className={styles.status}>
-        {busy ? 'Running the simulation in this browser…' : error ? '' : stale ? 'Inputs changed. Run again to update the results.'
-          : lastRun ? `Run complete. ${lastRun.result.completed} completed, ${lastRun.result.pending} pending.` : 'No simulation has run yet.'}
+        {playback?.phase === 'loading' ? 'Loading the simulator…' :
+          playback?.phase === 'running' ? 'Simulation running.' :
+          playback?.phase === 'paused' ? 'Simulation paused.' :
+          playback?.phase === 'complete' ? `Run complete. ${playback.result.completed} completed, ${playback.result.pending} pending.` :
+          playback || error ? '' : 'No simulation has run yet.'}
       </p>
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      {lastRun && <QueueResult result={lastRun.result} description={lastRun.description} />}
+      {stale && <p className={styles.context}>Inputs changed. Run again to update the results.</p>}
+      {playback && (
+        <>
+          <div ref={controls} role="group" tabIndex={-1} aria-label="Simulation playback">
+            <p className={styles.status}>Day {playback.result.daily.length} of {playback.days}</p>
+            <div className="button-group">
+              <button type="button" className="button button--secondary button--sm" disabled={!canAdvance}
+                aria-label={paused ? 'Resume simulation' : 'Pause simulation'} onClick={togglePause}>
+                {paused ? 'Resume' : 'Pause'}
+              </button>
+              <button type="button" className="button button--secondary button--sm" disabled={!paused}
+                onClick={() => {if (active.current?.playback.phase === 'paused') advance(active.current);}}>
+                Next day
+              </button>
+              <button type="button" className="button button--secondary button--sm" disabled={!canAdvance}
+                onClick={() => {if (active.current?.handle) advance(active.current, true);}}>
+                Finish run
+              </button>
+            </div>
+          </div>
+          <QueueResult result={playback.result} description={playback.description} days={playback.days} />
+        </>
+      )}
       <details className={styles.disclosure}>
         <summary>Model assumptions</summary>
         <ul>

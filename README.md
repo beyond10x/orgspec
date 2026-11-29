@@ -90,9 +90,10 @@ rules of the public types.
 [Known failing scenarios](https://github.com/beyond10x/orgspec/blob/main/blocks/known-failing.txt)
 
 The example pages let you run a decision-queue simulation in your browser.
-Choose a decision class and workload, then compare the wait and backlog for a
-direct decision or one that goes to a scheduled forum.
-[Try the studio design](https://beyond10x.github.io/orgspec/docs/organizations/studio)
+Choose a decision class and workload. As each simulated day ends, the charts show
+backlog, completed decisions and median decision latency. Pause to inspect a day
+or finish the run to compare the whole period.
+[Try the studio simulation](https://beyond10x.github.io/orgspec/docs/organizations/studio#decision-simulation)
 
 Planned work includes lowering a design to commands of the `design` block, simulating
 organization-wide workflows, searching design variants, rendering a design, and lifting an
