@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:grant-block
 kind: story
-status: active
+status: implemented
 title: Grant block
 summary: 'G20: A grant of an action on a resource to a membership or a position, revoked, reviewed.'
 tags:
@@ -21,10 +21,11 @@ scope:
   path: design/building-blocks.md
 - confidence: inferred
   path: kpis/catalogue.yaml
-revision: 8
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T14:38:27Z", actor: "human:operator", revision: 9, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

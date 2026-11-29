@@ -72,8 +72,11 @@ This repository is public. That decides most of the rules below.
 
 - The remote is `github.com/beyond10x/orgspec`. Only the organization's bot writes a ref, and
   every commit has the bot as author and committer. Commit with
-  `b10x-gates bot -- commit -F <file>`, push with `b10x-gates bot -- push`, open a pull request
-  with `b10x-gates gh -- pr create`.
+  `b10x-gates bot -- commit -F <file>`, merge with `b10x-gates bot -- merge`, push with
+  `b10x-gates bot -- push`, open a pull request with
+  `b10x-gates gh --repository beyond10x/orgspec --policy <gates-policy>/policy.json -- pr create`.
+  `b10x-gates gh` refuses to run without `--policy` (2026-11-29); `<gates-policy>` is the private
+  policy repository the operator names.
 - `.github/workflows/shared-gates.yml` runs the organization's source gates, pinned by commit.
 - The public site uses the same Docusaurus setup as agenticspec. The shared
   `@beyond10x/docs-system` package owns the product page and documentation theme.

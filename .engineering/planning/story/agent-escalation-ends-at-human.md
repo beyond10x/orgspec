@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:agent-escalation-ends-at-human
 kind: story
-status: active
+status: implemented
 title: Agent escalation chain ends at a human seat
 summary: 'G9: A type rule follows escalates from an agent seat to its end.'
 tags:
@@ -19,10 +19,11 @@ scope:
   path: organizations/broken
 - confidence: inferred
   path: types/agent-operated.yaml
-revision: 8
+revision: 9
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T14:38:27Z", actor: "human:operator", revision: 9, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:kpi-objective-ratchet
 kind: story
-status: active
+status: implemented
 title: KPI objective with window, target, ratchet and mode
 summary: 'G36: Window, aggregation, minimum samples, target, baseline ratchet, mode and links between KPIs.'
 tags:
@@ -19,10 +19,11 @@ scope:
   path: crates/orgspec/src/typeset.rs
 - confidence: inferred
   path: design/organization-types.md
-revision: 7
+revision: 8
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T14:19:21Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T14:38:27Z", actor: "human:operator", revision: 8, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

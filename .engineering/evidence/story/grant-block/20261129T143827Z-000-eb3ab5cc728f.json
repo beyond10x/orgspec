@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T14:38:27Z",
+  "actor": "human:operator",
+  "artifact": "story:grant-block",
+  "kind": "story",
+  "revision": 8,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "task check, branch feat/gaps-batch1, ess 0.99.2: exit 0, 77 tests, 931 scenarios, 0 unlisted failures"
+  }
+}
