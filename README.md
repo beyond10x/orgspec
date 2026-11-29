@@ -21,13 +21,13 @@ checker, public types, and invented designs you can check immediately. The
 [getting started guide](https://beyond10x.github.io/orgspec/docs/getting-started) lists the
 Linux, macOS, and Windows archives.
 
-This example downloads release 0.4.0 for Linux x86_64 with musl into a fresh directory:
+This example downloads release 0.5.0 for Linux x86_64 with musl into a fresh directory:
 
 ~~~sh
 cd "$(mktemp -d)"
-bundle=orgspec-0.4.0-x86_64-unknown-linux-musl
+bundle=orgspec-0.5.0-x86_64-unknown-linux-musl
 archive="$bundle.tar.gz"
-release=https://github.com/beyond10x/orgspec/releases/download/0.4.0
+release=https://github.com/beyond10x/orgspec/releases/download/0.5.0
 
 curl --fail-early -fLO "$release/$archive" -fLO "$release/SHA256SUMS" &&
 awk -v archive="$archive" '$2 == archive' SHA256SUMS | sha256sum --check --strict - &&

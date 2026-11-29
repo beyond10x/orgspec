@@ -7,16 +7,16 @@ your own design and types.
 
 Open the [latest release](https://github.com/beyond10x/orgspec/releases/latest) and download
 the archive for your platform and `SHA256SUMS` from that same release. These are the asset
-names for version 0.4.0.
+names for version 0.5.0.
 
 | Platform | Archive |
 | --- | --- |
-| Linux x86_64, static | `orgspec-0.4.0-x86_64-unknown-linux-musl.tar.gz` |
-| Linux ARM64, static | `orgspec-0.4.0-aarch64-unknown-linux-musl.tar.gz` |
-| Linux x86_64, glibc | `orgspec-0.4.0-x86_64-unknown-linux-gnu.tar.gz` |
-| Linux ARM64, glibc | `orgspec-0.4.0-aarch64-unknown-linux-gnu.tar.gz` |
-| macOS, Apple silicon | `orgspec-0.4.0-aarch64-apple-darwin.tar.gz` |
-| Windows x86_64 | `orgspec-0.4.0-x86_64-pc-windows-msvc.zip` |
+| Linux x86_64, static | `orgspec-0.5.0-x86_64-unknown-linux-musl.tar.gz` |
+| Linux ARM64, static | `orgspec-0.5.0-aarch64-unknown-linux-musl.tar.gz` |
+| Linux x86_64, glibc | `orgspec-0.5.0-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux ARM64, glibc | `orgspec-0.5.0-aarch64-unknown-linux-gnu.tar.gz` |
+| macOS, Apple silicon | `orgspec-0.5.0-aarch64-apple-darwin.tar.gz` |
+| Windows x86_64 | `orgspec-0.5.0-x86_64-pc-windows-msvc.zip` |
 
 Each archive unpacks into a directory containing the binary, `types/`, and `organizations/`.
 The binary runs locally and uses the supplied YAML files.
@@ -28,7 +28,7 @@ and `version` to the release you choose.
 
 ~~~sh
 cd "$(mktemp -d)"
-version=0.4.0
+version=0.5.0
 target=x86_64-unknown-linux-musl
 bundle="orgspec-$version-$target"
 archive="$bundle.tar.gz"
@@ -45,7 +45,7 @@ awk -v archive="$archive" '$2 == archive' SHA256SUMS | sha256sum --check --stric
 
 ~~~sh
 cd "$(mktemp -d)"
-version=0.4.0
+version=0.5.0
 bundle="orgspec-$version-aarch64-apple-darwin"
 archive="$bundle.tar.gz"
 release="https://github.com/beyond10x/orgspec/releases/download/$version"
@@ -63,7 +63,7 @@ awk -v archive="$archive" '$2 == archive' SHA256SUMS | shasum -a 256 -c - &&
 $folder = Join-Path ([IO.Path]::GetTempPath()) ("orgspec-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $folder | Out-Null
 Set-Location $folder
-$version = '0.4.0'
+$version = '0.5.0'
 $bundle = "orgspec-${version}-x86_64-pc-windows-msvc"
 $archive = "$bundle.zip"
 $release = "https://github.com/beyond10x/orgspec/releases/download/$version"
@@ -128,7 +128,7 @@ verify it before unpacking, and check a bundled design from the release director
 - name: Install orgspec
   shell: bash
   env:
-    ORGSPEC_VERSION: '0.4.0'
+    ORGSPEC_VERSION: '0.5.0'
   run: |
     set -euo pipefail
     bundle="orgspec-$ORGSPEC_VERSION-x86_64-unknown-linux-musl"
