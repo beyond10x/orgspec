@@ -1,0 +1,8 @@
+[
+  {
+    "organization": "library",
+    "violations": [
+      { "rule": "subject_without_accountable", "subject": "tea" }
+    ]
+  }
+]

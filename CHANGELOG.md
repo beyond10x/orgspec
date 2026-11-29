@@ -60,6 +60,21 @@
   the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
   pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
   `NotTheNextHolder`); view `UnacknowledgedHandovers`.
+- `orgspec change --accept <file>`: orders the moves of a design that already breaks rules. The
+  file is the JSON `orgspec check --json` prints for the first design; a violation is matched
+  by rule and subject. No step may add a violation beyond the accepted ones, and an accepted
+  violation a step took away may not come back; the step that adds one is named. An order lists
+  the accepted violations the last design keeps (`kept:`, `kept` in `--json`).
+- `orgspec simulate` reads `seats` and `held_by` of the deciding part. Seats decide in
+  parallel; each holder kind has a default behaviour profile (handling time, wrong decisions
+  in 1000, working hours): human 100 %, 50, 8 h from 09:00; agent 25 %, 100, 24 h; mixed
+  50 %, 20, 12 h from 07:00. A wrong decision goes back into the queue and is decided again.
+  New rows `held_by`, `seats` and `reworked`; `--json` adds `held_by`, `seats`, `profile` and
+  `reworked`. Readings of a human decider change: it now works its hours and errs, so the
+  readings of earlier versions differ. A holder kind without a profile, or seats outside 1 to
+  100, is refused by name (exit 2). The example pages keep one seat that is always present
+  and never wrong.
+>>>>>>> c7b4c98fa61e8bc4034195a4b8d7cb8d0f9900ec
 
 ## [0.2.0] - 2026-11-29
 

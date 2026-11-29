@@ -2,13 +2,15 @@
 //! load, read side by side.
 //!
 //! Each design gives one decision route, chosen as its example page chooses it, and the model
-//! takes the route's meeting interval from the design. Everything else is the load, the same
-//! for every design.
+//! takes the route's meeting interval from the design, and from the deciding part its `seats`
+//! and its `held_by` with the default profile of that holder kind ([`orgspec_sim::Profile`]).
+//! Everything else is the load, the same for every design.
 
 use std::path::{Path, PathBuf};
 
-use orgspec_sim::{Inputs, measure_variant};
+use orgspec_sim::{HeldBy, Inputs, Profile, Staffing, measure_staffed};
 use serde::Serialize;
+use serde_yaml_ng::Value;
 
 use crate::routes::{DecisionRoute, Decisions, first_route};
 
@@ -45,9 +47,15 @@ pub struct Reading<'a> {
     pub file: String,
     pub route: &'a DecisionRoute<'a>,
     pub forum_minutes: u32,
+    /// `held_by` of the deciding part; `human` when it has none.
+    pub held_by: &'static str,
+    /// `seats` of the deciding part; one when it has none.
+    pub seats: u32,
+    pub profile: Profile,
     pub arrived: u32,
     pub completed: u32,
     pub pending: u32,
+    pub reworked: u32,
     pub mean_wait_minutes: Option<f64>,
     pub decision_latency_seconds: Option<u32>,
 }
@@ -116,6 +124,66 @@ fn chosen<'a>(
     Ok((route, minutes))
 }
 
+/// The most seats of a deciding position the model takes.
+pub const MAX_SEATS: u32 = 100;
+
+/// Who decides on `route` and on how many seats: `held_by` and `seats` of the deciding part.
+/// A part without them, such as a unit, is one seat held by a human.
+fn staffing(design: &Design, route: &DecisionRoute<'_>) -> Result<(HeldBy, Staffing), String> {
+    let name = design.file.display();
+    let decider = design.decisions.parts.get(route.decider);
+    let shown = |value: &Value| {
+        value.as_str().map_or_else(
+            || {
+                serde_yaml_ng::to_string(value)
+                    .unwrap_or_default()
+                    .trim()
+                    .to_string()
+            },
+            str::to_string,
+        )
+    };
+    let held_by = match decider.and_then(|part| part.held_by.as_ref()) {
+        None => HeldBy::Human,
+        Some(value) => {
+            let value = value.get("value").unwrap_or(value);
+            value.as_str().and_then(HeldBy::parse).ok_or_else(|| {
+                let kinds: Vec<&str> = HeldBy::ALL.iter().map(|kind| kind.name()).collect();
+                format!(
+                    "{name}: the decider {} is held by {}; the model has profiles for {}",
+                    route.decider,
+                    shown(value),
+                    kinds.join(", ")
+                )
+            })?
+        }
+    };
+    let seats = match decider.and_then(|part| part.seats.as_ref()) {
+        None => 1,
+        Some(value) => {
+            let value = value.get("value").unwrap_or(value);
+            value
+                .as_u64()
+                .and_then(|seats| u32::try_from(seats).ok())
+                .filter(|seats| (1..=MAX_SEATS).contains(seats))
+                .ok_or_else(|| {
+                    format!(
+                        "{name}: the decider {} has {} seats; the model takes 1 to {MAX_SEATS}",
+                        route.decider,
+                        shown(value)
+                    )
+                })?
+        }
+    };
+    Ok((
+        held_by,
+        Staffing {
+            seats,
+            profile: held_by.profile(),
+        },
+    ))
+}
+
 /// The days the example page proposes for a meeting interval: the interval plus a week,
 /// between 14 and 90 days.
 pub fn page_days(forum_minutes: u32) -> u32 {
@@ -131,7 +199,8 @@ pub fn compare<'a>(
 ) -> Result<Comparison<'a>, String> {
     let mut chosen_routes = Vec::with_capacity(designs.len());
     for (design, routes) in designs.iter().zip(routes) {
-        chosen_routes.push(chosen(design, routes, classes)?);
+        let (route, minutes) = chosen(design, routes, classes)?;
+        chosen_routes.push((route, minutes, staffing(design, route)?));
     }
     let applied = Applied {
         requests_per_day: load.requests_per_day.unwrap_or(REQUESTS_PER_DAY),
@@ -139,30 +208,37 @@ pub fn compare<'a>(
         days: load.days.unwrap_or_else(|| {
             chosen_routes
                 .iter()
-                .map(|(_, minutes)| page_days(*minutes))
+                .map(|(_, minutes, _)| page_days(*minutes))
                 .max()
                 .unwrap_or(14)
         }),
         seed: load.seed.unwrap_or(SEED),
     };
     let mut readings = Vec::with_capacity(designs.len());
-    for (design, (route, forum_minutes)) in designs.iter().zip(chosen_routes) {
-        let measured = measure_variant(Inputs {
-            requests_per_day: applied.requests_per_day,
-            handling_minutes: applied.handling_minutes,
-            days: applied.days,
-            seed: applied.seed,
-            forum_minutes,
-        })
+    for (design, (route, forum_minutes, (held_by, staffing))) in designs.iter().zip(chosen_routes) {
+        let measured = measure_staffed(
+            Inputs {
+                requests_per_day: applied.requests_per_day,
+                handling_minutes: applied.handling_minutes,
+                days: applied.days,
+                seed: applied.seed,
+                forum_minutes,
+            },
+            staffing,
+        )
         .map_err(|error| error.to_string())?;
         let last = measured.daily.last();
         readings.push(Reading {
             file: design.file.display().to_string(),
             route,
             forum_minutes,
+            held_by: held_by.name(),
+            seats: staffing.seats,
+            profile: staffing.profile,
             arrived: last.map_or(0, |day| day.total_arrived),
             completed: measured.completed,
             pending: measured.pending,
+            reworked: measured.reworked,
             mean_wait_minutes: last.and_then(|day| day.run_mean_wait_minutes),
             decision_latency_seconds: measured.decision_latency_seconds,
         });
@@ -200,11 +276,14 @@ impl Comparison<'_> {
         rows.push(("decision_class", row(&|d| d.route.decision_class.into())));
         rows.push(("scope", row(&|d| d.route.scope.unwrap_or("-").into())));
         rows.push(("decider", row(&|d| d.route.decider.into())));
+        rows.push(("held_by", row(&|d| d.held_by.into())));
+        rows.push(("seats", row(&|d| d.seats.to_string())));
         rows.push(("forum", row(&|d| d.route.forum.unwrap_or("direct").into())));
         rows.push(("forum_minutes", row(&|d| d.forum_minutes.to_string())));
         rows.push(("arrived", row(&|d| d.arrived.to_string())));
         rows.push(("completed", row(&|d| d.completed.to_string())));
         rows.push(("pending", row(&|d| d.pending.to_string())));
+        rows.push(("reworked", row(&|d| d.reworked.to_string())));
         rows.push((
             "mean_wait_minutes",
             row(&|d| {

@@ -508,6 +508,34 @@ itself is named the same way. Moving accountability for a subject from one posit
 has no order: the removal first breaks `subject_without_accountable`, the addition first
 `subject_with_two_accountables`.
 
+A design in use often breaks a rule on purpose. `--accept <file>` names the violations the
+change carries along:
+
+- The file is what `orgspec check --json` prints for the first design:
+  `orgspec check --json from.yaml > accepted.json`. Read are the objects whose `organization`
+  is the design's, and of each entry of their `violations` only `rule` and `subject`. A file
+  written by hand needs no more:
+  `[{"organization": "kiosk", "violations": [{"rule": "subject_without_accountable",
+  "subject": "tea"}]}]`. A file that is no such JSON, or names no object of the design's
+  organization, exits 2.
+- A violation is accepted when an entry names its rule and its subject. Its message does not
+  count, so a forum whose interval changes from `52w` to `26w` still breaks the accepted
+  `forum_meets_weekly` of that forum.
+- The first design may break the accepted violations and no other; an accepted violation it
+  does not break is dropped. Every later design, the last included, may break only the accepted
+  violations the design before it broke. An accepted violation a step took away does not come
+  back: the accepted set only shrinks along the order.
+- A step that breaks a rule beyond them blocks and is named as without `--accept`
+  (`blocked: <rule> <subject> <message>; by move <n>: <move>`). An order prints, after the
+  steps, one line `kept: <rule> <subject> <message>` for each accepted violation the last
+  design still breaks, and the summary says how many were accepted and how many are kept.
+  `--json` adds `accepted` (the number read, null without `--accept`) and, for an order,
+  `kept`.
+- Exceptions work beside it: the check of every design takes out what an unexpired exception
+  covers on the day of `--today` first, and only the rest is held to the accepted violations.
+  A file written on one day lists no violation an exception covered then; when that exception
+  expires before the day of the change, its violation is not accepted.
+
 Measured 2026-11-29 on the largest example, `organizations/notes-company.yaml` (30 parts, 33
 links), debug build: a reorganization of 21 moves in 12 steps
 (`crates/orgspec/tests/fixtures/change/examples/notes-company-reorganized.yaml`) took 14 checks
@@ -539,6 +567,39 @@ delegation's limit, a forum's cadence, an escalation's time limit, the unit a po
 
 Limit: a simulation scores waiting, load, cost and reach. It does not score whether a decision
 was right.
+
+### The decision-queue model
+
+`crates/orgspec-sim` runs one decision route: requests of one class arrive at seeded minutes of
+each day, wait for the next meeting of the forum that settles the class, if one does, and are
+decided by the deciding part. `orgspec simulate` reads from that part:
+
+- `seats`: each seat decides one request at a time, and the seats decide in parallel. Without
+  `seats`, one seat; 1 to 100.
+- `held_by`: the behaviour profile of the holder kind. Without `held_by`, and for a deciding
+  unit, `human`. A holder kind without a profile is refused by name.
+
+The default profiles are one constant each, `orgspec_sim::Profile::{HUMAN, AGENT, MIXED}`.
+They are stated defaults, not measurements:
+
+| `held_by` | handling time               | wrong decisions | hours          |
+| --------- | --------------------------- | --------------- | -------------- |
+| `human`   | 100 % of `handling_minutes` | 50 in 1000      | 8 from 09:00   |
+| `agent`   | 25 %                        | 100 in 1000     | 24             |
+| `mixed`   | 50 %                        | 20 in 1000      | 12 from 07:00  |
+
+- Handling time is rounded up to whole minutes. A seat starts work only inside its hours; work
+  stops when they end and resumes when they begin again.
+- A wrong decision is found when it is taken. The request goes back into the queue at that
+  minute (on a forum route it waits for the next meeting), is decided again, and counts under
+  `reworked`. Its latency runs from its first arrival. Wrong decisions fall at fixed places,
+  not by a draw: of every 1000 decisions of a run, the profile's share. So the arrivals and
+  the readings depend on the load and the seed only, and two designs that differ in staffing
+  see the same requests.
+- Not read yet: `agent_share` (a `mixed` position takes the mixed profile on every seat), the
+  `mode` of the decision (every seat decides alone), and a profile document that overrides the
+  defaults. The example pages run one seat that is always present and never wrong
+  (`Profile::ALWAYS_PRESENT`).
 
 ## KPIs per block
 

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T16:40:13Z",
+  "actor": "human:operator",
+  "artifact": "story:blocks-suite-shared-cache",
+  "kind": "story",
+  "revision": 4,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on the build node, feat/suite-cache at f0152fa: exit 0 in 99 s with synthesis (53 s); a second worktree of the branch read the suite from the per-user cache, check-blocks-conform exit 0 in 31 s; 103 tests, 979 scenarios"
+  }
+}
