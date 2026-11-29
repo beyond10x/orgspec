@@ -2,12 +2,13 @@
 format: aep.planning-md/3
 id: story:gate-budget-on-synthesis
 kind: story
-status: active
+status: implemented
 title: The gate ends within 120 s when the blocks suite is synthesized
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T18:17:00Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T18:17:00Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T19:08:19Z", actor: "human:operator", revision: 4, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
