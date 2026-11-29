@@ -310,10 +310,10 @@ fn organization_pages(
     has_decision_routes: bool,
 ) -> Result<Vec<String>, String> {
     let mut index = page(
-        "Invented designs",
-        "Invented designs",
+        "Example designs",
+        "Example designs",
         "/organizations",
-        "Example organization designs and fixtures used to exercise the checker.",
+        "Invented organization designs and fixtures used to exercise the checker.",
         "organizations/",
     );
     writeln!(

@@ -4,7 +4,7 @@ orgspec checks whether an organization design follows its structural rules and t
 its organization types. A design records units, roles, positions, and their relationships
 in a YAML file.
 
-[Get started with the release binary](getting-started.md).
+[Getting started](getting-started.md): install the release binary and check a first design.
 
 ## What you can check
 

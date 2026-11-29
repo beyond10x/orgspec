@@ -8,7 +8,7 @@
     "lede": "Describe an organization in YAML. Check whether each decision class has a decider, each subject that requires accountability has an accountable position, and reporting lines are free of cycles.",
     "description": "Specify an organization, compose its types, and check its design against named structural rules.",
     "actions": [
-      {"label": "Get started", "href": "/docs/getting-started", "kind": "primary"},
+      {"label": "Getting started", "href": "/docs/getting-started", "kind": "primary"},
       {"label": "Example designs", "href": "/docs/organizations"},
       {"label": "Building blocks", "href": "/docs/blocks"},
       {"label": "Organization types", "href": "/docs/types"}

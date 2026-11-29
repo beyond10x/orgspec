@@ -507,7 +507,7 @@
   },
   "install-linux-musl@1280x720/dark": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -549,7 +549,7 @@
   },
   "install-linux-musl@1280x720/light": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -591,7 +591,7 @@
   },
   "install-linux-musl@1366x768/dark": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -633,7 +633,7 @@
   },
   "install-linux-musl@1366x768/light": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -1823,7 +1823,7 @@
   },
   "render-design@1280x720/dark": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -1865,7 +1865,7 @@
   },
   "render-design@1280x720/light": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -1907,7 +1907,7 @@
   },
   "render-design@1366x768/dark": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -1949,7 +1949,7 @@
   },
   "render-design@1366x768/light": {
    "glance_cost.median": {
-    "value": 2,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {

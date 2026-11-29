@@ -1,9 +1,9 @@
 ---
-title: "Invented designs"
-sidebar_label: "Invented designs"
+title: "Example designs"
+sidebar_label: "Example designs"
 slug: "/organizations"
-description: "Example organization designs and fixtures used to exercise the checker."
-lede: "Example organization designs and fixtures used to exercise the checker."
+description: "Invented organization designs and fixtures used to exercise the checker."
+lede: "Invented organization designs and fixtures used to exercise the checker."
 source: "organizations/"
 source_url: "https://github.com/beyond10x/orgspec/tree/main/organizations"
 mdx:
