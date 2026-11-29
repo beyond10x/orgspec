@@ -14,6 +14,8 @@ mdx:
 
 [Check a design with the release binary](../getting-started.md#check-a-design).
 
+Open an example with decision routes to simulate its decision queue.
+
 - [agent-shop](agent-shop.md) — Four people and about nine agents that build and support one planner app.
 - [bakery-cooperative](bakery-cooperative.md) — A bakery owned by the twelve people who work in it.
 - [clinic](clinic.md) — A walk-in clinic of fourteen people under a health authority.

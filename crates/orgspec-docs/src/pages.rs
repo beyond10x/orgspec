@@ -23,7 +23,14 @@ pub fn generate(root: &Path) -> Result<Files, String> {
     let mut files = Files::new();
     let blocks = block_pages(&mut files, &layers, &catalogue);
     let type_ids = type_pages(&mut files, &types)?;
-    let examples = organization_pages(&mut files, &organizations, &types, &refused)?;
+    let decision_routes = crate::decision_routes::by_document(&organizations);
+    let examples = organization_pages(
+        &mut files,
+        &organizations,
+        &types,
+        &refused,
+        decision_routes.values().any(|routes| !routes.is_empty()),
+    )?;
     files.insert(
         "docs/kpis-catalogue.md".into(),
         kpi_page(root, &layers, &catalogue)?,
@@ -31,6 +38,10 @@ pub fn generate(root: &Path) -> Result<Files, String> {
     let sidebar = json!({ "blocks": blocks, "types": type_ids, "organizations": examples });
     let text = serde_json::to_string_pretty(&sidebar).map_err(|error| error.to_string())?;
     files.insert("website/src/generated/sidebar.json".into(), text);
+    files.insert(
+        "website/src/generated/decision-routes.json".into(),
+        serde_json::to_string_pretty(&decision_routes).map_err(|error| error.to_string())?,
+    );
     for contents in files.values_mut() {
         contents.truncate(contents.trim_end_matches('\n').len());
         contents.push('\n');
@@ -289,6 +300,7 @@ fn organization_pages(
     examples: &[Source<Organization>],
     types: &BTreeMap<String, Source<Type>>,
     refused: &[Source<serde_yaml_ng::Value>],
+    has_decision_routes: bool,
 ) -> Result<Vec<String>, String> {
     let mut index = page(
         "Invented designs",
@@ -302,6 +314,13 @@ fn organization_pages(
         "[Check a design with the release binary](../getting-started.md#check-a-design).\n"
     )
     .unwrap();
+    if has_decision_routes {
+        writeln!(
+            index,
+            "Open an example with decision routes to simulate its decision queue.\n"
+        )
+        .unwrap();
+    }
     let mut sidebar = Vec::new();
     for source in examples {
         let slug = &source.slug;

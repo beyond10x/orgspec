@@ -1,0 +1,225 @@
+{
+  "docs/organizations/agent-shop": [
+    {
+      "decisionClass": "ship",
+      "decider": "product_lead",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "refund",
+      "decider": "support_steward",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "delete_account",
+      "decider": "owners",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "consent"
+    }
+  ],
+  "docs/organizations/bakery-cooperative": [
+    {
+      "decisionClass": "statutes",
+      "decider": "members",
+      "scope": null,
+      "forum": "yearly",
+      "cadenceMinutes": 524160.0,
+      "cadence": "52w",
+      "mode": "majority"
+    },
+    {
+      "decisionClass": "prices",
+      "decider": "board",
+      "scope": null,
+      "forum": "board_meeting",
+      "cadenceMinutes": 40320.0,
+      "cadence": "4w",
+      "mode": "consent"
+    },
+    {
+      "decisionClass": "purchases",
+      "decider": "board",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "consent"
+    }
+  ],
+  "docs/organizations/clinic": [
+    {
+      "decisionClass": "medication",
+      "decider": "doctor",
+      "scope": null,
+      "forum": "round",
+      "cadenceMinutes": 1440.0,
+      "cadence": "1d",
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "purchasing",
+      "decider": "director",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    }
+  ],
+  "docs/organizations/design-agency": [
+    {
+      "decisionClass": "staffing",
+      "decider": "partners",
+      "scope": null,
+      "forum": "monday",
+      "cadenceMinutes": 10080.0,
+      "cadence": "1w",
+      "mode": "consent"
+    },
+    {
+      "decisionClass": "quote",
+      "decider": "brand_partner",
+      "scope": "brand",
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "quote",
+      "decider": "web_partner",
+      "scope": "web",
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    }
+  ],
+  "docs/organizations/library-project": [
+    {
+      "decisionClass": "publish",
+      "decider": "maintainers",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "consent"
+    },
+    {
+      "decisionClass": "merge",
+      "decider": "maintainers",
+      "scope": null,
+      "forum": "triage",
+      "cadenceMinutes": 10080.0,
+      "cadence": "1w",
+      "mode": "sole"
+    }
+  ],
+  "docs/organizations/notes-company": [
+    {
+      "decisionClass": "ship",
+      "decider": "notes_lead",
+      "scope": "notes_squad",
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "ship",
+      "decider": "sync_lead",
+      "scope": "sync_squad",
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "ship",
+      "decider": "infra_lead",
+      "scope": "infra",
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "pricing",
+      "decider": "head",
+      "scope": null,
+      "forum": "planning",
+      "cadenceMinutes": 20160.0,
+      "cadence": "2w",
+      "mode": "advice"
+    },
+    {
+      "decisionClass": "hiring",
+      "decider": "head",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "advice"
+    }
+  ],
+  "docs/organizations/studio": [
+    {
+      "decisionClass": "priority",
+      "decider": "lead",
+      "scope": null,
+      "forum": "weekly",
+      "cadenceMinutes": 10080.0,
+      "cadence": "7d",
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "spend",
+      "decider": "founders",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "consent"
+    }
+  ],
+  "docs/organizations/town-office": [
+    {
+      "decisionClass": "permit_decision",
+      "decider": "office_head",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "payment",
+      "decider": "treasurer",
+      "scope": null,
+      "forum": null,
+      "cadenceMinutes": 0.0,
+      "cadence": null,
+      "mode": "sole"
+    },
+    {
+      "decisionClass": "budget_plan",
+      "decider": "council",
+      "scope": null,
+      "forum": "session",
+      "cadenceMinutes": 40320.0,
+      "cadence": "4w",
+      "mode": "majority"
+    }
+  ]
+}

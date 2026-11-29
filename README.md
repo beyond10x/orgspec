@@ -89,8 +89,14 @@ records 25 known failures with their causes. The checker holds the structural ru
 rules of the public types.
 [Known failing scenarios](https://github.com/beyond10x/orgspec/blob/main/blocks/known-failing.txt)
 
-Planned work includes lowering a design to commands of the `design` block, the simulator and
-its search, a rendered view of a design, and lifting an observed organization into a design.
+The example pages let you run a decision-queue simulation in your browser.
+Choose a decision class and workload, then compare the wait and backlog for a
+direct decision or one that goes to a scheduled forum.
+[Try the studio design](https://beyond10x.github.io/orgspec/docs/organizations/studio)
+
+Planned work includes lowering a design to commands of the `design` block, simulating
+organization-wide workflows, searching design variants, rendering a design, and lifting an
+observed organization into a design.
 
 ## Contribute
 

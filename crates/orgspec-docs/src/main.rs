@@ -1,5 +1,6 @@
 //! Generate the OrgSpec reference pages from public YAML, or check their committed bytes.
 
+mod decision_routes;
 mod model;
 mod pages;
 

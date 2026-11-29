@@ -78,6 +78,9 @@ This repository is public. That decides most of the rules below.
 - `task docs:generate` updates the reference pages and sidebar data from the public YAML.
   `task check:docs` verifies the generated files. `task docs` builds the Pages site into
   `website/build/`. The Pages publisher deploys that build artifact.
+- The example pages run the decision-queue model from `crates/orgspec-sim/` in the
+  browser. Building the site needs the pinned Rust toolchain with the
+  `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.129.
 - `.github/workflows/release.yml` builds the prebuilt checker for each supported target and
   checks the archives. For an approved release, tag the checked commit on `main` with the
   workspace version. Download `orgspec-<version>-release` from the successful tag run, verify
