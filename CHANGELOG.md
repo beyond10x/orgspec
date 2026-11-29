@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-29
+
 - Gate: the conformance suite of `blocks/` is synthesized only in the slow lane
   (`task slow:blocks`), which writes the committed record `blocks-suite.digest` (digest of the
   sources, SHA-256 of the suite). `task check` runs the cached suite the record names and
