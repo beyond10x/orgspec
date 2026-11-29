@@ -43,12 +43,14 @@
 #   check-blocks-conform.sh --digest  print the digest
 #   check-blocks-conform.sh --cache-dir  print the cache directory
 #   check-blocks-conform.sh --prune   drop all but the 4 suites of the cache used last
+#   check-blocks-conform.sh --authored <suite> <inputs>
+#                                     fail unless the suite holds every scenario <inputs> lists
 #
 # Exit status:
 #   0  every scenario passed or is a listed known failure
 #   1  a scenario that is not listed failed, or one ended error, unsupported or skipped, or the
-#      run did not cover the suite; or --slow found a cached suite that differs from a fresh
-#      synthesis
+#      run did not cover the suite, or synthesis dropped an authored scenario; or --slow found a
+#      cached suite that differs from a fresh synthesis
 #   2  synthesis failed; the list is malformed; or `ess` refused the list: a listed scenario
 #      passed (take it off the list) or is not in the suite
 set -eu
@@ -66,9 +68,26 @@ synth="ess verify conform synthesize --path $spec --scenarios $spec --compact --
 
 mode=${1:-run}
 case $mode in
-  run | --slow | --digest | --cache-dir | --prune) ;;
+  run | --slow | --digest | --cache-dir | --prune | --authored) ;;
   *) echo "check-blocks-conform: unknown argument $mode" >&2; exit 2 ;;
 esac
+
+# authored <suite> <inputs>: synthesis drops an authored scenario it refuses (one that names a
+# command, view, field or state the blocks do not declare) and still exits 0, so such a scenario
+# would never run. Fails unless the suite holds as many authored scenarios as <inputs> lists.
+authored() {
+  in_suite_authored=$(jq -r '[.scenarios | keys[] | select(test("/authored/"))] | length' "$1")
+  listed_authored=$(awk '/^scenarios:/ { on = 1; next } /^[a-z_]+:/ { on = 0 } on && /^  - / { n++ } END { print n + 0 }' "$2")
+  if [ "$in_suite_authored" -ne "$listed_authored" ]; then
+    echo "check-blocks-conform: $2 lists $listed_authored scenario(s) and the suite holds $in_suite_authored authored; synthesis refused the others (see $1.log)" >&2
+    return 1
+  fi
+}
+
+if [ "$mode" = --authored ]; then
+  authored "$2" "$3"
+  exit $?
+fi
 
 # prune: keep the $keep suites of the cache used last, by modification time; drop the rest.
 prune() {
@@ -186,6 +205,7 @@ fi
 set -- $(jq -r '"\(.provenance.spec_digest) \(.scenarios | length)"' "$suite")
 spec_digest=$1
 in_suite=$2
+authored "$suite" "$spec/ess-inputs.yaml" || exit 1
 
 rm -f "$declaration" "$accounting"
 status=0

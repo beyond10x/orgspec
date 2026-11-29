@@ -33,4 +33,15 @@ kept=$(find "$work" -maxdepth 1 -name '*.json' | wc -l)
 [ ! -e "$work/stale-0.json" ] && [ ! -e "$work/stale-1.json.log" ] && [ -e "$work/stale-5.json" ] \
   || fail "prune did not drop the two least recently used suites with their logs"
 
-echo "check-blocks-conform.test: cache location and pruning passed"
+printf 'specification:\n  - a.yaml\nscenarios:\n  - scenarios/one.yaml\n  - scenarios/two.yaml\njobs: 1\n' > "$work/inputs.yaml"
+printf '{"scenarios":{"org.a/authored/one":{},"org.a/authored/two":{},"org.a/synth/x":{}}}\n' > "$work/whole.json"
+printf '{"scenarios":{"org.a/authored/one":{},"org.a/synth/x":{}}}\n' > "$work/short.json"
+sh "$script" --authored "$work/whole.json" "$work/inputs.yaml" \
+  || fail "a suite with every listed scenario is refused"
+if sh "$script" --authored "$work/short.json" "$work/inputs.yaml" 2> "$work/short.err"; then
+  fail "a suite that lacks a listed scenario passes"
+fi
+grep -q 'lists 2 scenario(s) and the suite holds 1 authored' "$work/short.err" \
+  || fail "the refusal does not name both counts: $(cat "$work/short.err")"
+
+echo "check-blocks-conform.test: cache location, pruning and the authored count passed"
