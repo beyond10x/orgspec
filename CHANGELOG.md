@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Gate: `scripts/check-public.sh` lists a directory that is no git checkout (the copy on a
+  build node) through an empty repository of its own (`git ls-files -co --exclude-standard`),
+  so it skips every path `.gitignore` ignores there as in a checkout. Before, it read every
+  file of the copy, and after a routed `task docs` the gate failed on `website/node_modules`,
+  `website/build` and `website/.docusaurus`. The script now needs git and exits 2 without it.
 - Gate: `task test` reads the ten slowest tests from the output of `cargo nextest run`
   (`scripts/slowest-tests.sh`, tested by `scripts/slowest-tests.test.sh`) instead of nextest's
   `junit.xml`, which stays on the build node when cargo runs there; the list was empty on a

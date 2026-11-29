@@ -100,4 +100,18 @@ lines.md"
 expect 1 "name with a newline" "$d"
 grep -q '^name design/two?lines.md:0$' "$work/out" || fail "name with a newline: finding not printed"
 
-echo "check-public.test: 13 cases passed"
+# a tree without .git (a copy on a build node) skips what .gitignore ignores, like a checkout
+d=$(tree no-git-ignored)
+cp "$here/../.gitignore" "$d/.gitignore"
+for dir in target website/build website/node_modules/pkg website/.docusaurus \
+    website/static/simulation website/test-results .ess-output crates/x/.ess-output; do
+  mkdir -p "$d/$dir"
+  printf 'see %s/someone/notes\n' /home > "$d/$dir/build.md"
+done
+printf 'see %s/someone/notes\n' /home > "$d/design/kept.md"
+expect 1 "tree without .git, ignored output" "$d"
+grep -q '^home design/kept.md:1$' "$work/out" || fail "tree without .git: finding in a kept file not printed"
+[ "$(wc -l < "$work/out")" -eq 2 ] || { cat "$work/out" >&2; fail "tree without .git: an ignored file was checked"; }
+grep -q ' in 5 file(s)' "$work/out" || { cat "$work/out" >&2; fail "tree without .git: wanted 5 files checked"; }
+
+echo "check-public.test: 14 cases passed"
