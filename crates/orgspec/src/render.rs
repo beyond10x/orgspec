@@ -5,7 +5,10 @@
 //! the style is inline, the graph inline SVG, and the one script, the step slider of a
 //! transition, inline too. Each page forbids every fetch in its content security policy. A text
 //! that holds `://` is written with the colon escaped, so no file names a URL. A file is named
-//! by its file name, never by its path. The same inputs and day give the same bytes.
+//! by its file name, never by its path: a path given on the command line is taken out of every
+//! message of the checker too, a type file named by its path in its type directory. [`write`]
+//! removes the pages an earlier render left and keeps every other file. The same inputs and
+//! day give the same bytes.
 
 use crate::assignments::Assignments;
 use crate::blocks;
@@ -242,6 +245,70 @@ fn marks(report: &DesignReport) -> Marks {
     marks
 }
 
+/// The paths given on the command line, each with what a page writes in its place: a file by
+/// its file name, a file on the type path by its path in its type directory.
+#[derive(Debug, Default)]
+struct Scrub {
+    /// What is replaced and by what, the longest first.
+    pairs: Vec<(String, String)>,
+}
+
+impl Scrub {
+    fn new(input: &Input, dirs: &[Vec<PathBuf>]) -> Scrub {
+        let forms = |path: &Path| -> Vec<String> {
+            let mut forms = vec![path.display().to_string()];
+            if let Ok(real) = std::fs::canonicalize(path) {
+                forms.push(real.display().to_string());
+            }
+            forms
+        };
+        let mut pairs = Vec::new();
+        let files = input
+            .designs
+            .iter()
+            .chain(&input.assignments)
+            .chain(&input.transition);
+        for file in files {
+            let name = file_name(file);
+            pairs.extend(forms(file).into_iter().map(|shown| (shown, name.clone())));
+        }
+        let sep = std::path::MAIN_SEPARATOR_STR;
+        for dir in dirs.iter().flatten().chain(&input.type_path) {
+            for shown in forms(dir) {
+                let trimmed = shown.trim_end_matches(std::path::MAIN_SEPARATOR);
+                pairs.push((format!("{trimmed}{sep}"), String::new()));
+            }
+        }
+        pairs.retain(|(from, _)| !from.is_empty() && from != sep);
+        pairs.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then_with(|| a.cmp(b)));
+        pairs.dedup();
+        Scrub { pairs }
+    }
+
+    fn text(&self, text: &str) -> String {
+        self.pairs
+            .iter()
+            .fold(text.to_string(), |text, (from, to)| text.replace(from, to))
+    }
+
+    /// Every text of the report the checker wrote, without the paths.
+    fn report(&self, report: &mut DesignReport) {
+        for r in &mut report.refusals {
+            r.subject = self.text(&r.subject);
+            r.message = self.text(&r.message);
+        }
+        for v in &mut report.violations {
+            v.subject = self.text(&v.subject);
+            v.message = self.text(&v.message);
+        }
+        for e in &mut report.excepted {
+            e.subject = self.text(&e.subject);
+            e.message = self.text(&e.message);
+        }
+        report.assignments = report.assignments.as_deref().map(|a| self.text(a));
+    }
+}
+
 /// Reads, checks and draws one design document. `label` names it in the report.
 fn draw_doc(
     label: &str,
@@ -249,8 +316,10 @@ fn draw_doc(
     dirs: &[PathBuf],
     assignments: Option<&Assignments>,
     today: &str,
+    scrub: &Scrub,
 ) -> Result<(Drawn, TypeSet), String> {
-    let report = check::check_design_doc_on(label, doc, dirs, assignments, today)?;
+    let mut report = check::check_design_doc_on(label, doc, dirs, assignments, today)?;
+    scrub.report(&mut report);
     let design = Design::read(doc)?;
     let named_by = format!("the design `{}`", design.organization);
     let resolution = TypePath::scan(dirs)?.resolve(&design.types, &named_by)?;
@@ -418,19 +487,26 @@ pub fn render(input: &Input) -> Result<Site, String> {
     for file in &input.assignments {
         read.push(Assignments::load(file)?);
     }
+    let type_dirs_of: Vec<Vec<PathBuf>> = input
+        .designs
+        .iter()
+        .map(|file| {
+            let beside = directory(file).join("..").join("types");
+            type_dirs(
+                &input.type_path,
+                input.env_type_path.as_deref(),
+                Path::new(""),
+                Some(&beside),
+            )
+        })
+        .collect();
+    let scrub = Scrub::new(input, &type_dirs_of);
     let mut given: Vec<Given> = Vec::new();
     let mut used: BTreeSet<usize> = BTreeSet::new();
-    for (i, file) in input.designs.iter().enumerate() {
+    for ((i, file), dirs) in input.designs.iter().enumerate().zip(type_dirs_of) {
         let at = |e: String| format!("{}: {e}", file.display());
         let doc = node::load(file).map_err(at)?;
         let design = Design::read(&doc).map_err(at)?;
-        let beside = directory(file).join("..").join("types");
-        let dirs = type_dirs(
-            &input.type_path,
-            input.env_type_path.as_deref(),
-            Path::new(""),
-            Some(&beside),
-        );
         let assignment = read
             .iter()
             .position(|a| a.organization == design.organization);
@@ -448,6 +524,7 @@ pub fn render(input: &Input) -> Result<Site, String> {
             &dirs,
             assignment.map(|a| &read[a]),
             &input.today,
+            &scrub,
         )
         .map_err(at)?;
         let kpis = kpi_rows(&set).map_err(at)?;
@@ -484,7 +561,13 @@ pub fn render(input: &Input) -> Result<Site, String> {
     };
     let transition = match &input.transition {
         None => None,
-        Some(file) => Some((read_transition(file)?, file)),
+        Some(file) => {
+            let mut read = read_transition(file)?;
+            for line in read.blocked.iter_mut().chain(read.kept.iter_mut()) {
+                *line = scrub.text(line);
+            }
+            Some((read, file))
+        }
     };
     let mut site = Site::new();
     let stages = match &transition {
@@ -494,7 +577,7 @@ pub fn render(input: &Input) -> Result<Site, String> {
             let assignment = read
                 .iter()
                 .find(|a| a.organization == first.drawn.design.organization);
-            stages(first, transition, assignment, &input.today)
+            stages(first, transition, assignment, &input.today, &scrub)
                 .map_err(|e| format!("{}: {e}", file.display()))?
         }
     };
@@ -528,8 +611,29 @@ pub fn render(input: &Input) -> Result<Site, String> {
     Ok(site)
 }
 
-/// Writes every file of the site under `out`, making the directories it needs.
+/// Whether a file of that name is a page `orgspec render` writes: `index.html`,
+/// `simulate.html`, `design-*.html` and `step-*.html`.
+pub fn is_page(name: &str) -> bool {
+    let html = |prefix: &str| name.starts_with(prefix) && name.ends_with(".html");
+    name == "index.html" || name == "simulate.html" || html("design-") || html("step-")
+}
+
+/// Writes every file of the site under `out`, making the directories it needs. A page an
+/// earlier render left in `out` that this site does not have is removed first; every other
+/// file stays.
 pub fn write(site: &Site, out: &Path) -> Result<(), String> {
+    if out.is_dir() {
+        let entries = std::fs::read_dir(out).map_err(|e| format!("{}: {e}", out.display()))?;
+        for entry in entries {
+            let entry = entry.map_err(|e| format!("{}: {e}", out.display()))?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let file = entry.file_type().is_ok_and(|t| t.is_file());
+            if file && is_page(&name) && !site.contains_key(&name) {
+                let path = entry.path();
+                std::fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            }
+        }
+    }
     for (name, text) in site {
         let path = out.join(name);
         if let Some(dir) = path.parent() {
@@ -546,8 +650,12 @@ fn stages(
     transition: &Transition,
     assignment: Option<&Assignments>,
     today: &str,
+    scrub: &Scrub,
 ) -> Result<Vec<Drawn>, String> {
-    let mut stages = vec![draw_doc(&first.label, &first.doc, &first.dirs, assignment, today)?.0];
+    let draw = |label: &str, doc: &Node| -> Result<Drawn, String> {
+        Ok(draw_doc(label, doc, &first.dirs, assignment, today, scrub)?.0)
+    };
+    let mut stages = vec![draw(&first.label, &first.doc)?];
     let mut doc = first.doc.clone();
     for (k, step) in transition.steps.iter().enumerate() {
         let moves: Vec<Move> = step.iter().map(|&i| transition.moves[i].clone()).collect();
@@ -559,7 +667,7 @@ fn stages(
             )
         })?;
         let label = format!("{} after step {}", first.label, k + 1);
-        stages.push(draw_doc(&label, &doc, &first.dirs, assignment, today)?.0);
+        stages.push(draw(&label, &doc)?);
     }
     Ok(stages)
 }

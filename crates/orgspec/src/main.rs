@@ -97,7 +97,8 @@ struct RenderArgs {
     /// The day the exceptions are read on, as for `orgspec check`.
     #[arg(long, value_name = "DATE", value_parser = day)]
     today: Option<String>,
-    /// The directory the site is written to; made when missing.
+    /// The directory the site is written to; made when missing. A page an earlier render left
+    /// there (index.html, simulate.html, design-*.html, step-*.html) is removed; other files stay.
     #[arg(long, value_name = "DIR")]
     out: PathBuf,
     #[arg(required = true, value_name = "DESIGN")]

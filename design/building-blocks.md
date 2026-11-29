@@ -748,7 +748,11 @@ service teal. A part or link that a violation names has a red outline and a badg
 count; one whose violation an exception valid on the day takes out of the gate has a dashed
 amber outline. A violation of the organization or of a name that is no part is listed only.
 
-The site holds only what its inputs hold, and no path: a file is named by its file name. Every
+The site holds only what its inputs hold, and no path: a file is named by its file name, and a
+path given on the command line is taken out of every message of the checker as well (a type file
+by its path in its type directory). Before it writes, the command removes from `--out` the pages
+an earlier render left (`index.html`, `simulate.html`, `design-*.html`, `step-*.html`) that this
+site does not have; every other file in `--out` stays. Every
 page carries its style inline and the graph as inline SVG; the step pages carry the slider's
 script inline. Each page's content security policy forbids every fetch (`default-src 'none'`),
 and a text with `://` is written with the colon as `&#58;`, so no file names a URL. The command

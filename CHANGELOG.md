@@ -11,7 +11,9 @@
   `orgspec change --json`) adds one page per step with the moves of the step highlighted and a
   step slider; `--simulate` adds the decision and work readings of `orgspec simulate` side by
   side; `--type-path` and `--assignments` are read as `orgspec check` reads them. The pages load
-  nothing from elsewhere, name no URL and no path, and the same inputs give the same bytes.
+  nothing from elsewhere, name no URL and no path (a path given on the command line is taken out
+  of the checker's messages too), and the same inputs give the same bytes. A page an earlier
+  render left in `--out` is removed; other files there stay.
   `orgspec simulate` output is unchanged.
 - `orgspec simulate` runs a work load beside the decision route (`orgspec_sim::work`): work
   items arrive at each process, seeded and the same for a process of one name in every design,

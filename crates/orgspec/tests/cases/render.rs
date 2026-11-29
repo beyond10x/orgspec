@@ -68,6 +68,13 @@ fn page(site: &BTreeMap<String, Vec<u8>>, name: &str) -> String {
 /// Renders into a fresh directory `name` and returns the files written.
 fn render(name: &str, cwd: &Path, args: &[&str]) -> (PathBuf, BTreeMap<String, Vec<u8>>) {
     let out = scratch(name).join("site");
+    let site = render_into(&out, cwd, args);
+    (out, site)
+}
+
+/// Renders into `out`, which may hold files already, and returns every file under it.
+fn render_into(out: &Path, cwd: &Path, args: &[&str]) -> BTreeMap<String, Vec<u8>> {
+    let out = out.to_path_buf();
     let out_text = out.display().to_string();
     let mut all = vec!["render"];
     all.extend_from_slice(args);
@@ -76,7 +83,7 @@ fn render(name: &str, cwd: &Path, args: &[&str]) -> (PathBuf, BTreeMap<String, V
     assert_eq!(run.status.code(), Some(0), "{}", stderr(&run));
     let site = files(&out);
     offline(&site, &[&root(), &out, cwd]);
-    (out, site)
+    site
 }
 
 /// No file names a URL of another host, loads anything from outside the site or holds a path of
@@ -482,4 +489,160 @@ fn render_refuses_a_design_it_cannot_read_with_exit_2() {
     assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
     assert!(stderr(&out).contains("bad.yaml"), "{}", stderr(&out));
     assert!(!dir.join("site").exists(), "nothing is written");
+}
+
+/// A part of a directory name that nothing in a site may hold.
+const MARKER: &str = "marker-q7z3k9";
+
+const PIER: &str = "format: orgspec-organization/1
+organization: pier
+type: [twice, missing]
+origin: invented
+summary: A pier whose types are refused.
+parts:
+  pier: { block: organization, form: company }
+";
+
+const TWICE: &str = "format: orgspec-type/1
+type: twice
+origin: invented
+summary: A type declared in two files.
+";
+
+const HARBOUR_HOLDERS: &str = "format: orgspec-assignments/1
+organization: harbour
+origin: invented
+assignments:
+  - { position: head, holder: h1 }
+";
+
+#[test]
+fn render_writes_no_path_given_on_the_command_line_into_any_file() {
+    let dir = scratch(&format!("{MARKER}-paths"));
+    let write = |path: &str, text: &str| {
+        let file = dir.join(path);
+        std::fs::create_dir_all(file.parent().expect("a directory")).expect("a directory");
+        std::fs::write(file, text).expect("written");
+    };
+    write("designs/harbour.yaml", HARBOUR);
+    write(
+        "designs/harbour-next.yaml",
+        &HARBOUR.replace("held_by: mixed, seats: 2", "held_by: mixed, seats: 3"),
+    );
+    write("designs/pier.yaml", PIER);
+    write("kinds/kept.yaml", KEPT);
+    write("kinds/twice-a.yaml", TWICE);
+    write("kinds/twice-b.yaml", TWICE);
+    write("kinds/broken.yaml", "format: [\n");
+    write("assign.yaml", HARBOUR_HOLDERS);
+    let abs = |path: &str| dir.join(path).display().to_string();
+    let elsewhere = scratch("paths-cwd");
+    let change = orgspec_in(
+        &elsewhere,
+        &[
+            "change",
+            "--json",
+            "--type-path",
+            &abs("kinds"),
+            "--today",
+            "2026-12-01",
+            &abs("designs/harbour.yaml"),
+            &abs("designs/harbour-next.yaml"),
+        ],
+    );
+    assert!(
+        String::from_utf8_lossy(&change.stdout).contains(MARKER),
+        "the change names its designs by path: {}",
+        stderr(&change)
+    );
+    write("change.json", &String::from_utf8_lossy(&change.stdout));
+
+    let (_, site) = render(
+        "paths-site",
+        &elsewhere,
+        &[
+            &abs("designs/harbour.yaml"),
+            &abs("designs/pier.yaml"),
+            "--type-path",
+            &abs("kinds"),
+            "--assignments",
+            &abs("assign.yaml"),
+            "--transition",
+            &abs("change.json"),
+            "--today",
+            "2026-12-01",
+        ],
+    );
+    assert!(site.contains_key("step-0.html"));
+    let pier = page(&site, "design-2-pier.html");
+    assert!(
+        pier.contains("type_declared_twice"),
+        "the refusal is listed"
+    );
+    assert!(
+        pier.contains("twice-a.yaml") && pier.contains("broken.yaml"),
+        "a type file is named by its file name"
+    );
+    for (name, bytes) in &site {
+        let text = String::from_utf8_lossy(bytes);
+        assert!(
+            !text.contains(MARKER),
+            "{name} holds a path given on the command line"
+        );
+    }
+}
+
+#[test]
+fn render_removes_the_pages_of_an_earlier_render_and_keeps_every_other_file() {
+    let dir = scratch("stale");
+    let from = fixtures().join("change/ordered/from.yaml");
+    let text = std::fs::read_to_string(&from).expect("the design");
+    std::fs::write(dir.join("from.yaml"), &text).expect("written");
+    std::fs::write(dir.join("again.yaml"), &text).expect("written");
+    std::fs::write(
+        dir.join("one.yaml"),
+        text.replace("barista_role, seats: 2", "barista_role, seats: 3"),
+    )
+    .expect("written");
+    let change = |to: &str, json: &str| {
+        let out = orgspec_in(&dir, &["change", "--json", "from.yaml", to]);
+        assert_eq!(out.status.code(), Some(0), "{}", stderr(&out));
+        std::fs::write(dir.join(json), &out.stdout).expect("written");
+    };
+    change(
+        &fixtures()
+            .join("change/ordered/to.yaml")
+            .display()
+            .to_string(),
+        "many.json",
+    );
+    change("one.yaml", "one.json");
+
+    let out = dir.join("site");
+    std::fs::create_dir_all(&out).expect("the site directory");
+    std::fs::write(out.join("keep.txt"), "kept").expect("written");
+    std::fs::write(out.join("about.html"), "<p>kept</p>").expect("written");
+    let args = |json: &'static str, designs: &[&'static str]| {
+        let mut args: Vec<&str> = designs.to_vec();
+        args.extend_from_slice(&["--transition", json, "--today", "2026-12-01"]);
+        args
+    };
+    let first = render_into(&out, &dir, &args("many.json", &["from.yaml", "again.yaml"]));
+    assert!(first.contains_key("step-3.html") && first.contains_key("design-2-again.html"));
+    let second = render_into(&out, &dir, &args("one.json", &["from.yaml"]));
+    let names: Vec<&String> = second.keys().collect();
+    assert_eq!(
+        names,
+        [
+            "about.html",
+            "design-1-from.html",
+            "index.html",
+            "keep.txt",
+            "step-0.html",
+            "step-1.html"
+        ],
+        "only the pages of the last render and the foreign files"
+    );
+    assert_eq!(second["keep.txt"], b"kept");
+    assert_eq!(second["about.html"], b"<p>kept</p>");
 }
