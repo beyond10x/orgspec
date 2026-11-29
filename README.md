@@ -49,7 +49,7 @@ The first two commands exit 0. The last exits 1 and names the rule
 
 ## What is in the repository
 
-- **Blocks** (`blocks/`): 30 ESS domains in 13 layers, from `party` and `organization` up to
+- **Blocks** (`blocks/`): 31 ESS domains in 13 layers, from `party` and `organization` up to
   `responsibility`, `design` and `kpi`. Dependencies point down only.
   [Building blocks](https://beyond10x.github.io/orgspec/docs/design/building-blocks)
 - **Organization types** (`types/`): what holds for every organization of one kind. A type adds

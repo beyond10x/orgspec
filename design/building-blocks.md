@@ -35,7 +35,7 @@ a part of one question.
 2. **How is the whole divided?** Nobody does everything, so the whole is cut into groups and
    seats: `unit`, `role`, `position`, `assignment`, `competence`.
 3. **Who may decide what?** Division creates the question who settles what: `decision`,
-   `delegation`, `policy`.
+   `delegation`, `policy`, `grant`.
 4. **What is it for, and for whom?** What it gives to parties outside it, and what it wants to
    be true: `offering`, `relationship`, `goal`.
 5. **How does work cross the divisions?** Every cut made in question 2 is a seam that work must
@@ -138,6 +138,12 @@ Each line: the block and what it is from first principles.
   end. A delegation never exceeds what the delegating position holds.
 - `policy`: a statement that binds a scope: a rule, a principle or a standard. Adopted by a
   decision, in force until retired. A waiver exempts one unit or position until a date.
+- `grant`: a membership or a position may perform an action on a resource, both in the
+  organization's own words, until the grant is revoked; it is reviewed at an interval. A decision
+  right covers a class of decisions in a unit's scope; a grant covers an action on a resource. A
+  grant names a membership or a position, never a party, and goes to a membership only while it
+  is active. That a grant is revoked before its membership ends is a KPI, not a guard: the
+  membership block lies below and does not see grants.
 
 ### 5 value
 
@@ -490,16 +496,17 @@ file, with the code ESS printed and what was taken instead.
   `orgspec check`, not by a block's command.
 - A guard reads no variant of a union and compares no two union values (`ESS-COMMAND-002`,
   `ESS-COMMAND-003`). So the decider of a decision right is a struct with two optional fields,
-  a channel's participant is two fields, accountability is keyed by its subject, and a unit that
-  makes an agreement with itself is not refused.
+  a channel's participant and the grantee of a grant are two fields, accountability is keyed by
+  its subject, and a unit that makes an agreement with itself is not refused.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
   So a unit under a parent of another organization, and a position whose role and unit belong
   to two organizations, are not refused.
-- A view filters on no union and on no optional parameter (`ESS-VIEW-002`, `ESS-SYNTH-005`): the
-  views publish such a field and the reader filters.
+- A view filters on no union and on no optional parameter (`ESS-VIEW-002`, `ESS-SYNTH-005`), and
+  a filter on an optional field is not answered while a row leaves it absent (`ESS-CF-TARGET`):
+  the views publish such a field and the reader filters.
 - No element of a list at a stored index, no time plus duration, no order on durations
-  (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level and the cadence of a forum
-  are stored and not held.
+  (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level, the cadence of a forum and
+  the review interval of a grant are stored and not held.
 - Some rules validate and get no synthesized scenario (`ESS-SYNTH-001`, `-003`, `-004`, `-008`):
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under
@@ -517,7 +524,7 @@ file, with the code ESS printed and what was taken instead.
 
 ## Build order
 
-1. Blocks: 30 domains in 13 layers, validated, layer-checked, with hand-written scenarios.
+1. Blocks: 31 domains in 13 layers, validated, layer-checked, with hand-written scenarios.
 2. Types and the checker: `orgspec-type/1`, `orgspec check`, the public types, the examples.
 3. KPI catalogue.
 4. Lowering a design to commands of `org.design`, run on the ESS interpreter.

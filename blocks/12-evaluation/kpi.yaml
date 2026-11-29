@@ -45,7 +45,7 @@ types:
   # kind", organization-types.md § "kpis"). Taken: no; a KPI names one block.
   - name: org.kpi.Block
     kind: enum
-    variants: [Party, Organization, Unit, Role, Position, Membership, Assignment, Competence, Decision, Delegation, Policy, Offering, Relationship, Goal, Asset, Budget, Process, Work, Agreement, Forum, Channel, Escalation, Responsibility, Risk, Obligation, Type, Design, Kpi, Experiment]
+    variants: [Party, Organization, Unit, Role, Position, Membership, Assignment, Competence, Decision, Delegation, Policy, Grant, Offering, Relationship, Goal, Asset, Budget, Process, Work, Agreement, Forum, Channel, Escalation, Responsibility, Risk, Obligation, Type, Design, Kpi, Experiment]
 
   - name: org.kpi.Measures
     kind: enum

@@ -1,0 +1,325 @@
+domain: org.grant
+
+summary: >-
+  A membership or a position may perform one action on one resource until the grant is revoked,
+  and the grant is reviewed at an interval. A decision right covers a class of decisions in a
+  unit; a grant covers an action on a resource, both in the organization's own words. A grant
+  names a membership or a position, never a party.
+
+naming:
+  wire: grant
+  display: Grant
+
+types:
+  - name: org.grant.Action
+    kind: newtype
+    of: String
+    naming:
+      summary: What the grantee may do, in the organization's own word ("open", "approve", "read").
+
+  - name: org.grant.Resource
+    kind: newtype
+    of: String
+    naming:
+      summary: >-
+        What the action is performed on, in the organization's own name for it ("tool store",
+        "payroll records"). The block does not interpret it.
+
+entities:
+  # UNMAPPED: the grantee is a membership or a position, which reads as one field
+  # `grantee: union Membership | Position`. A guard reads no variant of a union
+  # (ESS-COMMAND-003), so the refusal of a membership that is not Active could not be written
+  # over that field. Taken: two optional fields, `membership_id` and `position_id`, exactly one
+  # of them present; GiveGrant, the only command that writes them, refuses both and neither
+  # (`GranteeNotExactlyOne`).
+  # UNMAPPED: that a grant is revoked before its membership ends is not held here. The edge
+  # points down: a grant names its membership, and org.membership must not know grants, so
+  # EndMembership cannot read or revoke them. A consumer's process revokes the grants first; the
+  # KPI `grant_open_after_membership_ended` counts the grants it left in force. The half this
+  # block holds: GiveGrant refuses a membership that is not Active.
+  # UNMAPPED: `review_every` is stored and not held. ESS has no time plus duration and no order
+  # on durations (ESS-SPEC-012, ESS-COMMAND-002), so no command reads whether the last review
+  # is older than the interval. The KPI `grant_reviewed_in_time_share` reads it.
+  - name: org.grant.Grant
+    naming:
+      summary: >-
+        One membership or one position may perform `action` on `resource`. Granted until revoked.
+        `reviewed_at` is the instant of the last review; absent means the grant was never
+        reviewed. `review_every` is the interval the organization reviews it at.
+    identity:
+      name: grant_id
+      type: org.shared.GrantId
+    fields:
+      - name: membership_id
+        type: Optional<org.shared.MembershipId>
+      - name: position_id
+        type: Optional<org.shared.PositionId>
+      - name: action
+        type: org.grant.Action
+      - name: resource
+        type: org.grant.Resource
+      - name: review_every
+        type: Duration
+      - name: granted_at
+        type: Timestamp
+      - name: reviewed_at
+        type: Optional<Timestamp>
+      - name: revoked_at
+        type: Optional<Timestamp>
+    relations:
+      - name: membership
+        kind: references
+        target: org.membership.Membership
+        cardinality: one
+        via: membership_id
+      - name: position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: position_id
+    lifecycle:
+      initial: Granted
+      states:
+        - {name: Granted, summary: "The grantee may perform the action on the resource."}
+        - {name: Revoked, summary: "Taken back. The row stays on record."}
+      terminal: [Revoked]
+      transitions:
+        - {name: revoke, from: [Granted], to: Revoked}
+
+errors:
+  - name: org.grant.GranteeNotExactlyOne
+    summary: A grant has one grantee, a membership or a position. The command named both or neither.
+    fields: []
+
+  - name: org.grant.MembershipNotFound
+    summary: The command names a membership that is not on record. Nothing was recorded.
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+
+  # UNMAPPED: `state` is always present when this error is raised: the guard fires only on a
+  # membership on record. It is optional because the payload reads it through `membership_id`,
+  # an optional reference, and a value read through it may be absent (ESS-COMMAND-002,
+  # `type_mismatch`). Taken: `Optional<org.membership.Membership.State>`.
+  - name: org.grant.MembershipNotActive
+    summary: >-
+      The membership is not Active, so its party is not a member who may act now. Nothing was
+      recorded.
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+      - {name: state, type: Optional<org.membership.Membership.State>}
+
+  - name: org.grant.GrantNotFound
+    summary: No grant has this identifier, and nothing changed.
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+
+  - name: org.grant.GrantStateConflict
+    summary: The grant is already revoked; `state` is the state it is in. Nothing changed.
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: state, type: org.grant.Grant.State}
+
+events:
+  - name: org.grant.GrantGiven
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: membership_id, type: Optional<org.shared.MembershipId>}
+      - {name: position_id, type: Optional<org.shared.PositionId>}
+      - {name: action, type: org.grant.Action}
+      - {name: resource, type: org.grant.Resource}
+      - {name: review_every, type: Duration}
+      - {name: at, type: Timestamp}
+
+  - name: org.grant.GrantReviewed
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: at, type: Timestamp}
+
+  - name: org.grant.GrantRevoked
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: membership_id, type: Optional<org.shared.MembershipId>}
+      - {name: position_id, type: Optional<org.shared.PositionId>}
+      - {name: action, type: org.grant.Action}
+      - {name: resource, type: org.grant.Resource}
+      - {name: at, type: Timestamp}
+
+commands:
+  # UNMAPPED: that the position exists is not checked. A refusal
+  # `when_related: {via: input.position_id, exists: false}` validates, and synthesis then writes
+  # no scenario for `no-such-membership`, `no-such-position`, `membership-not-active` or
+  # `granted` (ESS-SYNTH-003: every input it tries is taken first by `grantee-not-exactly-one`).
+  # Taken: the identifier is stored as given, and the relation `position` declares what it
+  # names.
+  - name: org.grant.GiveGrant
+    naming:
+      wire: give-grant
+      display: Give a grant
+      summary: >-
+        Lets one membership or one position perform an action on a resource. A membership must
+        be Active; a position holds the grant whoever holds the seat.
+    input:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: membership_id, type: Optional<org.shared.MembershipId>}
+      - {name: position_id, type: Optional<org.shared.PositionId>}
+      - {name: action, type: org.grant.Action}
+      - {name: resource, type: org.grant.Resource}
+      - {name: review_every, type: Duration}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: grantee-not-exactly-one
+        when:
+          none:
+            - all: [defined(membership_id), not defined(position_id)]
+            - all: [defined(position_id), not defined(membership_id)]
+        error: org.grant.GranteeNotExactlyOne
+      - name: no-such-membership
+        when_related: {via: input.membership_id, exists: false}
+        error: org.grant.MembershipNotFound
+        payload:
+          org.grant.MembershipNotFound: {membership_id: input.membership_id}
+        summary: Default deny, a grant to a membership needs the membership on record.
+      - name: membership-not-active
+        when_related: {via: input.membership_id, predicate: state != Active}
+        error: org.grant.MembershipNotActive
+        payload:
+          org.grant.MembershipNotActive:
+            membership_id: input.membership_id
+            state: {related: {via: input.membership_id, field: state}}
+        summary: An invited, suspended or ended membership holds no grant.
+      - name: granted
+        creates: org.grant.Grant
+        instance: grant_id
+        sets:
+          membership_id: input.membership_id
+          position_id: input.position_id
+          action: input.action
+          resource: input.resource
+          review_every: input.review_every
+          granted_at: input.at
+        emits: [org.grant.GrantGiven]
+        payload:
+          org.grant.GrantGiven:
+            grant_id: input.grant_id
+            membership_id: input.membership_id
+            position_id: input.position_id
+            action: input.action
+            resource: input.resource
+            review_every: input.review_every
+            at: input.at
+        summary: The grant is Granted.
+
+  - name: org.grant.ReviewGrant
+    naming:
+      wire: review-grant
+      display: Review a grant
+      summary: Records that the grant was looked at and kept as it is.
+    input:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-grant
+        unknown_instance: true
+        error: org.grant.GrantNotFound
+        payload:
+          org.grant.GrantNotFound: {grant_id: input.grant_id}
+      - name: reviewed
+        when_subject_state: [Granted]
+        updates: org.grant.Grant
+        instance: grant_id
+        sets:
+          reviewed_at: input.at
+        emits: [org.grant.GrantReviewed]
+        payload:
+          org.grant.GrantReviewed:
+            grant_id: input.grant_id
+            at: input.at
+        summary: The grant stays Granted and carries the instant of this review.
+      - name: grant-revoked
+        error: org.grant.GrantStateConflict
+        payload:
+          org.grant.GrantStateConflict:
+            grant_id: input.grant_id
+            state: Revoked
+        summary: A revoked grant is not reviewed.
+
+  - name: org.grant.RevokeGrant
+    naming:
+      wire: revoke-grant
+      display: Revoke a grant
+      summary: Takes the grant back. Actions performed under it stand.
+    input:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-grant
+        unknown_instance: true
+        error: org.grant.GrantNotFound
+        payload:
+          org.grant.GrantNotFound: {grant_id: input.grant_id}
+      - name: revoked
+        moves: org.grant.Grant.revoke
+        instance: grant_id
+        sets:
+          revoked_at: input.at
+        emits: [org.grant.GrantRevoked]
+        payload:
+          org.grant.GrantRevoked:
+            grant_id: input.grant_id
+            membership_id: {subject: membership_id}
+            position_id: {subject: position_id}
+            action: {subject: action}
+            resource: {subject: resource}
+            at: input.at
+        summary: The grant is Revoked.
+      - name: wrong-state
+        wrong_state: true
+        error: org.grant.GrantStateConflict
+        payload:
+          org.grant.GrantStateConflict:
+            grant_id: input.grant_id
+            state: {subject: state}
+        summary: The grant had already been revoked.
+
+views:
+  - name: org.grant.Grants
+    source: org.grant.Grant
+    consistency: read_your_writes
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: membership_id, type: Optional<org.shared.MembershipId>}
+      - {name: position_id, type: Optional<org.shared.PositionId>}
+      - {name: action, type: org.grant.Action}
+      - {name: resource, type: org.grant.Resource}
+      - {name: review_every, type: Duration}
+      - {name: granted_at, type: Timestamp}
+      - {name: reviewed_at, type: Optional<Timestamp>}
+      - {name: revoked_at, type: Optional<Timestamp>}
+      - {name: state, type: org.grant.Grant.State}
+    naming:
+      wire: grants
+      display: Grants
+
+  # What every membership and every position may do now. A process that ends a membership
+  # revokes the rows of that membership first.
+  # UNMAPPED: a read by grantee (`filter: membership_id == param.membership_id`, or the same
+  # over `position_id`) validates, and the interpreter then answers no synthesized scenario that
+  # queries it while a grant of the other grantee is on record (ESS-CF-TARGET, "the model does
+  # not determine a complete typed view observation"): the filter reads an optional field that
+  # is absent on that row. Taken: the view publishes both fields and the reader filters.
+  - name: org.grant.GrantsInForce
+    source: org.grant.Grant
+    consistency: read_your_writes
+    filter: state == Granted
+    fields:
+      - {name: grant_id, type: org.shared.GrantId}
+      - {name: membership_id, type: Optional<org.shared.MembershipId>}
+      - {name: position_id, type: Optional<org.shared.PositionId>}
+      - {name: action, type: org.grant.Action}
+      - {name: resource, type: org.grant.Resource}
+      - {name: review_every, type: Duration}
+      - {name: granted_at, type: Timestamp}
+      - {name: reviewed_at, type: Optional<Timestamp>}
+    naming:
+      wire: grants-in-force
+      display: Grants in force

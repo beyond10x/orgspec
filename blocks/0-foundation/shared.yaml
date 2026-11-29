@@ -34,6 +34,7 @@ types:
   - {name: org.shared.DelegationId, kind: newtype, of: Uuid}
   - {name: org.shared.PolicyId, kind: newtype, of: Uuid}
   - {name: org.shared.WaiverId, kind: newtype, of: Uuid}
+  - {name: org.shared.GrantId, kind: newtype, of: Uuid}
 
   # 5 value
   - {name: org.shared.OfferingId, kind: newtype, of: Uuid}
