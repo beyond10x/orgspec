@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- `orgspec simulate` runs a work load beside the decision route (`orgspec_sim::work`): work
+  items arrive at each process, seeded and the same for a process of one name in every design,
+  and take its steps at the positions that play each step's role, with their seats and the
+  profile of their `held_by` (handling share, wrong handlings done again, hours). A step at
+  another position is a hand-off; an item that waits past a position's `escalates` `after`
+  moves along the link. A second table, and `work` per design in `--json`, reads throughput,
+  backlog, lead time (median and p90) and escalation rate per design, unit and role. New flags
+  `--items-per-day` (default 24; 0 runs no work and prints the decision table alone) and
+  `--step-minutes` (default 30). The decision readings are unchanged.
 - KPIs of a type take `owner`, a selector of positions (`block: position` when it names no
   block). Its kinds and keys are checked like a rule's. Structural rule `kpi_without_owner`
   refuses a design in which the owner matches no position; `orgspec check --json` lists the

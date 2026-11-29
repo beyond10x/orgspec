@@ -1,0 +1,27 @@
+format: orgspec-organization/1
+organization: claims
+type: base
+origin: invented
+summary: A claims office whose clerks register and file claims and whose lead checks them and decides refunds.
+
+parts:
+  claims: { block: organization, form: company, purpose: "Settle the claims of customers of a small shop." }
+  intake: { block: unit, nature: line, basis: function, in: claims }
+  lead_role: { block: role, purpose: "Checks claims and decides refunds." }
+  clerk_role: { block: role, purpose: "Registers and files claims." }
+  lead: { block: position, in: intake, role: lead_role, held_by: human, seats: 2 }
+  clerk: { block: position, in: intake, role: clerk_role, held_by: human, seats: 3 }
+  refund: { block: decision_class }
+  claim:
+    block: process
+    steps:
+      - { name: register, role: clerk_role, activity: do }
+      - { name: check,    role: lead_role,  activity: review }
+      - { name: file,     role: clerk_role, activity: do }
+
+links:
+  - { from: lead,  to: intake, carries: reports_to }
+  - { from: clerk, to: lead,   carries: reports_to }
+  - { from: clerk, to: lead,   carries: escalates, after: 4h }
+  - { from: lead,  to: refund, carries: decides, mode: sole }
+  - { from: lead,  to: claim,  carries: accountable }

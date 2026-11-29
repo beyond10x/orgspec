@@ -508,7 +508,8 @@ Each reader of `held_by` and what it does with `service`:
 - `orgspec change`: a move to or from `service` is a `change_holder` move; `org.position`
   carries it out with `SetHeldBy`.
 - `orgspec simulate`: a deciding position held by a service takes the profile `service` (§
-  "The decision-queue model").
+  "The decision-queue model"), and so does a position held by a service that does the steps of
+  a process (§ "The work model").
 
 ## A change between two revisions
 
@@ -646,6 +647,56 @@ They are stated defaults, not measurements:
   defaults. The example pages run one seat that is always present and never wrong
   (`Profile::ALWAYS_PRESENT`).
 
+### The work model
+
+The decision-queue model reads one route, so a design that adds seats that do work and decide
+nothing would read the same as before. Beside it, `orgspec simulate` runs a work load through
+the processes of each design (`orgspec_sim::work`), the Load, Flow and Capacity above:
+
+- **Load**: `--items-per-day` work items (default 24, 0 to 100) arrive at each process that has
+  steps, at seeded minutes of each day. The arrivals of a process depend on the seed and the
+  process's name only, so two designs with a process of one name see the same items. Zero runs
+  no work, and the output is the decision table alone, as before the work model.
+- **Flow**: an item takes the steps of its process in order. A step goes to a position whose
+  `role` is the step's role: of those in the unit that owns the process if there are any, else
+  of all, the one with the least work per seat (queued and in hand); the first by name of
+  equals. A step at another position than the step before is a hand-off and is counted.
+- **Capacity and holders**: a position has its `seats`, and each seat handles one item at a time
+  with the profile of the position's `held_by`, the table above: a `do`, `decide` or `review`
+  step takes the profile's share of `--step-minutes` (default 30, 1 to 480, rounded up), inside
+  the profile's hours. Of every 1000 handlings at a position, the profile's share is wrong: the
+  item goes back into that position's queue and is handled again (`steps_reworked`). A `wait`
+  step holds the item for `--step-minutes` and takes no seat.
+- **Escalation**: a position's first `escalates` link with an `after` (at least one minute,
+  rounded up to whole minutes) is its time limit. An item that has waited that long in the
+  position's queue without being started moves to the end of the queue of the position the link
+  ends at, which handles the step; it may escalate again from there. When the link ends at a
+  part that is no position (a unit, a relationship), the item is counted as escalated and stays.
+- **Ownership**: the unit that owns a process is the unit its `accountable` position sits in.
+- A process without steps receives no items. A step whose role no position plays keeps its
+  items: they count under `backlog` of the design, the unit and the role.
+- `--days` and `--seed` are the decision load's; days end as there, and a step that finishes at
+  the end of the horizon counts.
+
+Readings, in a second table after an empty line, and under `work` of each design in `--json`
+(the load under `work_load`):
+
+| Reading                    | Design and unit                     | Role                                      |
+| -------------------------- | ----------------------------------- | ----------------------------------------- |
+| `arrived`                  | items that arrived                  | times an item came to one of its steps    |
+| `completed`                | items through their last step       | steps finished                            |
+| `throughput_per_day`       | completed per day                   | completed per day                         |
+| `backlog`                  | arrived and not completed           | items at one of its steps at the end      |
+| `lead_time_median_minutes` | arrival to completion, median       | coming to the step to leaving it, median  |
+| `lead_time_p90_minutes`    | the same, 90th percentile (rank)    | the same, 90th percentile (rank)          |
+| `escalation_rate`          | share of arrived that escalated     | share of its steps that escalated         |
+
+The design adds `processes`, `reworked` (`steps_reworked` in the table), `handoffs` and
+`escalations` (steps that escalated, each once). The median of an even count is the mean of the
+two middle values. Not read yet: the time a decision step waits for a forum or a decider's
+answer delay, `agent_share`, a review that sends an item back to an earlier step, and the seats
+a position spends on decisions (the two models do not share seat time).
+
 ## KPIs per block
 
 Every block has KPIs of three kinds, as in agenticspec:
@@ -679,7 +730,8 @@ scripts/                check-layers.sh, check-kpis.sh, check-public.sh, check-b
                         check-blocks-conform.sh, blocks-digest.sh, their fixtures and tests
 crates/orgspec/         the checker: `orgspec check`, `orgspec change`, `orgspec type check`,
                         `orgspec simulate`
-crates/orgspec-sim/     the decision-queue model of `orgspec simulate` and the example pages
+crates/orgspec-sim/     the decision-queue model of `orgspec simulate` and the example pages,
+                        and the work model of `orgspec simulate`
 ```
 
 Nothing in this repository describes a real organization. A real organization's type, design

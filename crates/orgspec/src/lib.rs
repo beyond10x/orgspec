@@ -3,8 +3,8 @@
 //! - [`check::check_design`] holds an organization design (`orgspec-organization/1`) to the
 //!   structural rules of every design and to the rules of the organization types it names.
 //! - [`check::check_type`] holds an organization type (`orgspec-type/1`) to the types it extends.
-//! - [`simulate::compare`] runs the decision-queue model of `orgspec-sim` on several designs under
-//!   one load.
+//! - [`simulate::compare`] runs the decision-queue model and the work model of `orgspec-sim` on
+//!   several designs under one load.
 //!
 //! The formats and the rules are described in `design/building-blocks.md` and
 //! `design/organization-types.md`. The blocks and their fields are data in [`blocks`].

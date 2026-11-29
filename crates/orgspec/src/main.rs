@@ -49,10 +49,16 @@ enum Command {
     /// The deciding part brings its `seats` (each decides in parallel) and its `held_by`, with
     /// the default behaviour profile of that holder kind: human 100 % of the handling time, 50
     /// wrong decisions in 1000, 8 h from 09:00; agent 25 %, 100 in 1000, 24 h; mixed 50 %, 20
-    /// in 1000, 12 h from 07:00. A wrong decision is handled again and counted as reworked.
+    /// in 1000, 12 h from 07:00; service 10 %, 10 in 1000, 24 h. A wrong decision is handled
+    /// again and counted as reworked.
     ///
-    /// Exits 0 with the table, 2 when a design cannot be read, has no route to run, its decider
-    /// has a holder kind without a profile or seats out of range, or the load is out of range.
+    /// Then work items arrive at each process and take its steps, each at a position that plays
+    /// the step's role, with the profile of its holders; a second table reads throughput,
+    /// backlog, lead time and escalation rate of each design, unit and role.
+    ///
+    /// Exits 0 with the tables, 2 when a design cannot be read, has no route to run, its decider
+    /// or a position of a step has a holder kind without a profile or seats out of range, or the
+    /// load is out of range.
     Simulate(SimulateArgs),
 }
 
@@ -77,7 +83,15 @@ struct SimulateArgs {
     /// The seed of the arrivals, 0 to 1000000 [default: 42]. One seed gives the same output.
     #[arg(long, value_name = "N")]
     seed: Option<u32>,
-    /// Print one JSON object: the load and one reading per design.
+    /// Work items that arrive each day at each process, 0 to 100 [default: 24]. Zero runs no
+    /// work.
+    #[arg(long, value_name = "N")]
+    items_per_day: Option<u32>,
+    /// Minutes a human takes for one step of a process, 1 to 480 [default: 30]. Other holder
+    /// kinds take their profile's share of it; a `wait` step lasts this long.
+    #[arg(long, value_name = "N")]
+    step_minutes: Option<u32>,
+    /// Print one JSON object: the load, one reading per design and the work load.
     #[arg(long)]
     json: bool,
     #[arg(required = true, value_name = "DESIGN")]
@@ -96,6 +110,8 @@ fn simulate(args: &SimulateArgs) -> Result<String, String> {
         handling_minutes: args.handling_minutes,
         days: args.days,
         seed: args.seed,
+        items_per_day: args.items_per_day,
+        step_minutes: args.step_minutes,
     };
     let comparison = orgspec::simulate::compare(&designs, &routes, &args.decisions, load)?;
     Ok(if args.json {

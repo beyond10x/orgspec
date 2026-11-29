@@ -13,6 +13,8 @@ use std::{collections::VecDeque, fmt};
 
 use serde::Serialize;
 
+pub mod work;
+
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
