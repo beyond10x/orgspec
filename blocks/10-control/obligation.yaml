@@ -2,10 +2,12 @@ domain: org.obligation
 
 summary: >-
   A duty the organization has from outside itself (a law, a contract, a standard) and the
-  controls that meet it. An obligation applies, is met or is breached, and may stop applying. A
-  control is the policy or the process by which the organization meets the obligation, with how
-  often it must show evidence. Who answers for an obligation is a row of the responsibility
-  block, not a field here.
+  controls that meet it. An obligation applies, is met or is breached, may be knowingly not
+  complied with under a decision that accepts the consequence, and may stop applying. A control
+  is the policy or the process by which the organization meets the obligation, with how often it
+  must show evidence. A policy control meets one of the organization's own policies the same
+  way, with no obligation behind it. Who answers for an obligation is a row of the
+  responsibility block, not a field here.
 
 naming:
   wire: obligation
@@ -30,14 +32,17 @@ types:
       Policy: org.shared.PolicyId
       Process: org.shared.ProcessId
     naming:
-      summary: What a control consists of; a policy in force or a process that is followed.
+      summary: >-
+        What a control or a policy control consists of; a policy in force or a process that is
+        followed.
 
 entities:
   - name: org.obligation.Obligation
     naming:
       summary: >-
         One duty from outside. Applicable from the day it is registered; then met or breached,
-        any number of times; NotApplicable once it no longer binds the organization.
+        any number of times; NonComplianceAccepted when a decision chose not to comply and
+        accepted the consequence; NotApplicable once it no longer binds the organization.
     identity:
       name: obligation_id
       type: org.shared.ObligationId
@@ -51,25 +56,40 @@ entities:
       - {name: registered_at, type: Timestamp}
       - name: changed_at
         type: Optional<Timestamp>
-        summary: When the obligation was last recorded met, breached or not applicable.
+        summary: >-
+          When the obligation was last recorded met, breached, not complied with or not
+          applicable.
+      - name: noncompliance_decision
+        type: Optional<org.shared.DecisionId>
+        summary: The decision not to comply that was recorded last; absent until there is one.
+      - name: accepted_consequence
+        type: Optional<String>
+        summary: The consequence that decision accepted.
     relations:
       - {name: organization, kind: references, target: org.organization.Organization, cardinality: one, via: organization_id}
+      - {name: noncompliance_decision, kind: references, target: org.decision.Decision, cardinality: one, via: noncompliance_decision}
     # UNMAPPED: what follows Met and Breached, and whether NotApplicable ends the obligation, is
     # not stated. Taken: a met obligation can be breached and a breached one met again; every
     # state but NotApplicable can become NotApplicable; NotApplicable is final. A met obligation
     # that falls due again stays Met until it is breached. Open question for the owner.
+    # UNMAPPED: what follows a decision not to comply is not stated either. Taken: it is taken
+    # from Applicable, Met or Breached; the organization may comply again (meet) or the
+    # obligation may stop applying (cease); it is not breached, because not complying is what
+    # was decided; it is not accepted a second time while it stands.
     lifecycle:
       initial: Applicable
       states:
         - {name: Applicable, summary: "Binds the organization; not yet recorded met or breached."}
         - {name: Met, summary: "Recorded as met."}
         - {name: Breached, summary: "Recorded as not met."}
+        - {name: NonComplianceAccepted, summary: "A decision chose not to comply and accepted the consequence."}
         - {name: NotApplicable, summary: "No longer binds the organization."}
       terminal: [NotApplicable]
       transitions:
-        - {name: meet, from: [Applicable, Breached], to: Met}
+        - {name: meet, from: [Applicable, Breached, NonComplianceAccepted], to: Met}
         - {name: breach, from: [Applicable, Met], to: Breached}
-        - {name: cease, from: [Applicable, Met, Breached], to: NotApplicable}
+        - {name: accept_noncompliance, from: [Applicable, Met, Breached], to: NonComplianceAccepted}
+        - {name: cease, from: [Applicable, Met, Breached, NonComplianceAccepted], to: NotApplicable}
 
   - name: org.obligation.Control
     naming:
@@ -87,6 +107,35 @@ entities:
       - {name: retired_at, type: Optional<Timestamp>}
     relations:
       - {name: obligation, kind: references, target: org.obligation.Obligation, cardinality: one, via: obligation_id}
+    lifecycle:
+      initial: Set
+      states:
+        - {name: Set, summary: "In use; evidence is recorded for it."}
+        - {name: Retired, summary: "No longer in use; takes no evidence."}
+      terminal: [Retired]
+      transitions:
+        - {name: retire, from: [Set], to: Retired}
+
+  # A control of an obligation names the obligation, which is required; a policy control is an
+  # entity of its own, so neither identifier is optional and each view filters on a field that
+  # is always there.
+  - name: org.obligation.PolicyControl
+    naming:
+      summary: >-
+        The policy or the process by which the organization meets one of its own policies, with
+        no law, contract or standard behind it, and how often it must show evidence. Evidence is
+        recorded as events; the policy control does not store it.
+    identity:
+      name: control_id
+      type: org.shared.PolicyControlId
+    fields:
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: means, type: org.obligation.Means}
+      - {name: evidence_every, type: Duration}
+      - {name: set_at, type: Timestamp}
+      - {name: retired_at, type: Optional<Timestamp>}
+    relations:
+      - {name: policy, kind: references, target: org.policy.Policy, cardinality: one, via: policy_id}
     lifecycle:
       initial: Set
       states:
@@ -127,6 +176,36 @@ errors:
     fields:
       - {name: state, type: org.obligation.Control.State}
 
+  - name: org.obligation.NonComplianceWithoutDecision
+    summary: >-
+      Not complying is recorded only under a decision that is on record and taken; this one is
+      not on record, or open, withdrawn or superseded. Nothing changed.
+    fields:
+      - {name: obligation_id, type: org.shared.ObligationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+
+  - name: org.obligation.PolicyNotFound
+    summary: No policy has this identity, and no control was set.
+    fields:
+      - {name: policy_id, type: org.shared.PolicyId}
+
+  - name: org.obligation.PolicyRetired
+    summary: The policy is retired, so it takes no control, and nothing was set.
+    fields:
+      - {name: policy_id, type: org.shared.PolicyId}
+
+  - name: org.obligation.PolicyControlNotFound
+    summary: No policy control has this identity, and nothing changed.
+    fields:
+      - {name: control_id, type: org.shared.PolicyControlId}
+
+  - name: org.obligation.PolicyControlStateConflict
+    summary: >-
+      The policy control is retired, so it takes no evidence and no second retirement; nothing
+      changed.
+    fields:
+      - {name: state, type: org.obligation.PolicyControl.State}
+
 events:
   - name: org.obligation.ObligationRegistered
     fields:
@@ -154,6 +233,14 @@ events:
       - {name: reason, type: String}
       - {name: at, type: Timestamp}
 
+  # The organization decided not to comply and accepted the consequence.
+  - name: org.obligation.NonComplianceAccepted
+    fields:
+      - {name: obligation_id, type: org.shared.ObligationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: consequence, type: String}
+      - {name: at, type: Timestamp}
+
   - name: org.obligation.ControlSet
     fields:
       - {name: control_id, type: org.shared.ControlId}
@@ -173,6 +260,28 @@ events:
     fields:
       - {name: control_id, type: org.shared.ControlId}
       - {name: obligation_id, type: org.shared.ObligationId}
+      - {name: reference, type: String}
+      - {name: at, type: Timestamp}
+
+  - name: org.obligation.PolicyControlSet
+    fields:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: means, type: org.obligation.Means}
+      - {name: evidence_every, type: Duration}
+      - {name: at, type: Timestamp}
+
+  - name: org.obligation.PolicyControlRetired
+    fields:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: at, type: Timestamp}
+
+  # One piece of evidence that a policy control worked. `reference` says where it is kept.
+  - name: org.obligation.PolicyEvidenceRecorded
+    fields:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: policy_id, type: org.shared.PolicyId}
       - {name: reference, type: String}
       - {name: at, type: Timestamp}
 
@@ -310,6 +419,64 @@ commands:
         payload:
           org.obligation.ObligationStateConflict: {state: {subject: state}}
 
+  # Default deny: not complying is recorded only under a decision that is on record and taken
+  # (decided or taken on default), and names it.
+  - name: org.obligation.AcceptNonCompliance
+    naming:
+      wire: accept-noncompliance
+      display: Record a decision not to comply and its accepted consequence
+    input:
+      - {name: obligation_id, type: org.shared.ObligationId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: consequence, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-obligation
+        unknown_instance: true
+        error: org.obligation.ObligationNotFound
+        payload:
+          org.obligation.ObligationNotFound: {obligation_id: input.obligation_id}
+      - name: no-such-decision
+        when_related: {via: input.decision_id, exists: false}
+        error: org.obligation.NonComplianceWithoutDecision
+        payload:
+          org.obligation.NonComplianceWithoutDecision:
+            obligation_id: input.obligation_id
+            decision_id: input.decision_id
+      - name: decision-not-taken
+        when_related:
+          via: input.decision_id
+          predicate:
+            state: {not_in: [Decided, TakenOnDefault]}
+        error: org.obligation.NonComplianceWithoutDecision
+        payload:
+          org.obligation.NonComplianceWithoutDecision:
+            obligation_id: input.obligation_id
+            decision_id: input.decision_id
+        summary: An open, withdrawn or superseded decision accepts nothing.
+      - name: accepted
+        moves: org.obligation.Obligation.accept_noncompliance
+        instance: obligation_id
+        sets:
+          noncompliance_decision: input.decision_id
+          accepted_consequence: input.consequence
+          changed_at: input.at
+        emits: [org.obligation.NonComplianceAccepted]
+        payload:
+          org.obligation.NonComplianceAccepted:
+            obligation_id: input.obligation_id
+            decision_id: input.decision_id
+            consequence: input.consequence
+            at: input.at
+        summary: >-
+          The organization knowingly does not comply, under the decision named, and accepts the
+          consequence. Its controls stay as they are.
+      - name: wrong-state
+        wrong_state: true
+        error: org.obligation.ObligationStateConflict
+        payload:
+          org.obligation.ObligationStateConflict: {state: {subject: state}}
+
   # A control is set only for an obligation that exists and still applies.
   - name: org.obligation.SetControl
     naming:
@@ -413,6 +580,110 @@ commands:
             at: input.at
         summary: The evidence is on record as an event.
 
+  # A policy control is set only for a policy that exists and is not retired. A draft takes one,
+  # so the control can be in place when the policy is adopted.
+  - name: org.obligation.SetPolicyControl
+    naming:
+      wire: set-policy-control
+      display: Set a control for a policy of the organization
+    input:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: means, type: org.obligation.Means}
+      - {name: evidence_every, type: Duration}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-policy
+        when_related: {via: input.policy_id, exists: false}
+        error: org.obligation.PolicyNotFound
+        payload:
+          org.obligation.PolicyNotFound: {policy_id: input.policy_id}
+      - name: policy-retired
+        when_related: {via: input.policy_id, predicate: state == Retired}
+        error: org.obligation.PolicyRetired
+        payload:
+          org.obligation.PolicyRetired: {policy_id: input.policy_id}
+      - name: set
+        creates: org.obligation.PolicyControl
+        instance: control_id
+        sets:
+          policy_id: input.policy_id
+          means: input.means
+          evidence_every: input.evidence_every
+          set_at: input.at
+        emits: [org.obligation.PolicyControlSet]
+        payload:
+          org.obligation.PolicyControlSet:
+            control_id: input.control_id
+            policy_id: input.policy_id
+            means: input.means
+            evidence_every: input.evidence_every
+            at: input.at
+        summary: The control is in use for the policy.
+
+  - name: org.obligation.RetirePolicyControl
+    naming:
+      wire: retire-policy-control
+      display: Retire a control of a policy
+    input:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-control
+        unknown_instance: true
+        error: org.obligation.PolicyControlNotFound
+        payload:
+          org.obligation.PolicyControlNotFound: {control_id: input.control_id}
+      - name: retired
+        moves: org.obligation.PolicyControl.retire
+        instance: control_id
+        sets:
+          retired_at: input.at
+        emits: [org.obligation.PolicyControlRetired]
+        payload:
+          org.obligation.PolicyControlRetired:
+            control_id: input.control_id
+            policy_id: {subject: policy_id}
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.obligation.PolicyControlStateConflict
+        payload:
+          org.obligation.PolicyControlStateConflict: {state: {subject: state}}
+
+  # Evidence is an event only: the policy control row does not change.
+  - name: org.obligation.RecordPolicyEvidence
+    naming:
+      wire: record-policy-evidence
+      display: Record evidence for a control of a policy
+    input:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: reference, type: String}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-control
+        unknown_instance: true
+        error: org.obligation.PolicyControlNotFound
+        payload:
+          org.obligation.PolicyControlNotFound: {control_id: input.control_id}
+      - name: retired
+        when_subject:
+          predicate: state == Retired
+        error: org.obligation.PolicyControlStateConflict
+        payload:
+          org.obligation.PolicyControlStateConflict: {state: {subject: state}}
+      - name: recorded
+        updates: org.obligation.PolicyControl
+        instance: control_id
+        emits: [org.obligation.PolicyEvidenceRecorded]
+        payload:
+          org.obligation.PolicyEvidenceRecorded:
+            control_id: input.control_id
+            policy_id: {subject: policy_id}
+            reference: input.reference
+            at: input.at
+        summary: The evidence is on record as an event.
+
 views:
   - name: org.obligation.Obligations
     source: org.obligation.Obligation
@@ -425,6 +696,8 @@ views:
       - {name: due_every, type: Optional<Duration>}
       - {name: registered_at, type: Timestamp}
       - {name: changed_at, type: Optional<Timestamp>}
+      - {name: noncompliance_decision, type: Optional<org.shared.DecisionId>}
+      - {name: accepted_consequence, type: Optional<String>}
       - {name: state, type: org.obligation.Obligation.State}
     naming:
       wire: obligations
@@ -464,3 +737,38 @@ views:
     naming:
       wire: controls-of-obligation
       display: Controls in use for an obligation
+
+  - name: org.obligation.PolicyControls
+    source: org.obligation.PolicyControl
+    consistency: read_your_writes
+    fields:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: means, type: org.obligation.Means}
+      - {name: evidence_every, type: Duration}
+      - {name: set_at, type: Timestamp}
+      - {name: retired_at, type: Optional<Timestamp>}
+      - {name: state, type: org.obligation.PolicyControl.State}
+    naming:
+      wire: policy-controls
+      display: Controls of policies
+
+  # The controls in use for one policy of the organization. No row: the policy has no control.
+  - name: org.obligation.ControlsOfPolicy
+    source: org.obligation.PolicyControl
+    consistency: read_your_writes
+    params:
+      - {name: policy_id, type: org.shared.PolicyId}
+    filter:
+      all:
+        - policy_id == param.policy_id
+        - state == Set
+    fields:
+      - {name: control_id, type: org.shared.PolicyControlId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: means, type: org.obligation.Means}
+      - {name: evidence_every, type: Duration}
+      - {name: set_at, type: Timestamp}
+    naming:
+      wire: controls-of-policy
+      display: Controls in use for a policy

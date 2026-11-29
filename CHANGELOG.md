@@ -53,6 +53,25 @@
   with a service-held position that answers to nobody. `org.position` holds `held_by` (on
   `EstablishPosition`, `PositionEstablished` and its views; none reads as Human) and changes it
   with `SetHeldBy` (event `HeldBySet`).
+- `org.relationship`: an assessment of a relationship, `org.relationship.Health` (healthy, at
+  risk, unhappy) with its evidence (`AssessRelationship`, event `RelationshipAssessed`). The row
+  keeps the latest (`health`, `health_evidence`, `assessed_at`, also in the `Relationships`
+  view), which the view `LatestAssessment` shows for one relationship; an ended relationship is
+  refused (`RelationshipAlreadyEnded`).
+- `org.obligation`: a state `NonComplianceAccepted`, an obligation the organization decided not
+  to comply with, accepting the consequence (`AcceptNonCompliance`, event
+  `NonComplianceAccepted`, fields `noncompliance_decision` and `accepted_consequence`, also in
+  the `Obligations` view). It is refused without a decision on record and taken
+  (`NonComplianceWithoutDecision`); from it the obligation is met again or stops applying. Six
+  synthesized scenarios through the accepting branch join the known failures under the existing
+  root (`ESS-CF-OUTCOME` beside `ESS-SYNTH-008`: the arranged decision is never decided); the
+  hand-written scenario `cafe-noncompliance-accepted` reaches each of their outcomes.
+- `org.obligation`: a policy control meets one of the organization's own policies, with no
+  obligation behind it (`org.obligation.PolicyControl`, identifier
+  `org.shared.PolicyControlId`; `SetPolicyControl`, `RecordPolicyEvidence`,
+  `RetirePolicyControl`; events `PolicyControlSet`, `PolicyEvidenceRecorded`,
+  `PolicyControlRetired`; views `PolicyControls` and `ControlsOfPolicy`). An unknown or retired
+  policy takes none (`PolicyNotFound`, `PolicyRetired`).
 
 ## [0.4.0] - 2026-11-29
 

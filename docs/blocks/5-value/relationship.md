@@ -2,8 +2,8 @@
 title: "org.relationship"
 sidebar_label: "org.relationship"
 slug: "/blocks/5-value/relationship"
-description: "A party outside the organization and the tie to it: customer, supplier, partner, regulator, funder or beneficiary. A relationship starts as a prospect, becomes active, may be suspended and ends. An engagement says which offering the party takes or supplies; it is opened only on an active relationship. Who answers for a relationship is a row of `org.responsibility`."
-lede: "A party outside the organization and the tie to it: customer, supplier, partner, regulator, funder or beneficiary. A relationship starts as a prospect, becomes active, may be suspended and ends. An engagement says which offering the party takes or supplies; it is opened only on an active relationship. Who answers for a relationship is a row of `org.responsibility`."
+description: "A party outside the organization and the tie to it: customer, supplier, partner, regulator, funder or beneficiary. A relationship starts as a prospect, becomes active, may be suspended and ends. An engagement says which offering the party takes or supplies; it is opened only on an active relationship. A relationship is assessed (healthy, at risk, unhappy) with evidence; the row keeps the latest assessment. Who answers for a relationship is a row of `org.responsibility`."
+lede: "A party outside the organization and the tie to it: customer, supplier, partner, regulator, funder or beneficiary. A relationship starts as a prospect, becomes active, may be suspended and ends. An engagement says which offering the party takes or supplies; it is opened only on an active relationship. A relationship is assessed (healthy, at risk, unhappy) with evidence; the row keeps the latest assessment. Who answers for a relationship is a row of `org.responsibility`."
 source: "blocks/5-value/relationship.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/5-value/relationship.yaml"
 mdx:
@@ -23,6 +23,7 @@ mdx:
 ## Types
 
 - `org.relationship.Tie` — What the party is to the organization. A customer or a beneficiary takes an offering, a supplier supplies one; the block stores the tie and does not derive a direction from it.
+- `org.relationship.Health` — How the relationship stands when it is assessed: healthy, at risk of being lost, or the party is unhappy with it.
 
 ## Commands
 
@@ -31,6 +32,7 @@ mdx:
 - `org.relationship.SuspendRelationship`
 - `org.relationship.ResumeRelationship`
 - `org.relationship.EndRelationship`
+- `org.relationship.AssessRelationship` — Records how the relationship stands (healthy, at risk, unhappy) and the evidence for it. Each assessment is an event; the latest one replaces the one before on the row. A prospect, an active and a suspended relationship are assessed; an ended one is not.
 - `org.relationship.OpenEngagement`
 - `org.relationship.CloseEngagement`
 - `org.relationship.ScopeAssignment` — The member holds the position for this relationship alone, as a seller does for one customer. The assignment must be on record and the relationship not ended.
@@ -45,6 +47,7 @@ mdx:
 - `org.relationship.RelationshipSuspended`
 - `org.relationship.RelationshipResumed`
 - `org.relationship.RelationshipEnded`
+- `org.relationship.RelationshipAssessed`
 - `org.relationship.EngagementOpened`
 - `org.relationship.EngagementClosed`
 - `org.relationship.AssignmentScoped`
@@ -55,6 +58,7 @@ mdx:
 ## Views
 
 - `org.relationship.Relationships`
+- `org.relationship.LatestAssessment`
 - `org.relationship.Engagements`
 - `org.relationship.EngagementsOfOffering`
 - `org.relationship.Scopes`

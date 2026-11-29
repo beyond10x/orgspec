@@ -2,8 +2,8 @@
 title: "org.obligation"
 sidebar_label: "org.obligation"
 slug: "/blocks/10-control/obligation"
-description: "A duty the organization has from outside itself (a law, a contract, a standard) and the controls that meet it. An obligation applies, is met or is breached, and may stop applying. A control is the policy or the process by which the organization meets the obligation, with how often it must show evidence. Who answers for an obligation is a row of the responsibility block, not a field here."
-lede: "A duty the organization has from outside itself (a law, a contract, a standard) and the controls that meet it. An obligation applies, is met or is breached, and may stop applying. A control is the policy or the process by which the organization meets the obligation, with how often it must show evidence. Who answers for an obligation is a row of the responsibility block, not a field here."
+description: "A duty the organization has from outside itself (a law, a contract, a standard) and the controls that meet it. An obligation applies, is met or is breached, may be knowingly not complied with under a decision that accepts the consequence, and may stop applying. A control is the policy or the process by which the organization meets the obligation, with how often it must show evidence. A policy control meets one of the organization's own policies the same way, with no obligation behind it. Who answers for an obligation is a row of the responsibility block, not a field here."
+lede: "A duty the organization has from outside itself (a law, a contract, a standard) and the controls that meet it. An obligation applies, is met or is breached, may be knowingly not complied with under a decision that accepts the consequence, and may stop applying. A control is the policy or the process by which the organization meets the obligation, with how often it must show evidence. A policy control meets one of the organization's own policies the same way, with no obligation behind it. Who answers for an obligation is a row of the responsibility block, not a field here."
 source: "blocks/10-control/obligation.yaml"
 source_url: "https://github.com/beyond10x/orgspec/blob/main/blocks/10-control/obligation.yaml"
 mdx:
@@ -16,13 +16,14 @@ mdx:
 
 ## Entities
 
-- `org.obligation.Obligation` — One duty from outside. Applicable from the day it is registered; then met or breached, any number of times; NotApplicable once it no longer binds the organization.
+- `org.obligation.Obligation` — One duty from outside. Applicable from the day it is registered; then met or breached, any number of times; NonComplianceAccepted when a decision chose not to comply and accepted the consequence; NotApplicable once it no longer binds the organization.
 - `org.obligation.Control` — The policy or the process by which the organization meets one obligation, and how often it must show evidence. Evidence is recorded as events; the control does not store it.
+- `org.obligation.PolicyControl` — The policy or the process by which the organization meets one of its own policies, with no law, contract or standard behind it, and how often it must show evidence. Evidence is recorded as events; the policy control does not store it.
 
 ## Types
 
 - `org.obligation.Source` — Where the obligation comes from: a relationship of the organization (a regulator, a customer, a funder), or a source named in words (a law, a standard).
-- `org.obligation.Means` — What a control consists of; a policy in force or a process that is followed.
+- `org.obligation.Means` — What a control or a policy control consists of; a policy in force or a process that is followed.
 
 ## Commands
 
@@ -30,9 +31,13 @@ mdx:
 - `org.obligation.RecordObligationMet`
 - `org.obligation.RecordObligationBreached`
 - `org.obligation.DeclareObligationNotApplicable`
+- `org.obligation.AcceptNonCompliance`
 - `org.obligation.SetControl`
 - `org.obligation.RetireControl`
 - `org.obligation.RecordEvidence`
+- `org.obligation.SetPolicyControl`
+- `org.obligation.RetirePolicyControl`
+- `org.obligation.RecordPolicyEvidence`
 
 ## Events
 
@@ -40,15 +45,21 @@ mdx:
 - `org.obligation.ObligationMet`
 - `org.obligation.ObligationBreached`
 - `org.obligation.ObligationCeased`
+- `org.obligation.NonComplianceAccepted`
 - `org.obligation.ControlSet`
 - `org.obligation.ControlRetired`
 - `org.obligation.EvidenceRecorded`
+- `org.obligation.PolicyControlSet`
+- `org.obligation.PolicyControlRetired`
+- `org.obligation.PolicyEvidenceRecorded`
 
 ## Views
 
 - `org.obligation.Obligations`
 - `org.obligation.Controls`
 - `org.obligation.ControlsOfObligation`
+- `org.obligation.PolicyControls`
+- `org.obligation.ControlsOfPolicy`
 
 ## Errors
 
@@ -58,6 +69,11 @@ mdx:
 - `org.obligation.ObligationNotApplicable` — The obligation no longer applies, so it takes no control, and nothing was set.
 - `org.obligation.ControlNotFound` — No control has this identity, and nothing changed.
 - `org.obligation.ControlStateConflict` — The control is retired, so it takes no evidence and no second retirement; nothing changed.
+- `org.obligation.NonComplianceWithoutDecision` — Not complying is recorded only under a decision that is on record and taken; this one is not on record, or open, withdrawn or superseded. Nothing changed.
+- `org.obligation.PolicyNotFound` — No policy has this identity, and no control was set.
+- `org.obligation.PolicyRetired` — The policy is retired, so it takes no control, and nothing was set.
+- `org.obligation.PolicyControlNotFound` — No policy control has this identity, and nothing changed.
+- `org.obligation.PolicyControlStateConflict` — The policy control is retired, so it takes no evidence and no second retirement; nothing changed.
 
 ## KPIs
 

@@ -79,6 +79,7 @@ types:
   - {name: org.shared.RiskId, kind: newtype, of: Uuid}
   - {name: org.shared.ObligationId, kind: newtype, of: Uuid}
   - {name: org.shared.ControlId, kind: newtype, of: Uuid}
+  - {name: org.shared.PolicyControlId, kind: newtype, of: Uuid}
 
   # 11 composition
   - {name: org.shared.TypeId, kind: newtype, of: Uuid}
