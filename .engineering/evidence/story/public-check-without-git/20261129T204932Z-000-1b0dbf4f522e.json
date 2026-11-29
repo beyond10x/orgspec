@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T20:49:32Z",
+  "actor": "human:operator",
+  "artifact": "story:public-check-without-git",
+  "kind": "story",
+  "revision": 3,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on feat/batch8 b0668e2: 39 s, 179 tests, 6 script tests; task docs exit 0 on build-1d and this host"
+  }
+}

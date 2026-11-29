@@ -2,12 +2,13 @@
 format: aep.planning-md/3
 id: story:docs-wasm-bindgen-pinned
 kind: story
-status: active
+status: implemented
 title: task docs installs and uses the pinned wasm-bindgen CLI
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T20:39:59Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T20:39:59Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T20:49:32Z", actor: "human:operator", revision: 4, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
