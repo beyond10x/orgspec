@@ -1,0 +1,7 @@
+format: orgspec-assignments/1
+organization: printer
+origin: invented
+assignments:
+  - { position: lead, holder: h1, scope: school }
+  - { position: desk, holder: h2 }
+  - { position: desk, holder: h3, scope: walk_in }

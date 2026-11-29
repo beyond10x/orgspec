@@ -17,8 +17,9 @@ mdx:
 ## Entities
 
 - `org.decision.DecisionClass` — A kind of decision the organization takes again and again: spend, hire, price, release. `reversible` says whether a decision of this class can be undone at a cost the organization accepts; only a reversible class lets a decision name a default option. Declared until retired.
-- `org.decision.DecisionRight` — One class of decisions, in one unit's scope, belongs to one decider in one mode. The decider is a position or a body, never a party, so the right survives a change of holder. `consulted` and `informed` are the positions asked before and told after. Proposed until it enters force, InForce until revoked.
-- `org.decision.Decision` — One question and its answer. Open until it is decided, taken on its default or withdrawn. Decided and TakenOnDefault are the two ways a decision is taken; a taken decision keeps every field for good and becomes Superseded when a decision that names it is taken.
+- `org.decision.DecisionRight` — One class of decisions, in one unit's scope, belongs to one decider in one mode. The decider is a position or a body, never a party, so the right survives a change of holder. `consulted` and `informed` are the positions asked before and told after. `approver` is the position that signs off each decision taken under the right; a right without one asks for no sign-off. Proposed until it enters force, InForce until revoked.
+- `org.decision.Decision` — One question and its answer. Open until it is decided, taken on its default or withdrawn. Decided and TakenOnDefault are the two ways a decision is taken; a taken decision keeps every field for good and becomes Superseded when a decision that names it is taken. A taken decision under a right with an approver waits for its sign-off, a SignOff of its own.
+- `org.decision.SignOff` — The approval a taken decision waits for. `approver` is the position its right names; only that position approves or declines it. Pending until it is approved or declined. The decision itself stays as it was taken: a declined decision is superseded by a new one, as any taken decision is.
 
 ## Types
 
@@ -29,7 +30,7 @@ mdx:
 
 - `org.decision.DeclareDecisionClass`
 - `org.decision.RetireDecisionClass`
-- `org.decision.ProposeDecisionRight` — Writes down that one class in one scope belongs to one decider. `class_reversible` repeats the class's `reversible`; the right keeps it, and a value that differs from the class is refused.
+- `org.decision.ProposeDecisionRight` — Writes down that one class in one scope belongs to one decider. `class_reversible` repeats the class's `reversible`; the right keeps it, and a value that differs from the class is refused. `approver`, when given, is the position that signs off each decision taken under the right.
 - `org.decision.EnactDecisionRight` — From now on decisions of the class in the scope are taken under this right.
 - `org.decision.RevokeDecisionRight` — The right ends. Decisions already taken under it stand; an open decision under it can no longer be decided or taken on default, only withdrawn.
 - `org.decision.OpenDecision` — Puts one question with its options under one right. Default deny: the right must be on record and in force. A default option needs a reversible class and a due instant. A decision that replaces a taken one is opened with OpenSupersedingDecision.
@@ -37,6 +38,9 @@ mdx:
 - `org.decision.DecideDecision` — The decider chooses one of the options. The right must still be in force, and when it belongs to a position, that position is the one that decides. The decision it supersedes, if any, becomes Superseded in the same step.
 - `org.decision.TakeDecisionOnDefault` — Nobody decided by the due instant, so the default option stands. The right must still be in force. No position is recorded as the decider.
 - `org.decision.WithdrawDecision` — Drops an open question without an answer. It needs no right, because nothing is decided.
+- `org.decision.RequestSignOff` — A taken decision under a right that names an approver waits for that approver. The decision must be on record and taken (Decided or TakenOnDefault).
+- `org.decision.ApproveDecision` — The approver the decision's right names signs the taken decision off.
+- `org.decision.DeclineDecision` — The approver refuses the sign-off. The decision stays as it was taken; a new decision that supersedes it answers the question again.
 
 ## Events
 
@@ -50,12 +54,17 @@ mdx:
 - `org.decision.DecisionTaken`
 - `org.decision.DecisionTakenOnDefault`
 - `org.decision.DecisionWithdrawn`
+- `org.decision.SignOffRequested`
+- `org.decision.DecisionApproved`
+- `org.decision.DecisionDeclined`
 
 ## Views
 
 - `org.decision.DecisionClasses`
 - `org.decision.DecisionRights`
 - `org.decision.Decisions`
+- `org.decision.SignOffs`
+- `org.decision.SignOffsAwaiting`
 
 ## Errors
 
@@ -80,6 +89,12 @@ mdx:
 - `org.decision.SupersededDecisionNotTaken` — Only a taken decision is superseded. The named one is open, withdrawn or already superseded.
 - `org.decision.DecisionNotFound` — No decision of this identity is on record, and nothing changed.
 - `org.decision.DecisionStateConflict` — The decision is not Open. A taken decision is never edited: open a new decision that supersedes it.
+- `org.decision.DecisionNotTaken` — A sign-off is asked of a taken decision, and this one is open, withdrawn or superseded. Nothing was recorded.
+- `org.decision.NoApprover` — The decision's right names no approver, so it waits for no sign-off. Nothing was recorded.
+- `org.decision.SignOffExists` — A sign-off of this identity exists, and nothing was asked.
+- `org.decision.SignOffNotFound` — No sign-off of this identity was asked, and nothing changed.
+- `org.decision.NotTheApprover` — The position that tried to sign the decision off is not the approver its right names. Nothing changed.
+- `org.decision.SignOffStateConflict` — The sign-off was already approved or declined, and nothing changed.
 
 ## KPIs
 

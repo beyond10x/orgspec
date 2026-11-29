@@ -295,15 +295,15 @@ fn check_link(m: &Model, link: &Link, carried: &BTreeSet<&str>, out: &mut Out) {
             );
         }
     }
-    for (key, block) in [
-        ("scope", "unit"),
-        ("class", "decision_class"),
-        ("via", "channel"),
+    for (key, allowed) in [
+        ("scope", &["unit", "relationship"][..]),
+        ("class", &["decision_class"][..]),
+        ("via", &["channel"][..]),
     ] {
         if let Some(target) = link.text(key)
-            && !m.is(&target, block)
+            && !names_part(m, &target, allowed)
         {
-            let message = format!("`{key}` names `{target}`, which is no {block} part");
+            let message = format!("`{key}` names `{target}`, which is no {}", wanted(allowed));
             out.add("unknown_reference", &name, message);
         }
     }
@@ -595,5 +595,22 @@ fn assigned(m: &Model, out: &mut Out) {
             None => "an assignment names it and it is no part".to_string(),
         };
         out.add("unknown_assignment", position, message);
+    }
+    let scoped: BTreeSet<(&str, &str)> = assignments
+        .entries
+        .iter()
+        .filter_map(|a| Some((a.scope.as_deref()?, a.position.as_str())))
+        .collect();
+    for (scope, position) in scoped {
+        let message = match m.part(scope).and_then(|p| p.block()) {
+            Some("relationship") => continue,
+            Some(block) => format!(
+                "an assignment of `{position}` names it as its scope and it is a `{block}`, not a relationship"
+            ),
+            None => {
+                format!("an assignment of `{position}` names it as its scope and it is no part")
+            }
+        };
+        out.add("unknown_assignment", scope, message);
     }
 }

@@ -126,14 +126,20 @@ Each line: the block and what it is from first principles.
 - `membership`: a party belongs to an organization on a basis (employed, contracted, volunteer,
   owner, operated agent, seconded). Invited, active, suspended, ended.
 - `assignment`: a member holds a position, with a share of its time and a period. An agent's
-  assignment names the position that answers for it.
+  assignment names the position that answers for it. A rotation passes one position among a
+  pool of members, one period each, in the order the pool lists them; each change of holder is
+  a handover that the next holder, and only that member, acknowledges. The handovers not yet
+  acknowledged are a view (`UnacknowledgedHandovers`).
 - `competence`: a skill, the level a party has it at, and the level a role requires.
 
 ### 4 authority
 
 - `decision`: a class of decisions (spend, hire, price, release), the right to take it (who,
   in which unit's scope, in which mode: sole, advice, consent, majority, unanimous), and the
-  record of a decision taken: the options, the one chosen, who decided, what it supersedes.
+  record of a decision taken: the options, the one chosen, who decided, what it supersedes. A
+  right may name an approver: a decision taken under it waits for a sign-off (pending, approved
+  or declined), and an approval or a refusal by any other position is refused
+  (`NotTheApprover`).
 - `delegation`: a position passes a decision class to another position, with a limit and an
   end. A delegation never exceeds what the delegating position holds.
 - `policy`: a statement that binds a scope: a rule, a principle or a standard. Adopted by a
@@ -151,6 +157,9 @@ Each line: the block and what it is from first principles.
   product, a service, a programme.
 - `relationship`: a party outside the organization and the kind of tie: customer, supplier,
   partner, regulator, funder, beneficiary. An engagement says which offering the party takes.
+  A scope limits one assignment, one decision right or one policy to one relationship: a seller
+  for one customer, a price right for one customer, payment terms for one supplier. The three
+  lie in lower layers, so the relationship holds the scope.
 
 ### 6 direction
 
@@ -369,7 +378,8 @@ border: [lead]
 - What a link carries: `reports_to`, `answers_to`, `accountable`, `responsible`, `consulted`,
   `informed`, `decides`, `delegates`, `settles`, `demand`, `serves`, `hands_off`, `escalates`,
   `funds`, and the links the design's type adds.
-- Other fields of a link: `scope` (the unit a decision right is limited to), `class` (the
+- Other fields of a link: `scope` (the unit or the relationship part a decision right is
+  limited to), `class` (the
   decision class a delegation passes), `limit` (an amount), `mode` (`sole`, `advice`, `consent`,
   `majority`, `unanimous`), `after` (a duration) and `via` (the channel part it runs through).
 - `reports_to` ends at a position or at a unit: a lead reports to a board.
@@ -391,7 +401,7 @@ brackets is a reference to another part of that block.
 - `role`: `purpose`, `expects`
 - `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`
 - `decision_class`: `reversible`, `impact` (low, medium, high, critical)
-- `policy`: `category` (rule, principle, standard), `scope` [organization, unit]
+- `policy`: `category` (rule, principle, standard), `scope` [organization, unit, relationship]
 - `offering`: `audience` (internal, external)
 - `relationship`: `tie` (customer, supplier, partner, regulator, funder, beneficiary)
 - `goal`: `by`, `parent` [goal], `measure`
@@ -452,7 +462,8 @@ Structural rules of every design, whatever its type:
   names the part. An organization part is exempt, and so is a forum that convenes a part: it is
   reached through what it convenes, whether or not it settles a class.
 - `unknown_assignment`: with an assignments document (`orgspec check --assignments`), an
-  assignment names no position part. See `design/organization-types.md` § "Assignments".
+  assignment names no position part, or its `scope` names no relationship part. See
+  `design/organization-types.md` § "Assignments".
 - `unknown_exception`: an exception names no rule of the design's types (a structural rule is
   none), or its `subject` names no part, no link and not the organization. See
   `design/organization-types.md` § "Exceptions".
@@ -593,12 +604,16 @@ file, with the code ESS printed and what was taken instead.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
   So a unit under a parent of another organization, a position whose role and unit belong to
   two organizations, and a change between revisions of two designs are not refused.
+- An entity keyed by the identifier of another entity is read through that identifier by no
+  command (`ESS-COMMAND-004`): a sign-off of a decision has an identity of its own, and that a
+  decision has at most one sign-off is not held.
 - A view filters on no union and on no optional parameter (`ESS-VIEW-002`, `ESS-SYNTH-005`), and
   a filter on an optional field is not answered while a row leaves it absent (`ESS-CF-TARGET`):
   the views publish such a field and the reader filters.
 - No element of a list at a stored index, no time plus duration, no order on durations
   (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level, the cadence of a forum and
-  the review interval of a grant are stored and not held.
+  the review interval of a grant are stored and not held, and neither are the length of a turn
+  of a rotation and which member of its pool is next.
 - Some rules validate and get no synthesized scenario (`ESS-SYNTH-001`, `-003`, `-004`, `-008`):
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under

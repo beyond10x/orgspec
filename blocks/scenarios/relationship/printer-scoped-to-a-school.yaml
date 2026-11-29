@@ -1,0 +1,264 @@
+# An invented print shop delivers to a school. One seller's assignment, the right to decide the
+# school's prices and a policy on the school's payment terms are each scoped to that one
+# relationship. A scope names something on record: an unknown assignment and an unknown
+# relationship are refused. A lifted scope refuses a second lift. An ended relationship takes no
+# new scope.
+#
+#   0b01 party print shop, 0b02 organization, 0b03 unit `sales`, 0b04 party school,
+#   0b05 relationship, 0b06 party seller, 0b07 membership, 0b08 assignment, 0b09 decision
+#   class `prices`, 0b0a decision right, 0b0b policy, 0b11 position account lead,
+#   0b21 to 0b25 scopes, 0b99 an identifier nobody recorded
+type: ess-scenario/7
+domain: org.relationship
+scenario: printer-scoped-to-a-school
+summary: An assignment, a decision right and a policy are scoped to one relationship; an unknown subject or relationship and an ended relationship are refused; a lifted scope refuses a second lift.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000b01
+      kind: Organization
+      name: print shop
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      party_id: 00000000-0000-4000-8000-000000000b01
+      name: print shop
+      purpose: Prints for the people and schools of a town.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000b03
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      name: sales
+      nature: Line
+      basis: Market
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000b04
+      kind: Organization
+      name: school
+      at: 2026-11-27T09:00:03Z
+    outcome: registered
+  - at: 2026-11-27T09:00:04Z
+    command: org.relationship.OpenRelationship
+    input:
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      counterparty: 00000000-0000-4000-8000-000000000b04
+      tie: Customer
+      at: 2026-11-27T09:00:04Z
+    outcome: opened
+  - at: 2026-11-27T09:00:05Z
+    command: org.relationship.ActivateRelationship
+    input: {relationship_id: 00000000-0000-4000-8000-000000000b05, at: 2026-11-27T09:00:05Z}
+    outcome: activated
+  - at: 2026-11-27T09:00:06Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000b06
+      kind: Human
+      name: seller
+      at: 2026-11-27T09:00:06Z
+    outcome: registered
+  - at: 2026-11-27T09:00:07Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000b07
+      party_id: 00000000-0000-4000-8000-000000000b06
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      basis: Employed
+      at: 2026-11-27T09:00:07Z
+    outcome: invited
+  - at: 2026-11-27T09:00:08Z
+    command: org.assignment.ProposeAssignment
+    input:
+      assignment_id: 00000000-0000-4000-8000-000000000b08
+      membership_id: 00000000-0000-4000-8000-000000000b07
+      position_id: 00000000-0000-4000-8000-000000000b11
+      share: {per_mille: 500}
+      acting: false
+      holder_kind: Human
+      at: 2026-11-27T09:00:08Z
+    outcome: proposed
+  - at: 2026-11-27T09:00:09Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000b09
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      name: prices
+      reversible: true
+      at: 2026-11-27T09:00:09Z
+    outcome: declared
+  - at: 2026-11-27T09:00:10Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000b0a
+      class_id: 00000000-0000-4000-8000-000000000b09
+      scope: 00000000-0000-4000-8000-000000000b03
+      decider: {position: 00000000-0000-4000-8000-000000000b11}
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: []
+      at: 2026-11-27T09:00:10Z
+    outcome: proposed
+  - at: 2026-11-27T09:00:11Z
+    command: org.policy.DraftPolicy
+    input:
+      policy_id: 00000000-0000-4000-8000-000000000b0b
+      organization_id: 00000000-0000-4000-8000-000000000b02
+      scope: 00000000-0000-4000-8000-000000000b03
+      category: Rule
+      title: Payment terms
+      statement: The school pays within sixty days of an invoice.
+      at: 2026-11-27T09:00:11Z
+    outcome: drafted
+
+  # the three subjects, each scoped to the school
+  - at: 2026-11-27T09:01:00Z
+    command: org.relationship.ScopeAssignment
+    input:
+      scope_id: 00000000-0000-4000-8000-000000000b21
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      assignment_id: 00000000-0000-4000-8000-000000000b08
+      at: 2026-11-27T09:01:00Z
+    outcome: scoped
+    events:
+      - event: org.relationship.AssignmentScoped
+        payload:
+          scope_id: 00000000-0000-4000-8000-000000000b21
+          relationship_id: 00000000-0000-4000-8000-000000000b05
+          assignment_id: 00000000-0000-4000-8000-000000000b08
+          at: 2026-11-27T09:01:00Z
+  - at: 2026-11-27T09:01:01Z
+    command: org.relationship.ScopeDecisionRight
+    input:
+      scope_id: 00000000-0000-4000-8000-000000000b22
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      right_id: 00000000-0000-4000-8000-000000000b0a
+      at: 2026-11-27T09:01:01Z
+    outcome: scoped
+    events:
+      - event: org.relationship.DecisionRightScoped
+        payload:
+          scope_id: 00000000-0000-4000-8000-000000000b22
+          relationship_id: 00000000-0000-4000-8000-000000000b05
+          right_id: 00000000-0000-4000-8000-000000000b0a
+          at: 2026-11-27T09:01:01Z
+  - at: 2026-11-27T09:01:02Z
+    command: org.relationship.ScopePolicy
+    input:
+      scope_id: 00000000-0000-4000-8000-000000000b23
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      policy_id: 00000000-0000-4000-8000-000000000b0b
+      at: 2026-11-27T09:01:02Z
+    outcome: scoped
+    events:
+      - event: org.relationship.PolicyScoped
+        payload:
+          scope_id: 00000000-0000-4000-8000-000000000b23
+          relationship_id: 00000000-0000-4000-8000-000000000b05
+          policy_id: 00000000-0000-4000-8000-000000000b0b
+          at: 2026-11-27T09:01:02Z
+
+  # default deny: the subject and the relationship are on record
+  - at: 2026-11-27T09:02:00Z
+    command: org.relationship.ScopeAssignment
+    input:
+      scope_id: 00000000-0000-4000-8000-000000000b24
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      assignment_id: 00000000-0000-4000-8000-000000000b99
+      at: 2026-11-27T09:02:00Z
+    outcome: unknown-assignment
+    error:
+      name: org.relationship.UnknownAssignment
+      fields: {assignment_id: 00000000-0000-4000-8000-000000000b99}
+    no_events: [org.relationship.AssignmentScoped]
+  - at: 2026-11-27T09:02:01Z
+    command: org.relationship.ScopePolicy
+    input:
+      scope_id: 00000000-0000-4000-8000-000000000b24
+      relationship_id: 00000000-0000-4000-8000-000000000b99
+      policy_id: 00000000-0000-4000-8000-000000000b0b
+      at: 2026-11-27T09:02:01Z
+    outcome: no-such-relationship
+    error:
+      name: org.relationship.NoSuchRelationship
+      fields: {relationship_id: 00000000-0000-4000-8000-000000000b99}
+    no_events: [org.relationship.PolicyScoped]
+
+  # a scope is lifted once
+  - at: 2026-11-27T09:03:00Z
+    command: org.relationship.LiftScope
+    input: {scope_id: 00000000-0000-4000-8000-000000000b23, at: 2026-11-27T09:03:00Z}
+    outcome: lifted
+    events:
+      - event: org.relationship.ScopeLifted
+        payload:
+          scope_id: 00000000-0000-4000-8000-000000000b23
+          relationship_id: 00000000-0000-4000-8000-000000000b05
+          at: 2026-11-27T09:03:00Z
+  - at: 2026-11-27T09:03:01Z
+    command: org.relationship.LiftScope
+    input: {scope_id: 00000000-0000-4000-8000-000000000b23, at: 2026-11-27T09:03:01Z}
+    outcome: wrong-state
+    error:
+      name: org.relationship.ScopeStateConflict
+      fields: {scope_id: 00000000-0000-4000-8000-000000000b23, state: Lifted}
+    no_events: [org.relationship.ScopeLifted]
+
+  # an ended relationship takes no new scope
+  - at: 2026-11-27T09:04:00Z
+    command: org.relationship.EndRelationship
+    input: {relationship_id: 00000000-0000-4000-8000-000000000b05, at: 2026-11-27T09:04:00Z}
+    outcome: ended
+  - at: 2026-11-27T09:04:01Z
+    command: org.relationship.ScopePolicy
+    input:
+      scope_id: 00000000-0000-4000-8000-000000000b25
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      policy_id: 00000000-0000-4000-8000-000000000b0b
+      at: 2026-11-27T09:04:01Z
+    outcome: relationship-ended
+    error:
+      name: org.relationship.RelationshipAlreadyEnded
+      fields: {relationship_id: 00000000-0000-4000-8000-000000000b05}
+    no_events: [org.relationship.PolicyScoped]
+
+assert:
+  - view: org.relationship.ScopesOfRelationship
+    params:
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+    counts:
+      at_least: 2
+      at_most: 2
+  - view: org.relationship.ScopesOfRelationship
+    params:
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+    contains:
+      scope_id: 00000000-0000-4000-8000-000000000b21
+      assignment_id: 00000000-0000-4000-8000-000000000b08
+  - view: org.relationship.ScopesOfRelationship
+    params:
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+    contains:
+      scope_id: 00000000-0000-4000-8000-000000000b22
+      right_id: 00000000-0000-4000-8000-000000000b0a
+  - view: org.relationship.Scopes
+    contains:
+      scope_id: 00000000-0000-4000-8000-000000000b23
+      relationship_id: 00000000-0000-4000-8000-000000000b05
+      policy_id: 00000000-0000-4000-8000-000000000b0b
+      lifted_at: 2026-11-27T09:03:00Z
+      state: Lifted

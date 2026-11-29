@@ -9,5 +9,6 @@ mod kpis;
 mod narrowing;
 mod refusals;
 mod rules;
+mod scope;
 mod simulate;
 mod structure;

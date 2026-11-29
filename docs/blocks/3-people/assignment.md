@@ -17,6 +17,8 @@ mdx:
 ## Entities
 
 - `org.assignment.Assignment` — One member in one position. Proposed until it starts, Active while the member holds the seat, Ended afterwards. `acting` marks a holder who stands in for the seat's regular holder. `answers_to` is the position that answers for this holder; an agent or a service always has one.
+- `org.assignment.Rotation` — One position held in turns by the members of a pool, each for one period, in the order the pool lists them: an on-call seat, a chair that passes around. Each change of holder is a handover the next holder acknowledges; the holder itself is an assignment, as for any seat. Active until ended.
+- `org.assignment.Handover` — One turn of a rotation passes from one member to the next. Pending until the next holder acknowledges it; a pending handover is a seat whose next holder has not said they hold it.
 
 ## Commands
 
@@ -25,6 +27,10 @@ mdx:
 - `org.assignment.ChangeShare`
 - `org.assignment.ChangeAccountablePosition` — Names another position that answers for this holder, as when the former one is closed. The command always names one: an answering position is replaced, never removed.
 - `org.assignment.EndAssignment`
+- `org.assignment.StartRotation` — The members of the pool take the position in turns, one period each, in the order the pool lists them.
+- `org.assignment.EndRotation`
+- `org.assignment.HandOver` — One member of the pool passes the seat to another member of the pool. The handover is Pending until the next holder acknowledges it.
+- `org.assignment.AcknowledgeHandover` — The next holder says they hold the seat now.
 
 ## Events
 
@@ -33,12 +39,19 @@ mdx:
 - `org.assignment.ShareChanged`
 - `org.assignment.AccountablePositionChanged`
 - `org.assignment.AssignmentEnded`
+- `org.assignment.RotationStarted`
+- `org.assignment.RotationEnded`
+- `org.assignment.HandedOver`
+- `org.assignment.HandoverAcknowledged`
 
 ## Views
 
 - `org.assignment.Assignments`
 - `org.assignment.HoldersOfPosition`
 - `org.assignment.AssignmentsOfMembership`
+- `org.assignment.Rotations`
+- `org.assignment.Handovers`
+- `org.assignment.UnacknowledgedHandovers`
 
 ## Errors
 
@@ -48,6 +61,16 @@ mdx:
 - `org.assignment.MembershipNotActive` — The membership is not Active, so its party is not a member who can hold a position now. Nothing changed.
 - `org.assignment.AssignmentNotFound` — No assignment of this identity is on record, and nothing changed.
 - `org.assignment.AssignmentStateConflict` — The assignment is not in a state this command acts from, and nothing changed.
+- `org.assignment.RotationExists` — A rotation of this identity exists, and nothing was started.
+- `org.assignment.PoolTooSmall` — A rotation passes a seat among at least two members, and the pool names fewer.
+- `org.assignment.RotationNotFound` — No rotation of this identity is on record, and nothing changed.
+- `org.assignment.RotationAlreadyEnded` — The rotation has ended, so its seat is handed over no more. Nothing changed.
+- `org.assignment.NotInPool` — The next holder is no member of the rotation's pool, and nothing was handed over.
+- `org.assignment.HandoverToSameMember` — A handover passes the seat to another member, and the command names one member twice.
+- `org.assignment.HandoverExists` — A handover of this identity exists, and nothing was handed over.
+- `org.assignment.HandoverNotFound` — No handover of this identity is on record, and nothing changed.
+- `org.assignment.NotTheNextHolder` — Only the member the seat was handed to acknowledges a handover. Nothing changed.
+- `org.assignment.HandoverStateConflict` — The handover was already acknowledged, and nothing changed.
 
 ## KPIs
 
