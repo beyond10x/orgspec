@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:change-accept-violations
 kind: story
-status: active
+status: implemented
 title: orgspec change orders moves over accepted violations
 summary: 'G41: --accept <violations file>; no step adds a violation beyond them.'
 tags:
@@ -10,10 +10,11 @@ tags:
 - gaps-2026-11-29b
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T16:31:20Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T16:31:20Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T16:44:39Z", actor: "human:operator", revision: 4, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 

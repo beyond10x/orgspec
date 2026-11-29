@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:simulation-reads-holders
 kind: story
-status: active
+status: implemented
 title: The simulation reads held_by and seats
 summary: 'G42: a behaviour profile per holder kind, so a human to agent move shows in the readings.'
 tags:
@@ -10,10 +10,11 @@ tags:
 - gaps-2026-11-29b
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 3
+revision: 4
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T16:31:20Z", actor: "human:operator", revision: 2}
 - {from: "proposed", to: "active", at: "2026-11-29T16:31:20Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T16:44:39Z", actor: "human:operator", revision: 4, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
