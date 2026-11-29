@@ -50,6 +50,7 @@ mdx:
 - `org.unit.UnitNotFormed` — The unit is disbanded, so it takes no change, and nothing changed.
 - `org.unit.OrganizationNotFound` — The organization named does not exist, and no unit was formed.
 - `org.unit.OrganizationDissolved` — The organization named is dissolved, and no unit was formed.
+- `org.unit.OrganizationSuspended` — The organization named is suspended, and no unit was formed until it resumes.
 - `org.unit.OwnParent` — A unit cannot be its own parent, and nothing changed.
 - `org.unit.ParentNotFound` — The parent unit named does not exist, and nothing changed.
 - `org.unit.ParentDisbanded` — The parent unit named is disbanded, and nothing changed.

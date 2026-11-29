@@ -46,6 +46,7 @@ mdx:
 - `org.role.RoleStateConflict` — The role is not in a state this command acts from, and nothing changed.
 - `org.role.OrganizationNotFound` — The organization named does not exist, and no role was drafted.
 - `org.role.OrganizationDissolved` — The organization named is dissolved, and no role was drafted.
+- `org.role.OrganizationSuspended` — The organization named is suspended, and no role was drafted until it resumes.
 
 ## KPIs
 

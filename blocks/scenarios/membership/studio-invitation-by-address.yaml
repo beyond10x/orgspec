@@ -1,0 +1,156 @@
+# An invented pottery studio invites a potter by an address before the potter is a party. An
+# invitation of a registered party is joined and never accepted. The potter registers and
+# accepts: the party is bound and the membership is Active. A second acceptance is refused, and
+# so is the acceptance of a party nobody registered. The address is an opaque string at
+# example.org.
+#
+#   0d01 party studio, 0d02 organization, 0d03 party potter, 0d04 party kiln hand,
+#   0d11 membership of the potter, 0d12 membership of the kiln hand, 0d99 a party nobody
+#   registered
+type: ess-scenario/7
+domain: org.membership
+scenario: studio-invitation-by-address
+summary: An invitation to an address binds its party on acceptance and is accepted once (InvitationAlreadyAccepted); an invitation of a party is not accepted (NotInvitedByAddress).
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d01
+      kind: Organization
+      name: studio
+      at: 2026-11-30T09:00:00Z
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      party_id: 00000000-0000-4000-8000-000000000d01
+      name: studio
+      purpose: Throws and fires tableware for the cafes of a town.
+      form: Company
+      at: 2026-11-30T09:00:01Z
+    outcome: founded
+
+  # invited by an address; no party yet
+  - at: 2026-11-30T09:00:02Z
+    command: org.membership.InviteAddress
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d11
+      address: potter@example.org
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      basis: Employed
+      at: 2026-11-30T09:00:02Z
+    outcome: invited
+    events:
+      - event: org.membership.AddressInvited
+        payload:
+          membership_id: 00000000-0000-4000-8000-000000000d11
+          address: potter@example.org
+          organization_id: 00000000-0000-4000-8000-000000000d02
+          basis: Employed
+          at: 2026-11-30T09:00:02Z
+
+  # an invitation of a registered party is joined, not accepted
+  - at: 2026-11-30T09:00:03Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d04
+      kind: Human
+      name: kiln hand
+      at: 2026-11-30T09:00:03Z
+    outcome: registered
+  - at: 2026-11-30T09:00:04Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d12
+      party_id: 00000000-0000-4000-8000-000000000d04
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      basis: Contracted
+      at: 2026-11-30T09:00:04Z
+    outcome: invited
+  - at: 2026-11-30T09:00:05Z
+    command: org.membership.RedeemInvitation
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d12
+      party_id: 00000000-0000-4000-8000-000000000d04
+      at: 2026-11-30T09:00:05Z
+    outcome: not-by-address
+    error:
+      name: org.membership.NotInvitedByAddress
+      fields: {membership_id: 00000000-0000-4000-8000-000000000d12}
+    no_events: [org.membership.InvitationAccepted, org.membership.MemberJoined]
+
+  # default deny: a party nobody registered accepts nothing
+  - at: 2026-11-30T09:00:06Z
+    command: org.membership.RedeemInvitation
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d11
+      party_id: 00000000-0000-4000-8000-000000000d99
+      at: 2026-11-30T09:00:06Z
+    outcome: no-such-party
+    error:
+      name: org.membership.PartyNotFound
+      fields: {party_id: 00000000-0000-4000-8000-000000000d99}
+    no_events: [org.membership.InvitationAccepted, org.membership.MemberJoined]
+
+  - at: 2026-11-30T10:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d03
+      kind: Human
+      name: potter
+      at: 2026-11-30T10:00:00Z
+    outcome: registered
+
+  # acceptance binds the party and the potter belongs
+  - at: 2026-11-30T10:00:01Z
+    command: org.membership.RedeemInvitation
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d11
+      party_id: 00000000-0000-4000-8000-000000000d03
+      at: 2026-11-30T10:00:01Z
+    outcome: accepted
+    events:
+      - event: org.membership.InvitationAccepted
+        payload:
+          membership_id: 00000000-0000-4000-8000-000000000d11
+          party_id: 00000000-0000-4000-8000-000000000d03
+          organization_id: 00000000-0000-4000-8000-000000000d02
+          at: 2026-11-30T10:00:01Z
+      - event: org.membership.MemberJoined
+        payload:
+          membership_id: 00000000-0000-4000-8000-000000000d11
+          party_id: 00000000-0000-4000-8000-000000000d03
+          organization_id: 00000000-0000-4000-8000-000000000d02
+          at: 2026-11-30T10:00:01Z
+
+  # a second acceptance is refused
+  - at: 2026-11-30T10:00:02Z
+    command: org.membership.RedeemInvitation
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d11
+      party_id: 00000000-0000-4000-8000-000000000d03
+      at: 2026-11-30T10:00:02Z
+    outcome: already-accepted
+    error:
+      name: org.membership.InvitationAlreadyAccepted
+      fields: {membership_id: 00000000-0000-4000-8000-000000000d11}
+    no_events: [org.membership.InvitationAccepted]
+
+assert:
+  - view: org.membership.Memberships
+    contains:
+      membership_id: 00000000-0000-4000-8000-000000000d11
+      party_id: 00000000-0000-4000-8000-000000000d03
+      address: potter@example.org
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      basis: Employed
+      invited_at: 2026-11-30T09:00:02Z
+      joined_at: 2026-11-30T10:00:01Z
+      state: Active
+  - view: org.membership.MembersOfOrganization
+    params: {organization_id: 00000000-0000-4000-8000-000000000d02}
+    contains:
+      membership_id: 00000000-0000-4000-8000-000000000d11
+      party_id: 00000000-0000-4000-8000-000000000d03

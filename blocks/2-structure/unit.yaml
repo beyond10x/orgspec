@@ -86,6 +86,11 @@ errors:
     fields:
       - {name: organization_id, type: org.shared.OrganizationId}
 
+  - name: org.unit.OrganizationSuspended
+    summary: The organization named is suspended, and no unit was formed until it resumes.
+    fields:
+      - {name: organization_id, type: org.shared.OrganizationId}
+
   - name: org.unit.OwnParent
     summary: A unit cannot be its own parent, and nothing changed.
 
@@ -173,6 +178,11 @@ commands:
         error: org.unit.OrganizationDissolved
         payload:
           org.unit.OrganizationDissolved: {organization_id: input.organization_id}
+      - name: organization-suspended
+        when_related: {via: input.organization_id, predicate: state == Suspended}
+        error: org.unit.OrganizationSuspended
+        payload:
+          org.unit.OrganizationSuspended: {organization_id: input.organization_id}
       - name: parent-disbanded
         when_related: {via: input.parent, predicate: state == Disbanded}
         error: org.unit.ParentDisbanded
