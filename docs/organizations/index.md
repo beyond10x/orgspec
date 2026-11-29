@@ -33,6 +33,7 @@ Each fixture exercises the rule in its name.
 - [`agent_decides_only_reversible`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_decides_only_reversible.yaml)
 - [`agent_escalation_ends_at_human`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_escalation_ends_at_human.yaml)
 - [`agent_not_accountable`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_not_accountable.yaml)
+- [`agent_not_delegated_irreversible`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_not_delegated_irreversible.yaml)
 - [`agent_position_escalates`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_position_escalates.yaml)
 - [`agent_share_bounded`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_share_bounded.yaml)
 - [`agent_without_accountable_human`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/agent_without_accountable_human.yaml)

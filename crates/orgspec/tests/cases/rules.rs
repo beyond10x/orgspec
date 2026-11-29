@@ -31,8 +31,13 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
     (
         "forbid",
         &[
+            (
+                "agent_decides_directly_only_reversible",
+                "sorter->disposal:decides",
+            ),
             ("agent_decides_only_reversible", "head->sorter:delegates"),
             ("agent_decides_only_reversible", "sorter->disposal:decides"),
+            ("agent_receives_no_irreversible", "head->sorter:delegates"),
         ],
     ),
     ("separate", &[("proposer_does_not_approve", "head")]),
@@ -174,6 +179,21 @@ fn a_value_rule_over_links_names_the_link_and_its_field() {
 }
 
 #[test]
+fn a_forbid_over_delegations_names_the_class_it_passes() {
+    let report = design("rules/designs/forbid-breaks.yaml");
+    let found = report
+        .violations
+        .iter()
+        .find(|v| v.rule == "agent_receives_no_irreversible")
+        .expect("agent_receives_no_irreversible");
+    assert_eq!(
+        found.message,
+        "no link carrying delegates may run from {} to {block: position, held_by: agent} \
+         passing a class matching {block: decision_class, reversible: false}"
+    );
+}
+
+#[test]
 fn a_default_with_direction_in_adds_the_link_into_the_part() {
     let report = design("rules/designs/default-in-holds.yaml");
     assert!(report.valid, "{:#?}", report.violations);
@@ -224,6 +244,18 @@ fn a_rule_or_default_of_the_wrong_shape_for_its_direction_or_target_is_not_read(
         (
             "rules:\n  - { id: r, rule: value, from: {}, field: limit }\n",
             "rules[0]: `from` and `to` pick the ends of links and need `carries`",
+        ),
+        (
+            "rules:\n  - { id: r, rule: forbid, carries: decides, class: {} }\n",
+            "rules[0]: `class` picks the class a delegation passes and needs `carries: delegates`",
+        ),
+        (
+            "rules:\n  - { id: r, rule: forbid, carries: accountable, delegated: false }\n",
+            "rules[0]: `delegated` says whether a delegation is held to a forbid over `decides` and needs `carries: decides`",
+        ),
+        (
+            "rules:\n  - { id: r, rule: forbid, carries: decides, delegated: maybe }\n",
+            "rules[0].delegated: expected true or false",
         ),
     ] {
         let error = read_type(body).expect_err(body);

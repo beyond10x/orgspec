@@ -508,9 +508,10 @@ Each reader of `held_by` and what it does with `service`:
 - A `value` rule over `field: held_by` compares the value: `one_of: [human]` refuses a
   service.
 - A kind of `position` may fix `held_by: service`.
-- The rules of type `agent-operated` name `agent` and `mixed` only (`agent_decides_only_reversible`,
-  `agent_not_accountable`, `agent_position_escalates`, `agent_escalation_ends_at_human`,
-  `agent_share_bounded`, and the default `steward_answers`): none picks a service. Its `value`
+- The rules of type `agent-operated` name `agent` and `mixed` only
+  (`agent_decides_only_reversible`, `agent_not_delegated_irreversible`, `agent_not_accountable`,
+  `agent_position_escalates`, `agent_escalation_ends_at_human`, `agent_share_bounded`, and the
+  default `steward_answers`): none picks a service. Its `value`
   rule `steward_is_human`, like `compliance_officer_is_human` of `regulated` and
   `engagement_lead_is_human` of `professional-services`, refuses a service.
 - `holders` reads the assignments document, not `held_by`: a service position counts its

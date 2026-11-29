@@ -1,0 +1,29 @@
+format: orgspec-organization/1
+organization: broken-agent_not_delegated_irreversible
+type: agent-operated
+origin: invented
+summary: "Valid except that a delegation passes an irreversible class to a position held only by agents."
+
+parts:
+  shop:   { block: organization, form: company }
+  owners: { block: unit, nature: governing, in: shop }
+  floor:  { block: unit, nature: line, basis: function, in: shop }
+  lead:   { block: position, in: floor }
+  hand:   { block: position, in: floor, seats: 3, held_by: agent }
+  goods:  { block: offering, audience: external }
+  buyers: { block: relationship, tie: customer }
+  spend:  { block: decision_class }
+  erase:  { block: decision_class, kind: irreversible }
+
+links:
+  - { from: hand,   to: lead,   carries: reports_to }
+  - { from: lead,   to: owners, carries: reports_to }
+  - { from: hand,   to: lead,   carries: answers_to }
+  - { from: hand,   to: lead,   carries: escalates, after: 1h }
+  - { from: lead,   to: goods,  carries: accountable }
+  - { from: buyers, to: goods,  carries: demand }
+  - { from: lead,   to: spend,  carries: decides, mode: sole }
+  - { from: lead,   to: erase,  carries: decides, mode: sole }
+  - { from: lead,   to: hand,   carries: delegates, class: erase }
+
+border: [lead]

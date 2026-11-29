@@ -53,6 +53,12 @@
   with a service-held position that answers to nobody. `org.position` holds `held_by` (on
   `EstablishPosition`, `PositionEstablished` and its views; none reads as Human) and changes it
   with `SetHeldBy` (event `HeldBySet`).
+- Rule form `forbid` takes `class`, beside `carries: delegates`: a selector of the decision
+  class a delegation passes; only a delegation of such a class is refused. `delegated: false`,
+  beside `carries: decides`, leaves delegations out of the rule. The type `agent-operated`
+  refuses a delegation of an irreversible class to a position held only by agents with a rule
+  of its own, `agent_not_delegated_irreversible`; `agent_decides_only_reversible` now refuses
+  only a `decides` link, so a design names the path that broke it.
 
 ## [0.4.0] - 2026-11-29
 

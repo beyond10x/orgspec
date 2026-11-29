@@ -89,8 +89,15 @@ rules:
     summary: A position held by agents decides no irreversible decision class.
     rule: forbid
     carries: decides
+    delegated: false
     from: { block: position, held_by: agent }
     to:   { block: decision_class, where: { reversible: false } }
+  - id: agent_not_delegated_irreversible
+    summary: No delegation passes an irreversible decision class to a position held by agents.
+    rule: forbid
+    carries: delegates
+    to:    { block: position, held_by: agent }
+    class: { block: decision_class, where: { reversible: false } }
   - id: agent_position_escalates
     summary: Every position held by agents has somewhere to escalate to.
     rule: links
@@ -185,6 +192,24 @@ be a list, meaning any of them: `held_by: [agent, mixed]` picks no position held
 - `forbid`: no link carrying `carries` runs from a part matching `from` to a part matching `to`.
   When `carries` names `decides`, a delegation is held to it too: a `delegates` link that gives
   a part matching `from` a class matching `to` is refused, since the part then holds the class.
+  `delegated: false` (only beside `decides`) leaves the delegation out, for a rule of its own.
+  With `carries: delegates`, `class` is a selector of the decision class the delegation passes:
+  only a link whose `class` names a part matching it is refused. A type that refuses a class
+  to a part both ways writes two rules, so a design sees which path broke it:
+
+  ```yaml
+  - id: agent_decides_only_reversible
+    rule: forbid
+    carries: decides
+    delegated: false
+    from: { block: position, held_by: agent }
+    to: { block: decision_class, reversible: false }
+  - id: agent_not_delegated_irreversible
+    rule: forbid
+    carries: delegates
+    to: { block: position, held_by: agent }
+    class: { block: decision_class, reversible: false }
+  ```
 - `separate`: no part has links carrying two different entries of `carries` to the same target
   matching `to`. This is the separation of duties: who proposes does not approve.
 - `within`: both ends of every link carrying `carries` lie in the same `scope`: `unit`,
