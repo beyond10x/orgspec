@@ -21,7 +21,7 @@ use serde::Serialize;
 use serde_yaml_ng::Value;
 
 use crate::node::duration_seconds;
-use crate::routes::{DecisionRoute, Decisions, Part, cadence_value, first_route};
+use crate::routes::{DecisionRoute, Decisions, cadence_value, first_route, holder};
 
 /// The load every design is run under. A field left out takes the default of the example
 /// pages; `days` then covers the longest meeting interval of the chosen routes plus a week.
@@ -146,73 +146,14 @@ fn chosen<'a>(
     Ok((route, minutes))
 }
 
-/// The most seats of a deciding position the model takes.
-pub const MAX_SEATS: u32 = 100;
+pub use crate::routes::MAX_SEATS;
 
 /// Who decides on `route` and on how many seats: `held_by` and `seats` of the deciding part.
 /// A part without them, such as a unit, is one seat held by a human.
 fn staffing(design: &Design, route: &DecisionRoute<'_>) -> Result<(HeldBy, Staffing), String> {
     let decider = design.decisions.parts.get(route.decider);
-    holder(design, "decider", route.decider, decider)
-}
-
-/// `held_by` and `seats` of `part`, the `who` named `label`: one seat held by a human when it
-/// has neither.
-fn holder(
-    design: &Design,
-    who: &str,
-    label: &str,
-    decider: Option<&Part>,
-) -> Result<(HeldBy, Staffing), String> {
-    let name = design.file.display();
-    let shown = |value: &Value| {
-        value.as_str().map_or_else(
-            || {
-                serde_yaml_ng::to_string(value)
-                    .unwrap_or_default()
-                    .trim()
-                    .to_string()
-            },
-            str::to_string,
-        )
-    };
-    let held_by = match decider.and_then(|part| part.held_by.as_ref()) {
-        None => HeldBy::Human,
-        Some(value) => {
-            let value = value.get("value").unwrap_or(value);
-            value.as_str().and_then(HeldBy::parse).ok_or_else(|| {
-                let kinds: Vec<&str> = HeldBy::ALL.iter().map(|kind| kind.name()).collect();
-                format!(
-                    "{name}: the {who} {label} is held by {}; the model has profiles for {}",
-                    shown(value),
-                    kinds.join(", ")
-                )
-            })?
-        }
-    };
-    let seats = match decider.and_then(|part| part.seats.as_ref()) {
-        None => 1,
-        Some(value) => {
-            let value = value.get("value").unwrap_or(value);
-            value
-                .as_u64()
-                .and_then(|seats| u32::try_from(seats).ok())
-                .filter(|seats| (1..=MAX_SEATS).contains(seats))
-                .ok_or_else(|| {
-                    format!(
-                        "{name}: the {who} {label} has {} seats; the model takes 1 to {MAX_SEATS}",
-                        shown(value)
-                    )
-                })?
-        }
-    };
-    Ok((
-        held_by,
-        Staffing {
-            seats,
-            profile: held_by.profile(),
-        },
-    ))
+    let name = design.file.display().to_string();
+    holder(&name, "decider", route.decider, decider)
 }
 
 /// The days the example page proposes for a meeting interval: the interval plus a week,
@@ -313,7 +254,7 @@ pub fn organization(design: &Design) -> Result<Organization, String> {
     let mut positions = Vec::with_capacity(used.len());
     for name in &used {
         let part = parts.get(*name);
-        let (_, staffing) = holder(design, "position", name, part)?;
+        let (_, staffing) = holder(&design.file.display().to_string(), "position", name, part)?;
         positions.push(work::Position {
             name: (*name).to_string(),
             role: text(part.and_then(|part| part.role.as_ref()))

@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use orgspec_sim::{HeldBy, Staffing};
 use serde::{Deserialize, Serialize};
 use serde_yaml_ng::Value;
 
@@ -66,6 +67,103 @@ impl Decisions {
     pub fn routes(&self) -> Vec<DecisionRoute<'_>> {
         routes(&self.parts, &self.links)
     }
+
+    /// The routes as the example page of the design, named `name` in an error, reads them.
+    pub fn page_routes(&self, name: &str) -> Result<Vec<PageRoute<'_>>, String> {
+        page_routes(name, &self.parts, &self.links)
+    }
+}
+
+/// A route as the example pages read it: the route, and `held_by` and `seats` of its decider
+/// as `orgspec simulate` reads them ([`holder`]).
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PageRoute<'a> {
+    #[serde(flatten)]
+    pub route: DecisionRoute<'a>,
+    pub held_by: &'static str,
+    pub seats: u32,
+}
+
+/// The routes of a design, named `name` in an error, each with the holder of its decider.
+pub fn page_routes<'a>(
+    name: &str,
+    parts: &'a BTreeMap<String, Part>,
+    links: &'a [Link],
+) -> Result<Vec<PageRoute<'a>>, String> {
+    routes(parts, links)
+        .into_iter()
+        .map(|route| {
+            let (held_by, staffing) =
+                holder(name, "decider", route.decider, parts.get(route.decider))?;
+            Ok(PageRoute {
+                route,
+                held_by: held_by.name(),
+                seats: staffing.seats,
+            })
+        })
+        .collect()
+}
+
+/// The most seats of a deciding position the model takes.
+pub const MAX_SEATS: u32 = 100;
+
+/// `held_by` and `seats` of `part`, the `who` named `label` in the design named `name`: one
+/// seat held by a human when it has neither, as for a deciding unit.
+pub fn holder(
+    name: &str,
+    who: &str,
+    label: &str,
+    part: Option<&Part>,
+) -> Result<(HeldBy, Staffing), String> {
+    let shown = |value: &Value| {
+        value.as_str().map_or_else(
+            || {
+                serde_yaml_ng::to_string(value)
+                    .unwrap_or_default()
+                    .trim()
+                    .to_string()
+            },
+            str::to_string,
+        )
+    };
+    let held_by = match part.and_then(|part| part.held_by.as_ref()) {
+        None => HeldBy::Human,
+        Some(value) => {
+            let value = value.get("value").unwrap_or(value);
+            value.as_str().and_then(HeldBy::parse).ok_or_else(|| {
+                let kinds: Vec<&str> = HeldBy::ALL.iter().map(|kind| kind.name()).collect();
+                format!(
+                    "{name}: the {who} {label} is held by {}; the model has profiles for {}",
+                    shown(value),
+                    kinds.join(", ")
+                )
+            })?
+        }
+    };
+    let seats = match part.and_then(|part| part.seats.as_ref()) {
+        None => 1,
+        Some(value) => {
+            let value = value.get("value").unwrap_or(value);
+            value
+                .as_u64()
+                .and_then(|seats| u32::try_from(seats).ok())
+                .filter(|seats| (1..=MAX_SEATS).contains(seats))
+                .ok_or_else(|| {
+                    format!(
+                        "{name}: the {who} {label} has {} seats; the model takes 1 to {MAX_SEATS}",
+                        shown(value)
+                    )
+                })?
+        }
+    };
+    Ok((
+        held_by,
+        Staffing {
+            seats,
+            profile: held_by.profile(),
+        },
+    ))
 }
 
 #[derive(Debug, Serialize)]

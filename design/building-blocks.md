@@ -696,9 +696,16 @@ They are stated defaults, not measurements:
   the readings depend on the load and the seed only, and two designs that differ in staffing
   see the same requests.
 - Not read yet: `agent_share` (a `mixed` position takes the mixed profile on every seat), the
-  `mode` of the decision (every seat decides alone), and a profile document that overrides the
-  defaults. The example pages run one seat that is always present and never wrong
-  (`Profile::ALWAYS_PRESENT`).
+  `mode` of the decision (every seat decides alone), a profile document that overrides the
+  defaults, and the `vary` of `held_by` and `seats` (the model takes their `value`).
+- The example pages read the decider as the command does. Their route data
+  (`website/src/generated/decision-routes.json`, written by `task docs:generate`) carries
+  `heldBy` and `seats` of the decider of each route, read by the same function as the command
+  (`orgspec::routes::holder`); a holder kind without a profile fails the generation by name.
+  The wasm exports `begin_decisions` and `measure_variant` take the holder kind and the seats
+  after the meeting interval; they call `orgspec_sim::page`, which runs natively too. So a
+  page and `orgspec simulate` give the same readings for one design, route, load and seed;
+  a test of the checker compares them exactly on every decision class of the example designs.
 
 ### The work model
 

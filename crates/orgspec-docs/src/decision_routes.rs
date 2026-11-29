@@ -1,23 +1,24 @@
-//! The decision rights and forum schedules declared by the public designs.
+//! The decision rights and forum schedules declared by the public designs, and who decides on
+//! each route: the route data of the example pages.
 
 use std::collections::BTreeMap;
 
-use orgspec::routes::DecisionRoute;
+use orgspec::routes::PageRoute;
 
 use crate::model::{Organization, Source};
 
-fn routes(organization: &Organization) -> Vec<DecisionRoute<'_>> {
-    orgspec::routes::routes(&organization.parts, &organization.links)
-}
-
-pub fn by_document(examples: &[Source<Organization>]) -> BTreeMap<String, Vec<DecisionRoute<'_>>> {
+/// The routes of each example page, each with `held_by` and `seats` of its decider as
+/// `orgspec simulate` reads them. A decider whose holder the model cannot run is refused by
+/// name, as the command refuses it.
+pub fn by_document(
+    examples: &[Source<Organization>],
+) -> Result<BTreeMap<String, Vec<PageRoute<'_>>>, String> {
     examples
         .iter()
         .map(|source| {
-            (
-                format!("docs/organizations/{}", source.slug),
-                routes(&source.data),
-            )
+            let data = &source.data;
+            let routes = orgspec::routes::page_routes(&source.path, &data.parts, &data.links)?;
+            Ok((format!("docs/organizations/{}", source.slug), routes))
         })
         .collect()
 }
@@ -25,7 +26,11 @@ pub fn by_document(examples: &[Source<Organization>]) -> BTreeMap<String, Vec<De
 #[cfg(test)]
 mod tests {
     use super::*;
-    use orgspec::routes::{cadence_value, cadence_variants};
+    use orgspec::routes::{DecisionRoute, cadence_value, cadence_variants};
+
+    fn routes(organization: &Organization) -> Vec<DecisionRoute<'_>> {
+        orgspec::routes::routes(&organization.parts, &organization.links)
+    }
 
     fn designed(parts_and_links: &str) -> Organization {
         let source = format!(
@@ -99,8 +104,45 @@ mod tests {
             data: designed("parts: { lead: { block: position } }\n"),
         }];
         assert_eq!(
-            serde_json::to_value(by_document(&examples)).unwrap(),
+            serde_json::to_value(by_document(&examples).unwrap()).unwrap(),
             serde_json::json!({"docs/organizations/no-decisions": []}),
+        );
+    }
+
+    #[test]
+    fn each_route_carries_the_holder_kind_and_the_seats_of_its_decider() {
+        let examples = [Source {
+            slug: "desk".into(),
+            path: "organizations/desk.yaml".into(),
+            data: designed(
+                "parts:\n  board: { block: unit }\n  reviewer: { block: position, held_by: { value: agent, vary: [agent, human] }, seats: { value: 3, vary: { min: 1, max: 5 } } }\n  refund: { block: decision_class }\n  budget: { block: decision_class }\nlinks:\n  - { from: reviewer, to: refund, carries: decides, mode: sole }\n  - { from: board, to: budget, carries: decides, mode: consent }\n",
+            ),
+        }];
+        let data = serde_json::to_value(by_document(&examples).unwrap()).unwrap();
+        let routes = &data["docs/organizations/desk"];
+        assert_eq!(
+            routes[0],
+            serde_json::json!({
+                "decisionClass": "refund", "decider": "reviewer", "scope": null, "forum": null,
+                "cadenceMinutes": 0.0, "cadence": null, "mode": "sole",
+                "heldBy": "agent", "seats": 3,
+            })
+        );
+        assert_eq!(
+            (&routes[1]["heldBy"], &routes[1]["seats"]),
+            (&"human".into(), &1.into())
+        );
+
+        let unknown = [Source {
+            slug: "robot".into(),
+            path: "organizations/robot.yaml".into(),
+            data: designed(
+                "parts:\n  reviewer: { block: position, held_by: robot }\n  refund: { block: decision_class }\nlinks:\n  - { from: reviewer, to: refund, carries: decides }\n",
+            ),
+        }];
+        assert_eq!(
+            by_document(&unknown).unwrap_err(),
+            "organizations/robot.yaml: the decider reviewer is held by robot; the model has profiles for human, agent, mixed, service"
         );
     }
 }

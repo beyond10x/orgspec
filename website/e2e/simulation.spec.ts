@@ -50,8 +50,9 @@ test('rerun the studio with its weekly forum and a direct decider on mobile', as
 
   await route.selectOption({label: await route.locator('option').filter({hasText: /spend/i}).innerText()});
   await run.click();
-  await expect(completed).toHaveText('2');
-  await expect(pending).toHaveText('0');
+  await expect(panel.locator('dt').filter({hasText: /^Held by$/}).locator('+ dd')).toHaveText('human · 1 seat');
+  await expect(completed).toHaveText('1');
+  await expect(pending).toHaveText('1');
   await expect(panel).toBeVisible();
   expect(await panel.evaluate(element => element.getBoundingClientRect().right)).toBeLessThanOrEqual(390);
 });

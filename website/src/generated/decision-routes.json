@@ -7,7 +7,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "refund",
@@ -16,7 +18,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "delete_account",
@@ -25,7 +29,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "consent"
+      "mode": "consent",
+      "heldBy": "human",
+      "seats": 1
     }
   ],
   "docs/organizations/bakery-cooperative": [
@@ -36,7 +42,9 @@
       "forum": "yearly",
       "cadenceMinutes": 524160.0,
       "cadence": "52w",
-      "mode": "majority"
+      "mode": "majority",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "prices",
@@ -45,7 +53,9 @@
       "forum": "board_meeting",
       "cadenceMinutes": 40320.0,
       "cadence": "4w",
-      "mode": "consent"
+      "mode": "consent",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "purchases",
@@ -54,7 +64,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "consent"
+      "mode": "consent",
+      "heldBy": "human",
+      "seats": 1
     }
   ],
   "docs/organizations/clinic": [
@@ -65,7 +77,9 @@
       "forum": "round",
       "cadenceMinutes": 1440.0,
       "cadence": "1d",
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 4
     },
     {
       "decisionClass": "purchasing",
@@ -74,7 +88,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     }
   ],
   "docs/organizations/design-agency": [
@@ -85,7 +101,9 @@
       "forum": "monday",
       "cadenceMinutes": 10080.0,
       "cadence": "1w",
-      "mode": "consent"
+      "mode": "consent",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "quote",
@@ -94,7 +112,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "quote",
@@ -103,7 +123,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     }
   ],
   "docs/organizations/library-project": [
@@ -114,7 +136,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "consent"
+      "mode": "consent",
+      "heldBy": "human",
+      "seats": 3
     },
     {
       "decisionClass": "merge",
@@ -123,7 +147,9 @@
       "forum": "triage",
       "cadenceMinutes": 10080.0,
       "cadence": "1w",
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 3
     }
   ],
   "docs/organizations/notes-company": [
@@ -134,7 +160,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "ship",
@@ -143,7 +171,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "ship",
@@ -152,7 +182,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "pricing",
@@ -175,7 +207,9 @@
           "minutes": 40320
         }
       ],
-      "mode": "advice"
+      "mode": "advice",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "hiring",
@@ -184,7 +218,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "advice"
+      "mode": "advice",
+      "heldBy": "human",
+      "seats": 1
     }
   ],
   "docs/organizations/studio": [
@@ -209,7 +245,9 @@
           "minutes": 20160
         }
       ],
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "spend",
@@ -218,7 +256,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "consent"
+      "mode": "consent",
+      "heldBy": "human",
+      "seats": 1
     }
   ],
   "docs/organizations/town-office": [
@@ -229,7 +269,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "payment",
@@ -238,7 +280,9 @@
       "forum": null,
       "cadenceMinutes": 0.0,
       "cadence": null,
-      "mode": "sole"
+      "mode": "sole",
+      "heldBy": "human",
+      "seats": 1
     },
     {
       "decisionClass": "budget_plan",
@@ -247,7 +291,9 @@
       "forum": "session",
       "cadenceMinutes": 40320.0,
       "cadence": "4w",
-      "mode": "majority"
+      "mode": "majority",
+      "heldBy": "human",
+      "seats": 1
     }
   ]
 }
