@@ -1,0 +1,282 @@
+{
+  "about": "Adapter of the ui-iteration-loop for the orgspec documentation site (website/). Read by website/ux/ (the specs and tools/ux.ts). Definitions of the metrics: ux/README.md.",
+  "site": {
+    "build": "website/build",
+    "base_path": "/orgspec/",
+    "start": "/orgspec/",
+    "sitemap": "website/build/sitemap.xml",
+    "sitemap_origin": "https://beyond10x.github.io",
+    "min_pages": 70,
+    "local_hosts": [
+      "127.0.0.1",
+      "localhost"
+    ],
+    "ready": "html[data-has-hydrated=\"true\"]"
+  },
+  "viewports": {
+    "gating": [
+      {
+        "name": "1366x768",
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "name": "1280x720",
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "measured": [
+      {
+        "name": "1440x900",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "1024x768",
+        "width": 1024,
+        "height": 768
+      },
+      {
+        "name": "768x1024",
+        "width": 768,
+        "height": 1024
+      },
+      {
+        "name": "390x844",
+        "width": 390,
+        "height": 844
+      }
+    ]
+  },
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "axe_tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "always_visible": [
+    {
+      "id": "navbar",
+      "role": "navigation",
+      "name": "Main"
+    },
+    {
+      "id": "theme-toggle",
+      "role": "button",
+      "pattern": "^Switch between dark and light mode"
+    },
+    {
+      "id": "sidebar",
+      "role": "navigation",
+      "name": "Docs sidebar",
+      "min_width": 997,
+      "path_prefix": "/orgspec/docs"
+    }
+  ],
+  "search": null,
+  "guidance_cue": null,
+  "regions": {
+    "primary": "article, main:not(:has(article))",
+    "navbar": "nav[aria-label='Main']",
+    "sidebar": "nav[aria-label='Docs sidebar']",
+    "toc": ".table-of-contents"
+  },
+  "reveal": [
+    {
+      "role": "button",
+      "name": "Toggle navigation bar"
+    },
+    {
+      "role": "button",
+      "pattern": "^Expand sidebar category '(.+)'$"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "install-linux-musl",
+      "anchor": true,
+      "goal": "Find the install command for Linux x86_64 musl.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Getting started"
+        },
+        {
+          "role": "link",
+          "name": "Linux"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/getting-started",
+        "text": "target=x86_64-unknown-linux-musl"
+      }
+    },
+    {
+      "id": "agent-rule-irreversible",
+      "anchor": true,
+      "goal": "Find what the rule agent_not_delegated_irreversible refuses.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Organization types"
+        },
+        {
+          "role": "link",
+          "name": "agent-operated"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/types/agent-operated",
+        "text": "agent_not_delegated_irreversible — No delegation passes an irreversible decision class"
+      }
+    },
+    {
+      "id": "studio-experiment-wait",
+      "anchor": false,
+      "goal": "Run the studio decision experiment and read the wait of its baseline variant.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Example designs"
+        },
+        {
+          "role": "link",
+          "name": "run the studio experiment"
+        },
+        {
+          "role": "button",
+          "name": "Run experiment",
+          "await": {
+            "role": "status",
+            "name": "",
+            "text": "Experiment complete."
+          }
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/organizations/studio",
+        "role": "rowheader",
+        "pattern": "\\(baseline\\)$"
+      }
+    },
+    {
+      "id": "kpi-catalogue",
+      "anchor": false,
+      "goal": "Find the KPI catalogue.",
+      "route": [
+        {
+          "role": "link",
+          "name": "KPIs"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/kpis-catalogue",
+        "role": "heading",
+        "name": "KPI catalogue",
+        "level": 1
+      }
+    },
+    {
+      "id": "render-design",
+      "anchor": false,
+      "goal": "Find how to render a design into a site.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Getting started"
+        },
+        {
+          "role": "link",
+          "name": "Render a design into a site"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/getting-started",
+        "text": "orgspec render --type-path"
+      }
+    },
+    {
+      "id": "delegation-block",
+      "anchor": false,
+      "goal": "Find the errors the delegation building block refuses with.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Building blocks"
+        },
+        {
+          "role": "link",
+          "name": "org.delegation"
+        },
+        {
+          "role": "link",
+          "name": "Errors"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/blocks/4-authority/delegation",
+        "role": "heading",
+        "pattern": "^Errors",
+        "level": 2
+      }
+    },
+    {
+      "id": "broken-design",
+      "anchor": false,
+      "goal": "Find the refused design for the rule agent_without_accountable_human.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Example designs"
+        },
+        {
+          "role": "link",
+          "name": "Refused designs"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/organizations",
+        "role": "link",
+        "name": "agent_without_accountable_human"
+      }
+    },
+    {
+      "id": "studio-simulation",
+      "anchor": false,
+      "goal": "Simulate the studio's decision queue and read how many requests completed.",
+      "route": [
+        {
+          "role": "link",
+          "name": "Example designs"
+        },
+        {
+          "role": "link",
+          "name": "studio"
+        },
+        {
+          "role": "button",
+          "name": "Run simulation",
+          "await": {
+            "role": "heading",
+            "name": "Simulation results"
+          }
+        },
+        {
+          "role": "button",
+          "name": "Finish run"
+        }
+      ],
+      "truth": {
+        "path": "/orgspec/docs/organizations/studio",
+        "text": "Completed",
+        "exact": true
+      }
+    }
+  ]
+}
