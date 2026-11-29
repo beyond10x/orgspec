@@ -168,6 +168,8 @@ A value may be a list, meaning any of them. An empty selector matches every part
   `direction` (`in` or `out`), with the other end matching `other` if given, lies in
   `min`..`max`.
 - `forbid`: no link carrying `carries` runs from a part matching `from` to a part matching `to`.
+  When `carries` names `decides`, a delegation is held to it too: a `delegates` link that gives
+  a part matching `from` a class matching `to` is refused, since the part then holds the class.
 - `separate`: no part has links carrying two different entries of `carries` to the same target
   matching `to`. This is the separation of duties: who proposes does not approve.
 - `within`: both ends of every link carrying `carries` lie in the same `scope`: `unit`,

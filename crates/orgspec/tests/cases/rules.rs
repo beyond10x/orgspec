@@ -15,7 +15,10 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
     ("links", &[("offering_has_responsible", "lending")]),
     (
         "forbid",
-        &[("agent_decides_only_reversible", "sorter->disposal:decides")],
+        &[
+            ("agent_decides_only_reversible", "head->sorter:delegates"),
+            ("agent_decides_only_reversible", "sorter->disposal:decides"),
+        ],
     ),
     ("separate", &[("proposer_does_not_approve", "head")]),
     (
