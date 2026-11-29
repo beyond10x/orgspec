@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+- `orgspec render <design.yaml>... --out <dir>` draws designs kept anywhere into a static site
+  (G46): one page per design with its parts and links as an inline SVG graph in a fixed layout
+  (unit tree, positions beside their unit, then roles, decisions, offerings, other parts),
+  positions coloured by `held_by` (human, agent, mixed, service), the findings of the check and
+  the exceptions valid on `--today` marked on the parts and links they name, and the KPI
+  catalogue of the design's types. `--transition <change.json>` (the output of
+  `orgspec change --json`) adds one page per step with the moves of the step highlighted and a
+  step slider; `--simulate` adds the decision and work readings of `orgspec simulate` side by
+  side; `--type-path` and `--assignments` are read as `orgspec check` reads them. The pages load
+  nothing from elsewhere, name no URL and no path (a path given on the command line is taken out
+  of the checker's messages too), and the same inputs give the same bytes. A page an earlier
+  render left in `--out` is removed; other files there stay.
+  `orgspec simulate` output is unchanged.
+- `orgspec simulate` runs a work load beside the decision route (`orgspec_sim::work`): work
+  items arrive at each process, seeded and the same for a process of one name in every design,
+  and take its steps at the positions that play each step's role, with their seats and the
+  profile of their `held_by` (handling share, wrong handlings done again, hours). A step at
+  another position is a hand-off; an item that waits past a position's `escalates` `after`
+  moves along the link. A second table, and `work` per design in `--json`, reads throughput,
+  backlog, lead time (median and p90) and escalation rate per design, unit and role. New flags
+  `--items-per-day` (default 24; 0 runs no work and prints the decision table alone) and
+  `--step-minutes` (default 30). The decision readings are unchanged.
+
 ## [0.5.0] - 2026-11-29
 
 - `org.membership`: an invitation may go to an address before its party is registered

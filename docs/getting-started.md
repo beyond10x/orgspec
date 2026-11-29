@@ -119,6 +119,24 @@ and the `types/` directory beside the design's directory when present. For
 A private type can extend a public type by name. Keep your own designs and types in your
 organization's repository. [Organization types](../design/organization-types.md)
 
+## Render a design into a site
+
+`orgspec render` draws designs into a directory of static pages that open offline and load
+nothing from elsewhere, so a private repository can publish the directory as it is.
+
+~~~sh
+orgspec render --type-path "$orgspec_dir/types" organizations/design.yaml --out site
+orgspec change --json organizations/design.yaml organizations/design-next.yaml > change.json
+orgspec render organizations/design.yaml --transition change.json --simulate --out site
+~~~
+
+Each design gets a page with its parts and links as a graph, coloured by who holds each
+position, the findings of the check marked on the parts they name, and the KPI catalogue of its
+types. `--transition` adds one page per step of the change with a slider, `--simulate` the
+readings of `orgspec simulate` side by side, `--today` the day exceptions are read on. The
+command exits 0 when the site is written and 2 when an input cannot be read.
+[Rendering a design](../design/building-blocks.md#rendering-a-design)
+
 ## Use the binary in GitHub Actions
 
 Add these steps to an x86_64 Linux job after checkout. They pin the archive version,

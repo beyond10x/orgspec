@@ -1,0 +1,24 @@
+format: orgspec-organization/1
+organization: claims
+type: base
+origin: invented
+summary: A claims office whose clerk seat names a holder kind the model has no profile for.
+
+parts:
+  claims: { block: organization, form: company, purpose: "Settle the claims of customers of a small shop." }
+  intake: { block: unit, nature: line, basis: function, in: claims }
+  lead_role: { block: role, purpose: "Checks claims and decides refunds." }
+  clerk_role: { block: role, purpose: "Registers and files claims." }
+  lead: { block: position, in: intake, role: lead_role, held_by: human }
+  clerk: { block: position, in: intake, role: clerk_role, held_by: robot }
+  refund: { block: decision_class }
+  claim:
+    block: process
+    steps:
+      - { name: register, role: clerk_role, activity: do }
+
+links:
+  - { from: lead,  to: intake, carries: reports_to }
+  - { from: clerk, to: lead,   carries: reports_to }
+  - { from: lead,  to: refund, carries: decides, mode: sole }
+  - { from: lead,  to: claim,  carries: accountable }

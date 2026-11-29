@@ -73,6 +73,17 @@ The first two commands exit 0. The last exits 1 and names the rule
   organizations/studio.yaml --decision medication --decision priority`. The decider's `seats`
   decide in parallel, and its `held_by` brings a behaviour profile (handling time, wrong
   decisions, hours), so a seat moved from a human to an agent shows in throughput and latency.
+  A second table runs work items through the processes of each design (`--items-per-day`,
+  `--step-minutes`): each step at a position that plays its role, with that holder's profile,
+  hand-offs and escalations, read as throughput, backlog, lead time and escalation rate per
+  design, unit and role.
+  `orgspec render <design.yaml>... --out <dir>` draws any design, kept in any repository, into
+  a static site that loads nothing from elsewhere: its parts and links as a graph coloured by
+  who holds each position, the findings of the check on the parts they name, the KPI catalogue
+  of its types, and with `--transition` and `--simulate` the steps of a change and the
+  simulation side by side.
+  [Rendering a design](https://beyond10x.github.io/orgspec/docs/design/building-blocks#rendering-a-design)
+  [The work model](https://beyond10x.github.io/orgspec/docs/design/building-blocks#the-work-model)
   [The decision-queue model](https://beyond10x.github.io/orgspec/docs/design/building-blocks#the-decision-queue-model)
 - **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
   [KPI catalogue](https://beyond10x.github.io/orgspec/docs/kpis-catalogue)

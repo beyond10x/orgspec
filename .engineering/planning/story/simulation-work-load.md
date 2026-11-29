@@ -2,11 +2,15 @@
 format: aep.planning-md/3
 id: story:simulation-work-load
 kind: story
-status: draft
+status: implemented
 title: orgspec simulate runs a work load through processes (G45)
 relations:
 - depends_on: story:simulation-reads-holders
-revision: 1
+revision: 4
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T17:38:03Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T17:38:03Z", actor: "human:operator", revision: 3}
+- {from: "active", to: "implemented", at: "2026-11-29T18:21:46Z", actor: "human:operator", revision: 4, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
