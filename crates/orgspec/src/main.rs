@@ -35,7 +35,8 @@ enum Command {
     /// A step is one move, or an added or removed part with the moves that name it. The search
     /// checks at most 10000 designs. Exits 0 when an order is found, 1 when none exists or
     /// none was found within that bound (the rule that blocks is printed), 2 when a document
-    /// cannot be read, its types are refused, or the two are no revisions of one design.
+    /// or the file of `--accept` cannot be read, its types are refused, or the two are no
+    /// revisions of one design.
     Change(ChangeArgs),
     /// Work with organization types.
     Type {
@@ -148,6 +149,12 @@ struct ChangeArgs {
     /// Print one JSON object: the moves, the steps or the rules that block.
     #[arg(long)]
     json: bool,
+    /// A file of accepted violations: what `orgspec check --json` prints for the first design.
+    /// A violation is matched by its rule and subject. The designs may break the accepted
+    /// violations the first design breaks; a step adds none beyond them, and one a step took
+    /// away does not come back.
+    #[arg(long, value_name = "FILE")]
+    accept: Option<PathBuf>,
     /// The revision the change starts from.
     #[arg(value_name = "FROM")]
     from: PathBuf,
@@ -198,14 +205,39 @@ fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
             }],
         }
     };
-    let plan = orgspec::change::plan(&from, &to, &moves, orgspec::change::MAX_CHECKS, gated);
+    let accepted = match &args.accept {
+        None => None,
+        Some(file) => {
+            let text = std::fs::read_to_string(file)
+                .map_err(|error| format!("{}: {error}", file.display()))?;
+            Some(
+                orgspec::change::accepted(&text, &design.organization)
+                    .map_err(|error| format!("{}: {error}", file.display()))?,
+            )
+        }
+    };
+    let plan = orgspec::change::plan_accepting(
+        &from,
+        &to,
+        &moves,
+        orgspec::change::MAX_CHECKS,
+        &accepted.clone().unwrap_or_default(),
+        gated,
+    );
+    let count = accepted.as_ref().map(std::collections::BTreeSet::len);
     let (from_name, to_name) = (
         args.from.display().to_string(),
         args.to.display().to_string(),
     );
     if args.json {
-        let report =
-            orgspec::change::report(&plan, &moves, &from_name, &to_name, &resolution.set.names());
+        let report = orgspec::change::report(
+            &plan,
+            &moves,
+            &from_name,
+            &to_name,
+            &resolution.set.names(),
+            count,
+        );
         println!(
             "{}",
             serde_json::to_string_pretty(&report).unwrap_or_default()
@@ -215,7 +247,7 @@ fn change(args: &ChangeArgs) -> Result<ExitCode, String> {
             "orgspec change: {from_name} -> {to_name}: type {}",
             design.types.join("+")
         );
-        for line in orgspec::change::lines(&plan, &moves, &head) {
+        for line in orgspec::change::lines(&plan, &moves, &head, count) {
             println!("{line}");
         }
     }
