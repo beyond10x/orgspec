@@ -98,7 +98,7 @@ repositories. [What stays private](https://beyond10x.github.io/orgspec/docs/desi
 ## Status
 
 A first draft. The blocks validate and run on the ESS interpreter. The conformance suite
-records 25 known failures with their causes. The checker holds the structural rules and the
+records 26 known failures with their causes. The checker holds the structural rules and the
 rules of the public types.
 [Known failing scenarios](https://github.com/beyond10x/orgspec/blob/main/blocks/known-failing.txt)
 

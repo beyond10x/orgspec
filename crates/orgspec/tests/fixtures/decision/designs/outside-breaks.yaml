@@ -1,0 +1,15 @@
+format: orgspec-organization/1
+organization: printer
+origin: invented
+summary: A print shop that marks a seat as held by one of its own units.
+parts:
+  printer:    { block: organization }
+  board:      { block: unit, nature: governing, in: printer }
+  office:     { block: unit, nature: line, in: printer }
+  lead:       { block: position, in: office }
+  bookkeeper: { block: position, in: office, outside: board }
+  spend:      { block: decision_class }
+links:
+  - { from: lead, to: board, carries: reports_to }
+  - { from: bookkeeper, to: lead, carries: reports_to }
+  - { from: lead, to: spend, carries: decides }

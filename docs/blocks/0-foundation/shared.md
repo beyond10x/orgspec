@@ -36,6 +36,7 @@ mdx:
 - `org.shared.WaiverId`
 - `org.shared.GrantId`
 - `org.shared.SignOffId`
+- `org.shared.ConsultationId`
 - `org.shared.OfferingId`
 - `org.shared.RelationshipId`
 - `org.shared.EngagementId`

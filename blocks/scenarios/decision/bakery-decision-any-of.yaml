@@ -1,0 +1,163 @@
+# An invented bakery gives the order of flour to whichever shift lead is on duty: the right
+# belongs to any one of two positions. A right with one position in `any_of`, or with a
+# position beside it, is refused; the counter position is no shift lead and is refused; the night
+# lead decides.
+#
+#   0231 party, 0232 organization, 0233 unit `shop`, 0234 decision class `flour`,
+#   0235 decision right, 0236 decision, 0241 position day lead, 0242 position night lead,
+#   0243 position counter
+type: ess-scenario/7
+domain: org.decision
+scenario: bakery-decision-any-of
+summary: A right held by any one of several positions is decided by one of them and by no other position (NotTheDecider); `any_of` names two or more positions and stands alone (DeciderNotExactlyOne).
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000231
+      kind: Organization
+      name: bakery
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000232
+      party_id: 00000000-0000-4000-8000-000000000231
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000233
+      organization_id: 00000000-0000-4000-8000-000000000232
+      name: shop
+      nature: Line
+      basis: Offering
+      at: 2026-11-27T09:00:02Z
+    outcome: formed
+  - at: 2026-11-27T09:00:03Z
+    command: org.decision.DeclareDecisionClass
+    input:
+      class_id: 00000000-0000-4000-8000-000000000234
+      organization_id: 00000000-0000-4000-8000-000000000232
+      name: flour
+      reversible: true
+      at: 2026-11-27T09:00:03Z
+    outcome: declared
+
+  # one position in `any_of` is no choice among several
+  - at: 2026-11-27T09:00:04Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000235
+      class_id: 00000000-0000-4000-8000-000000000234
+      scope: 00000000-0000-4000-8000-000000000233
+      decider: {any_of: [00000000-0000-4000-8000-000000000241]}
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: []
+      at: 2026-11-27T09:00:04Z
+    outcome: decider-not-exactly-one
+    error:
+      name: org.decision.DeciderNotExactlyOne
+      fields: {}
+    no_events: [org.decision.DecisionRightProposed]
+  # a position beside `any_of` is a second decider
+  - at: 2026-11-27T09:00:05Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000235
+      class_id: 00000000-0000-4000-8000-000000000234
+      scope: 00000000-0000-4000-8000-000000000233
+      decider:
+        position: 00000000-0000-4000-8000-000000000243
+        any_of: [00000000-0000-4000-8000-000000000241, 00000000-0000-4000-8000-000000000242]
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: []
+      at: 2026-11-27T09:00:05Z
+    outcome: decider-not-exactly-one
+    error:
+      name: org.decision.DeciderNotExactlyOne
+      fields: {}
+    no_events: [org.decision.DecisionRightProposed]
+  # either shift lead
+  - at: 2026-11-27T09:00:06Z
+    command: org.decision.ProposeDecisionRight
+    input:
+      right_id: 00000000-0000-4000-8000-000000000235
+      class_id: 00000000-0000-4000-8000-000000000234
+      scope: 00000000-0000-4000-8000-000000000233
+      decider: {any_of: [00000000-0000-4000-8000-000000000241, 00000000-0000-4000-8000-000000000242]}
+      class_reversible: true
+      mode: Sole
+      consulted: []
+      informed: []
+      at: 2026-11-27T09:00:06Z
+    outcome: proposed
+    events:
+      - event: org.decision.DecisionRightProposed
+        payload:
+          right_id: 00000000-0000-4000-8000-000000000235
+          class_id: 00000000-0000-4000-8000-000000000234
+          scope: 00000000-0000-4000-8000-000000000233
+          decider: {any_of: [00000000-0000-4000-8000-000000000241, 00000000-0000-4000-8000-000000000242]}
+          mode: Sole
+          consulted: []
+          informed: []
+          at: 2026-11-27T09:00:06Z
+  - at: 2026-11-27T09:00:07Z
+    command: org.decision.EnactDecisionRight
+    input: {right_id: 00000000-0000-4000-8000-000000000235, at: 2026-11-27T09:00:07Z}
+    outcome: enacted
+  - at: 2026-11-27T09:00:08Z
+    command: org.decision.OpenDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000236
+      right_id: 00000000-0000-4000-8000-000000000235
+      question: How many sacks of flour for next week?
+      options: ["20", "30"]
+      at: 2026-11-27T09:00:08Z
+    outcome: opened
+
+  # the counter is no shift lead
+  - at: 2026-11-27T09:00:09Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000236
+      chosen: "30"
+      decided_by: 00000000-0000-4000-8000-000000000243
+      at: 2026-11-27T09:00:09Z
+    outcome: not-the-decider
+    error:
+      name: org.decision.NotTheDecider
+      fields:
+        right_id: 00000000-0000-4000-8000-000000000235
+        decided_by: 00000000-0000-4000-8000-000000000243
+    no_events: [org.decision.DecisionTaken]
+  # the night lead decides
+  - at: 2026-11-27T09:00:10Z
+    command: org.decision.DecideDecision
+    input:
+      decision_id: 00000000-0000-4000-8000-000000000236
+      chosen: "30"
+      decided_by: 00000000-0000-4000-8000-000000000242
+      at: 2026-11-27T09:00:10Z
+    outcome: decided
+    events:
+      - event: org.decision.DecisionTaken
+        payload:
+          decision_id: 00000000-0000-4000-8000-000000000236
+          class_id: 00000000-0000-4000-8000-000000000234
+          scope: 00000000-0000-4000-8000-000000000233
+          right_id: 00000000-0000-4000-8000-000000000235
+          chosen: "30"
+          decided_by: 00000000-0000-4000-8000-000000000242
+          at: 2026-11-27T09:00:10Z

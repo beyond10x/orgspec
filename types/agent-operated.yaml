@@ -26,8 +26,16 @@ rules:
     summary: A position held only by agents decides no irreversible decision class.
     rule: forbid
     carries: decides
+    delegated: false
     from: { block: position, held_by: agent }
     to: { block: decision_class, reversible: false }
+
+  - id: agent_not_delegated_irreversible
+    summary: No delegation passes an irreversible decision class to a position held only by agents.
+    rule: forbid
+    carries: delegates
+    to: { block: position, held_by: agent }
+    class: { block: decision_class, reversible: false }
 
   - id: agent_not_accountable
     summary: A position held only by agents is accountable for nothing.

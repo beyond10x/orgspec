@@ -25,6 +25,7 @@ Extends `base`.
 ## Rules
 
 - `agent_decides_only_reversible` — A position held only by agents decides no irreversible decision class.
+- `agent_not_delegated_irreversible` — No delegation passes an irreversible decision class to a position held only by agents.
 - `agent_not_accountable` — A position held only by agents is accountable for nothing.
 - `agent_position_escalates` — Every position that agents hold has somewhere to escalate to.
 - `agent_escalation_ends_at_human` — Every chain of escalations from a position that agents hold ends at a position held by humans.

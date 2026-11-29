@@ -1,0 +1,24 @@
+format: orgspec-organization/1
+organization: bakery
+origin: invented
+summary: A bakery whose flour has a decider beside its shift leads, whose shift leads decide stock in two modes, and whose any_of is no yes or no.
+parts:
+  bakery: { block: organization }
+  board:  { block: unit, nature: governing, in: bakery }
+  shop:   { block: unit, nature: line, in: bakery }
+  head:   { block: position, in: shop }
+  day:    { block: position, in: shop }
+  night:  { block: position, in: shop }
+  flour:  { block: decision_class }
+  stock:  { block: decision_class }
+  paper:  { block: decision_class }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: day, to: head, carries: reports_to, any_of: true }
+  - { from: night, to: head, carries: reports_to }
+  - { from: day, to: flour, carries: decides, any_of: true }
+  - { from: night, to: flour, carries: decides, any_of: true }
+  - { from: head, to: flour, carries: decides }
+  - { from: day, to: stock, carries: decides, mode: sole, any_of: true }
+  - { from: night, to: stock, carries: decides, mode: consent, any_of: true }
+  - { from: head, to: paper, carries: decides, any_of: often }

@@ -1,0 +1,15 @@
+format: orgspec-organization/1
+organization: printer
+origin: invented
+summary: A print shop that names a default wait on a class nobody takes back, and one that is no duration.
+parts:
+  printer: { block: organization }
+  board:   { block: unit, nature: governing, in: printer }
+  sales:   { block: unit, nature: line, in: printer }
+  lead:    { block: position, in: sales }
+  paper:   { block: decision_class, default_wait: soon }
+  close:   { block: decision_class, reversible: false, default_wait: 7d }
+links:
+  - { from: lead, to: board, carries: reports_to }
+  - { from: lead, to: paper, carries: decides }
+  - { from: board, to: close, carries: decides, mode: consent }

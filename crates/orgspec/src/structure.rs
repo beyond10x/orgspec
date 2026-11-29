@@ -176,6 +176,17 @@ fn check_part(m: &Model, part: &Part, out: &mut Out) {
             out.add("unknown_attribute", name, message);
         }
     }
+    if block.name == "decision_class"
+        && let Some(wait) = part.get("default_wait")
+        && Ty::Duration.fault(wait).is_none()
+        && m.value(part, "reversible").and_then(|r| r.as_bool()) == Some(false)
+    {
+        let message = format!(
+            "`default_wait: {}` names a wait before a default, and the class is not reversible",
+            wait.text()
+        );
+        out.add("bad_value", name, message);
+    }
     for field in block.fields.iter().filter(|f| f.required) {
         if m.value(part, field.name).is_none() {
             let rule = reference_rule(block.name, field.name);
@@ -281,6 +292,12 @@ fn check_link(m: &Model, link: &Link, carried: &BTreeSet<&str>, out: &mut Out) {
             "mode" => Ty::Enum(blocks::MODES).fault(value),
             "after" => Ty::Duration.fault(value),
             "scope" | "class" | "via" => Ty::Ref(&[]).fault(value),
+            "any_of" if link.carries.as_deref() != Some("decides") => {
+                let message = "`any_of` is read only on a `decides` link";
+                out.add("bad_value", &name, message);
+                None
+            }
+            "any_of" => Ty::Boolean.fault(value),
             known if blocks::LINK_KEYS.contains(&known) => None,
             _ => {
                 out.add(
@@ -406,9 +423,17 @@ fn decisions(m: &Model, out: &mut Out) {
         if part.block() != Some("decision_class") {
             continue;
         }
-        let mut by_scope: BTreeMap<Option<String>, Vec<&str>> = BTreeMap::new();
+        // Per scope: the deciding parts of each plain link, and the parts of the links marked
+        // `any_of`, by mode. The links marked `any_of` of one mode are one decider.
+        type Deciders<'a> = (Vec<&'a str>, BTreeMap<Option<String>, Vec<&'a str>>);
+        let mut by_scope: BTreeMap<Option<String>, Deciders> = BTreeMap::new();
         for (from, _, link) in m.carrying("decides").filter(|(_, to, _)| *to == part.name) {
-            by_scope.entry(link.text("scope")).or_default().push(from);
+            let (plain, any_of) = by_scope.entry(link.text("scope")).or_default();
+            if link.get("any_of").and_then(Node::as_bool) == Some(true) {
+                any_of.entry(link.text("mode")).or_default().push(from);
+            } else {
+                plain.push(from);
+            }
         }
         if by_scope.is_empty() {
             out.add(
@@ -417,16 +442,34 @@ fn decisions(m: &Model, out: &mut Out) {
                 "no `decides` link ends here",
             );
         }
-        for (scope, deciders) in by_scope.iter().filter(|(_, d)| d.len() > 1) {
+        for (scope, (plain, any_of)) in &by_scope {
+            if plain.len() + any_of.len() < 2 {
+                continue;
+            }
             let scope = match scope {
                 Some(unit) => format!("the scope `{unit}`"),
                 None => "the whole organization".to_string(),
             };
-            let message = format!(
-                "{} `decides` links for {scope}: from {}",
-                deciders.len(),
-                deciders.join(", ")
-            );
+            let message = if any_of.is_empty() {
+                format!(
+                    "{} `decides` links for {scope}: from {}",
+                    plain.len(),
+                    plain.join(", ")
+                )
+            } else {
+                let modes = any_of.len() > 1;
+                let groups = any_of.iter().map(|(mode, parts)| match mode {
+                    Some(mode) if modes => format!("any one of {} ({mode})", parts.join(", ")),
+                    _ => format!("any one of {}", parts.join(", ")),
+                });
+                let deciders: Vec<String> =
+                    plain.iter().map(|p| p.to_string()).chain(groups).collect();
+                format!(
+                    "{} deciders for {scope}: {}",
+                    deciders.len(),
+                    deciders.join("; ")
+                )
+            };
             out.add("class_with_two_deciders", &part.name, message);
         }
     }

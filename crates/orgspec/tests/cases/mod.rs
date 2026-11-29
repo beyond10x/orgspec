@@ -2,6 +2,7 @@ mod change;
 mod cli;
 mod common;
 mod composition;
+mod decision;
 mod escalation;
 mod exceptions;
 mod forums;

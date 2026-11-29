@@ -1,0 +1,22 @@
+format: orgspec-organization/1
+organization: bakery
+origin: invented
+summary: A bakery whose flour is ordered by whichever shift lead is on duty, and whose prices are set by the head baker.
+parts:
+  bakery: { block: organization }
+  board:  { block: unit, nature: governing, in: bakery }
+  shop:   { block: unit, nature: line, in: bakery }
+  head:   { block: position, in: shop }
+  day:    { block: position, in: shop }
+  night:  { block: position, in: shop }
+  flour:  { block: decision_class }
+  prices: { block: decision_class }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: day, to: head, carries: reports_to }
+  - { from: night, to: head, carries: reports_to }
+  - { from: day, to: flour, carries: decides, mode: sole, any_of: true }
+  - { from: night, to: flour, carries: decides, mode: sole, any_of: true }
+  - { from: head, to: prices, carries: decides }
+  - { from: day, to: prices, carries: decides, scope: shop, any_of: true }
+  - { from: night, to: prices, carries: decides, scope: shop, any_of: true }
