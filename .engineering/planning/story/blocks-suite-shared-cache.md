@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:blocks-suite-shared-cache
 kind: story
-status: active
+status: implemented
 title: The blocks suite is synthesized once per digest across worktrees and CI runs
 summary: 'Gate at 117 s of 120 s, synthesis 62 s: share the suite cache on the build node and in CI.'
 scope:
@@ -10,10 +10,11 @@ scope:
   path: .github/workflows/gate.yml
 - confidence: cited
   path: scripts/check-blocks-conform.sh
-revision: 4
+revision: 5
 transitions:
 - {from: "draft", to: "proposed", at: "2026-11-29T16:33:38Z", actor: "human:operator", revision: 3}
 - {from: "proposed", to: "active", at: "2026-11-29T16:33:38Z", actor: "human:operator", revision: 4}
+- {from: "active", to: "implemented", at: "2026-11-29T16:40:13Z", actor: "human:operator", revision: 5, decided_on: {"recorded":{"test_result":1}}}
 ---
 ## Outcome
 
