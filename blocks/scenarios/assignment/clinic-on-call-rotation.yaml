@@ -1,0 +1,249 @@
+# An invented clinic rotates its on-call seat among three nurses, a week each, in the order the
+# pool lists them. The first nurse hands over to the second, who acknowledges it; the second
+# hands over to the third, who has not acknowledged yet, and the view of unacknowledged
+# handovers shows it. A handover goes to a member of the pool and to another member; only the
+# next holder acknowledges it, once. An ended rotation takes no handover.
+#
+#   0d01 party clinic, 0d02 organization, 0d03 to 0d05 parties nurse, 0d06 to 0d08 their
+#   memberships, 0d09 rotation, 0d0a and 0d0b handovers, 0d11 position on call,
+#   0d99 an identifier nobody recorded
+type: ess-scenario/7
+domain: org.assignment
+scenario: clinic-on-call-rotation
+summary: A rotation hands its seat over in turn; only the next holder acknowledges (NotTheNextHolder), once; an unacknowledged handover stays in view.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000d01
+      kind: Organization
+      name: clinic
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      party_id: 00000000-0000-4000-8000-000000000d01
+      name: clinic
+      purpose: Treats the patients of a district.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.party.RegisterParty
+    input: {party_id: 00000000-0000-4000-8000-000000000d03, kind: Human, name: first nurse, at: 2026-11-27T09:00:02Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:03Z
+    command: org.party.RegisterParty
+    input: {party_id: 00000000-0000-4000-8000-000000000d04, kind: Human, name: second nurse, at: 2026-11-27T09:00:03Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:04Z
+    command: org.party.RegisterParty
+    input: {party_id: 00000000-0000-4000-8000-000000000d05, kind: Human, name: third nurse, at: 2026-11-27T09:00:04Z}
+    outcome: registered
+  - at: 2026-11-27T09:00:05Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d06
+      party_id: 00000000-0000-4000-8000-000000000d03
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      basis: Employed
+      at: 2026-11-27T09:00:05Z
+    outcome: invited
+  - at: 2026-11-27T09:00:06Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d07
+      party_id: 00000000-0000-4000-8000-000000000d04
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      basis: Employed
+      at: 2026-11-27T09:00:06Z
+    outcome: invited
+  - at: 2026-11-27T09:00:07Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000d08
+      party_id: 00000000-0000-4000-8000-000000000d05
+      organization_id: 00000000-0000-4000-8000-000000000d02
+      basis: Employed
+      at: 2026-11-27T09:00:07Z
+    outcome: invited
+
+  # a rotation of one member is no rotation
+  - at: 2026-11-27T09:01:00Z
+    command: org.assignment.StartRotation
+    input:
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      position_id: 00000000-0000-4000-8000-000000000d11
+      pool: [00000000-0000-4000-8000-000000000d06]
+      period: P7D
+      at: 2026-11-27T09:01:00Z
+    outcome: pool-too-small
+    error:
+      name: org.assignment.PoolTooSmall
+      fields: {rotation_id: 00000000-0000-4000-8000-000000000d09}
+    no_events: [org.assignment.RotationStarted]
+  - at: 2026-11-27T09:01:01Z
+    command: org.assignment.StartRotation
+    input:
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      position_id: 00000000-0000-4000-8000-000000000d11
+      pool:
+        - 00000000-0000-4000-8000-000000000d06
+        - 00000000-0000-4000-8000-000000000d07
+        - 00000000-0000-4000-8000-000000000d08
+      period: P7D
+      at: 2026-11-27T09:01:01Z
+    outcome: started
+    events:
+      - event: org.assignment.RotationStarted
+        payload:
+          rotation_id: 00000000-0000-4000-8000-000000000d09
+          position_id: 00000000-0000-4000-8000-000000000d11
+          pool:
+            - 00000000-0000-4000-8000-000000000d06
+            - 00000000-0000-4000-8000-000000000d07
+            - 00000000-0000-4000-8000-000000000d08
+          period: P7D
+          at: 2026-11-27T09:01:01Z
+
+  # the first handover, and who may take it
+  - at: 2026-12-04T09:00:00Z
+    command: org.assignment.HandOver
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      from_membership: 00000000-0000-4000-8000-000000000d06
+      to_membership: 00000000-0000-4000-8000-000000000d99
+      at: 2026-12-04T09:00:00Z
+    outcome: not-in-pool
+    error:
+      name: org.assignment.NotInPool
+      fields:
+        rotation_id: 00000000-0000-4000-8000-000000000d09
+        membership_id: 00000000-0000-4000-8000-000000000d99
+    no_events: [org.assignment.HandedOver]
+  - at: 2026-12-04T09:00:01Z
+    command: org.assignment.HandOver
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      from_membership: 00000000-0000-4000-8000-000000000d06
+      to_membership: 00000000-0000-4000-8000-000000000d06
+      at: 2026-12-04T09:00:01Z
+    outcome: same-member
+    error:
+      name: org.assignment.HandoverToSameMember
+      fields: {membership_id: 00000000-0000-4000-8000-000000000d06}
+    no_events: [org.assignment.HandedOver]
+  - at: 2026-12-04T09:00:02Z
+    command: org.assignment.HandOver
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      from_membership: 00000000-0000-4000-8000-000000000d06
+      to_membership: 00000000-0000-4000-8000-000000000d07
+      at: 2026-12-04T09:00:02Z
+    outcome: handed-over
+    events:
+      - event: org.assignment.HandedOver
+        payload:
+          handover_id: 00000000-0000-4000-8000-000000000d0a
+          rotation_id: 00000000-0000-4000-8000-000000000d09
+          from_membership: 00000000-0000-4000-8000-000000000d06
+          to_membership: 00000000-0000-4000-8000-000000000d07
+          at: 2026-12-04T09:00:02Z
+  - at: 2026-12-04T09:10:00Z
+    command: org.assignment.AcknowledgeHandover
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      acknowledged_by: 00000000-0000-4000-8000-000000000d08
+      at: 2026-12-04T09:10:00Z
+    outcome: not-the-next-holder
+    error:
+      name: org.assignment.NotTheNextHolder
+      fields:
+        handover_id: 00000000-0000-4000-8000-000000000d0a
+        membership_id: 00000000-0000-4000-8000-000000000d08
+    no_events: [org.assignment.HandoverAcknowledged]
+  - at: 2026-12-04T09:10:01Z
+    command: org.assignment.AcknowledgeHandover
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      acknowledged_by: 00000000-0000-4000-8000-000000000d07
+      at: 2026-12-04T09:10:01Z
+    outcome: acknowledged
+    events:
+      - event: org.assignment.HandoverAcknowledged
+        payload:
+          handover_id: 00000000-0000-4000-8000-000000000d0a
+          rotation_id: 00000000-0000-4000-8000-000000000d09
+          to_membership: 00000000-0000-4000-8000-000000000d07
+          at: 2026-12-04T09:10:01Z
+  - at: 2026-12-04T09:10:02Z
+    command: org.assignment.AcknowledgeHandover
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      acknowledged_by: 00000000-0000-4000-8000-000000000d07
+      at: 2026-12-04T09:10:02Z
+    outcome: wrong-state
+    error:
+      name: org.assignment.HandoverStateConflict
+      fields: {handover_id: 00000000-0000-4000-8000-000000000d0a, state: Acknowledged}
+    no_events: [org.assignment.HandoverAcknowledged]
+
+  # the second handover is not acknowledged
+  - at: 2026-12-11T09:00:00Z
+    command: org.assignment.HandOver
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d0b
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      from_membership: 00000000-0000-4000-8000-000000000d07
+      to_membership: 00000000-0000-4000-8000-000000000d08
+      at: 2026-12-11T09:00:00Z
+    outcome: handed-over
+
+  # an ended rotation takes no handover
+  - at: 2026-12-18T09:00:00Z
+    command: org.assignment.EndRotation
+    input: {rotation_id: 00000000-0000-4000-8000-000000000d09, at: 2026-12-18T09:00:00Z}
+    outcome: ended
+  - at: 2026-12-18T09:00:01Z
+    command: org.assignment.HandOver
+    input:
+      handover_id: 00000000-0000-4000-8000-000000000d99
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      from_membership: 00000000-0000-4000-8000-000000000d08
+      to_membership: 00000000-0000-4000-8000-000000000d06
+      at: 2026-12-18T09:00:01Z
+    outcome: rotation-ended
+    error:
+      name: org.assignment.RotationAlreadyEnded
+      fields: {rotation_id: 00000000-0000-4000-8000-000000000d09}
+    no_events: [org.assignment.HandedOver]
+
+assert:
+  - view: org.assignment.UnacknowledgedHandovers
+    contains:
+      handover_id: 00000000-0000-4000-8000-000000000d0b
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      from_membership: 00000000-0000-4000-8000-000000000d07
+      to_membership: 00000000-0000-4000-8000-000000000d08
+      handed_at: 2026-12-11T09:00:00Z
+  - view: org.assignment.UnacknowledgedHandovers
+    counts:
+      at_least: 1
+      at_most: 1
+  - view: org.assignment.Handovers
+    contains:
+      handover_id: 00000000-0000-4000-8000-000000000d0a
+      acknowledged_at: 2026-12-04T09:10:01Z
+      state: Acknowledged
+  - view: org.assignment.Rotations
+    contains:
+      rotation_id: 00000000-0000-4000-8000-000000000d09
+      position_id: 00000000-0000-4000-8000-000000000d11
+      period: P7D
+      state: Ended

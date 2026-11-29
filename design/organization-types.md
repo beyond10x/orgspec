@@ -242,13 +242,18 @@ origin: invented
 assignments:
   - { position: lead,  holder: p1 }
   - { position: maker, holder: p2 }
+  - { position: maker, holder: p3, scope: users }
 ```
 
 - `organization` is the organization of the design; a document for another one is refused.
 - A `holder` is a handle the organization chooses. The checker compares handles and reads
   nothing else about them; the mapping to parties stays with the organization.
+- `scope`, optional, limits an assignment to one outside relationship: a relationship part of
+  the design, as a seller holds a position for one customer. Without it the assignment holds
+  for the whole position. A `decides` link and a policy part take a relationship part as their
+  `scope` the same way, beside a unit.
 - `orgspec check --assignments <file> <design>` reads it. An assignment that names no position
-  of the design is refused (`unknown_assignment`).
+  of the design, or a `scope` that is no relationship part, is refused (`unknown_assignment`).
 - The document belongs to the restricted tier (§ "What stays private").
 
 A rule form that cannot be written with these is a reason to add a form here, in public, in

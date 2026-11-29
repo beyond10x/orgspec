@@ -89,6 +89,101 @@ entities:
           to: Ended
           summary: A proposal that is dropped ends the same way as an assignment that was active.
 
+  # UNMAPPED: that the members of the pool are on record is not checked. A guard over a list of
+  # references reads every row it names and stands beside no other related row
+  # (ESS-COMMAND-004, see org.decision.ProposeDecisionRight). Taken: the pool is stored as
+  # given, and the relation `members` declares what it names.
+  # UNMAPPED: that a turn lasts `period` and that the next holder is the one after the current
+  # one in `pool` are not held: ESS has no time plus duration and no element of a list at a
+  # stored index (`ESS-SPEC-012`). A handover is held to a member of the pool.
+  - name: org.assignment.Rotation
+    naming:
+      summary: >-
+        One position held in turns by the members of a pool, each for one period, in the order
+        the pool lists them: an on-call seat, a chair that passes around. Each change of holder
+        is a handover the next holder acknowledges; the holder itself is an assignment, as for
+        any seat. Active until ended.
+    identity:
+      name: rotation_id
+      type: org.shared.RotationId
+    fields:
+      - name: position_id
+        type: org.shared.PositionId
+      - name: pool
+        type: List<org.shared.MembershipId>
+        summary: The members who take turns, in the order of their turns.
+      - name: period
+        type: Duration
+        summary: How long one turn lasts.
+      - name: started_at
+        type: Timestamp
+      - name: ended_at
+        type: Optional<Timestamp>
+    relations:
+      - name: position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: position_id
+      - name: members
+        kind: references
+        target: org.membership.Membership
+        cardinality: many
+        via: pool
+    lifecycle:
+      initial: Active
+      states:
+        - {name: Active, summary: "The seat passes from one member of the pool to the next."}
+        - {name: Ended, summary: "No more turns. The row stays on record."}
+      terminal: [Ended]
+      transitions:
+        - {name: end, from: [Active], to: Ended}
+
+  - name: org.assignment.Handover
+    naming:
+      summary: >-
+        One turn of a rotation passes from one member to the next. Pending until the next
+        holder acknowledges it; a pending handover is a seat whose next holder has not said
+        they hold it.
+    identity:
+      name: handover_id
+      type: org.shared.HandoverId
+    fields:
+      - name: rotation_id
+        type: org.shared.RotationId
+      - name: from_membership
+        type: org.shared.MembershipId
+      - name: to_membership
+        type: org.shared.MembershipId
+      - name: handed_at
+        type: Timestamp
+      - name: acknowledged_at
+        type: Optional<Timestamp>
+    relations:
+      - name: rotation
+        kind: references
+        target: org.assignment.Rotation
+        cardinality: one
+        via: rotation_id
+      - name: outgoing_member
+        kind: references
+        target: org.membership.Membership
+        cardinality: one
+        via: from_membership
+      - name: next_member
+        kind: references
+        target: org.membership.Membership
+        cardinality: one
+        via: to_membership
+    lifecycle:
+      initial: Pending
+      states:
+        - {name: Pending, summary: "Handed over; the next holder has not acknowledged it."}
+        - {name: Acknowledged, summary: "The next holder said they hold the seat."}
+      terminal: [Acknowledged]
+      transitions:
+        - {name: acknowledge, from: [Pending], to: Acknowledged}
+
 errors:
   - name: org.assignment.AgentWithoutAccountablePosition
     summary: >-
@@ -126,6 +221,59 @@ errors:
     fields:
       - {name: assignment_id, type: org.shared.AssignmentId}
       - {name: state, type: org.assignment.Assignment.State}
+
+  - name: org.assignment.RotationExists
+    summary: A rotation of this identity exists, and nothing was started.
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+
+  - name: org.assignment.PoolTooSmall
+    summary: A rotation passes a seat among at least two members, and the pool names fewer.
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+
+  - name: org.assignment.RotationNotFound
+    summary: No rotation of this identity is on record, and nothing changed.
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+
+  - name: org.assignment.RotationAlreadyEnded
+    summary: The rotation has ended, so its seat is handed over no more. Nothing changed.
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+
+  - name: org.assignment.NotInPool
+    summary: The next holder is no member of the rotation's pool, and nothing was handed over.
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: membership_id, type: org.shared.MembershipId}
+
+  - name: org.assignment.HandoverToSameMember
+    summary: A handover passes the seat to another member, and the command names one member twice.
+    fields:
+      - {name: membership_id, type: org.shared.MembershipId}
+
+  - name: org.assignment.HandoverExists
+    summary: A handover of this identity exists, and nothing was handed over.
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+
+  - name: org.assignment.HandoverNotFound
+    summary: No handover of this identity is on record, and nothing changed.
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+
+  - name: org.assignment.NotTheNextHolder
+    summary: Only the member the seat was handed to acknowledges a handover. Nothing changed.
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: membership_id, type: org.shared.MembershipId}
+
+  - name: org.assignment.HandoverStateConflict
+    summary: The handover was already acknowledged, and nothing changed.
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: state, type: org.assignment.Handover.State}
 
 events:
   - name: org.assignment.AssignmentProposed
@@ -166,6 +314,34 @@ events:
       - {name: membership_id, type: org.shared.MembershipId}
       - {name: position_id, type: org.shared.PositionId}
       - {name: ended_from, type: org.assignment.Assignment.State}
+      - {name: at, type: Timestamp}
+
+  - name: org.assignment.RotationStarted
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: pool, type: List<org.shared.MembershipId>}
+      - {name: period, type: Duration}
+      - {name: at, type: Timestamp}
+
+  - name: org.assignment.RotationEnded
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: at, type: Timestamp}
+
+  - name: org.assignment.HandedOver
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: from_membership, type: org.shared.MembershipId}
+      - {name: to_membership, type: org.shared.MembershipId}
+      - {name: at, type: Timestamp}
+
+  - name: org.assignment.HandoverAcknowledged
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: to_membership, type: org.shared.MembershipId}
       - {name: at, type: Timestamp}
 
 commands:
@@ -405,6 +581,190 @@ commands:
             state: {subject: state}
         summary: The assignment had already ended.
 
+  - name: org.assignment.StartRotation
+    naming:
+      wire: start-rotation
+      display: Start a rotation of a position
+      summary: >-
+        The members of the pool take the position in turns, one period each, in the order the
+        pool lists them.
+    input:
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: pool, type: List<org.shared.MembershipId>}
+      - {name: period, type: Duration}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: pool-too-small
+        when: pool.count < 2
+        error: org.assignment.PoolTooSmall
+        payload:
+          org.assignment.PoolTooSmall: {rotation_id: input.rotation_id}
+        summary: One member alone holds the seat by an assignment, not in turns.
+      - name: already-started
+        existing_instance: true
+        error: org.assignment.RotationExists
+        payload:
+          org.assignment.RotationExists: {rotation_id: input.rotation_id}
+      - name: started
+        creates: org.assignment.Rotation
+        instance: rotation_id
+        sets:
+          position_id: input.position_id
+          pool: input.pool
+          period: input.period
+          started_at: input.at
+        emits: [org.assignment.RotationStarted]
+        payload:
+          org.assignment.RotationStarted:
+            rotation_id: input.rotation_id
+            position_id: input.position_id
+            pool: input.pool
+            period: input.period
+            at: input.at
+        summary: The rotation is Active.
+
+  - name: org.assignment.EndRotation
+    naming:
+      wire: end-rotation
+      display: End a rotation
+    input:
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-rotation
+        unknown_instance: true
+        error: org.assignment.RotationNotFound
+        payload:
+          org.assignment.RotationNotFound: {rotation_id: input.rotation_id}
+      - name: ended
+        moves: org.assignment.Rotation.end
+        instance: rotation_id
+        sets:
+          ended_at: input.at
+        emits: [org.assignment.RotationEnded]
+        payload:
+          org.assignment.RotationEnded:
+            rotation_id: input.rotation_id
+            at: input.at
+        summary: No more turns. A pending handover stays pending.
+      - name: wrong-state
+        wrong_state: true
+        error: org.assignment.RotationAlreadyEnded
+        payload:
+          org.assignment.RotationAlreadyEnded: {rotation_id: input.rotation_id}
+        summary: The rotation had already ended.
+
+  - name: org.assignment.HandOver
+    naming:
+      wire: hand-over
+      display: Hand a rotating seat over
+      summary: >-
+        One member of the pool passes the seat to another member of the pool. The handover is
+        Pending until the next holder acknowledges it.
+    input:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: from_membership, type: org.shared.MembershipId}
+      - {name: to_membership, type: org.shared.MembershipId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: same-member
+        when: from_membership == to_membership
+        error: org.assignment.HandoverToSameMember
+        payload:
+          org.assignment.HandoverToSameMember: {membership_id: input.to_membership}
+      - name: already-handed-over
+        existing_instance: true
+        error: org.assignment.HandoverExists
+        payload:
+          org.assignment.HandoverExists: {handover_id: input.handover_id}
+      - name: no-such-rotation
+        when_related: {via: input.rotation_id, exists: false}
+        error: org.assignment.RotationNotFound
+        payload:
+          org.assignment.RotationNotFound: {rotation_id: input.rotation_id}
+      - name: rotation-ended
+        when_related: {via: input.rotation_id, predicate: state == Ended}
+        error: org.assignment.RotationAlreadyEnded
+        payload:
+          org.assignment.RotationAlreadyEnded: {rotation_id: input.rotation_id}
+      - name: not-in-pool
+        when_related:
+          via: input.rotation_id
+          predicate:
+            not:
+              exists: {in: pool, as: m, that: m == input.to_membership}
+        error: org.assignment.NotInPool
+        payload:
+          org.assignment.NotInPool:
+            rotation_id: input.rotation_id
+            membership_id: input.to_membership
+        summary: The seat rotates among the members of the pool only.
+      - name: handed-over
+        creates: org.assignment.Handover
+        instance: handover_id
+        sets:
+          rotation_id: input.rotation_id
+          from_membership: input.from_membership
+          to_membership: input.to_membership
+          handed_at: input.at
+        emits: [org.assignment.HandedOver]
+        payload:
+          org.assignment.HandedOver:
+            handover_id: input.handover_id
+            rotation_id: input.rotation_id
+            from_membership: input.from_membership
+            to_membership: input.to_membership
+            at: input.at
+        summary: The handover is Pending.
+
+  - name: org.assignment.AcknowledgeHandover
+    naming:
+      wire: acknowledge-handover
+      display: Acknowledge a handover
+      summary: The next holder says they hold the seat now.
+    input:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: acknowledged_by, type: org.shared.MembershipId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-handover
+        unknown_instance: true
+        error: org.assignment.HandoverNotFound
+        payload:
+          org.assignment.HandoverNotFound: {handover_id: input.handover_id}
+      - name: not-the-next-holder
+        when_subject:
+          predicate: to_membership != input.acknowledged_by
+        error: org.assignment.NotTheNextHolder
+        payload:
+          org.assignment.NotTheNextHolder:
+            handover_id: input.handover_id
+            membership_id: input.acknowledged_by
+        summary: A handover is acknowledged by the member it was handed to.
+      - name: acknowledged
+        moves: org.assignment.Handover.acknowledge
+        instance: handover_id
+        sets:
+          acknowledged_at: input.at
+        emits: [org.assignment.HandoverAcknowledged]
+        payload:
+          org.assignment.HandoverAcknowledged:
+            handover_id: input.handover_id
+            rotation_id: {subject: rotation_id}
+            to_membership: {subject: to_membership}
+            at: input.at
+        summary: The handover is Acknowledged.
+      - name: wrong-state
+        wrong_state: true
+        error: org.assignment.HandoverStateConflict
+        payload:
+          org.assignment.HandoverStateConflict:
+            handover_id: input.handover_id
+            state: {subject: state}
+        summary: A handover is acknowledged once.
+
 views:
   - name: org.assignment.Assignments
     source: org.assignment.Assignment
@@ -462,3 +822,48 @@ views:
     naming:
       wire: assignments-of-membership
       display: Assignments of a membership
+
+  - name: org.assignment.Rotations
+    source: org.assignment.Rotation
+    consistency: read_your_writes
+    fields:
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: position_id, type: org.shared.PositionId}
+      - {name: pool, type: List<org.shared.MembershipId>}
+      - {name: period, type: Duration}
+      - {name: started_at, type: Timestamp}
+      - {name: ended_at, type: Optional<Timestamp>}
+      - {name: state, type: org.assignment.Rotation.State}
+    naming:
+      wire: rotations
+      display: Rotations
+
+  - name: org.assignment.Handovers
+    source: org.assignment.Handover
+    consistency: read_your_writes
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: from_membership, type: org.shared.MembershipId}
+      - {name: to_membership, type: org.shared.MembershipId}
+      - {name: handed_at, type: Timestamp}
+      - {name: acknowledged_at, type: Optional<Timestamp>}
+      - {name: state, type: org.assignment.Handover.State}
+    naming:
+      wire: handovers
+      display: Handovers
+
+  # The seats whose next holder has not acknowledged the handover yet.
+  - name: org.assignment.UnacknowledgedHandovers
+    source: org.assignment.Handover
+    consistency: read_your_writes
+    filter: state == Pending
+    fields:
+      - {name: handover_id, type: org.shared.HandoverId}
+      - {name: rotation_id, type: org.shared.RotationId}
+      - {name: from_membership, type: org.shared.MembershipId}
+      - {name: to_membership, type: org.shared.MembershipId}
+      - {name: handed_at, type: Timestamp}
+    naming:
+      wire: unacknowledged-handovers
+      display: Unacknowledged handovers

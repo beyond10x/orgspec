@@ -11,13 +11,15 @@ use std::path::{Path, PathBuf};
 pub const FORMAT: &str = "orgspec-assignments/1";
 
 const KEYS: &[&str] = &["format", "organization", "origin", "summary", "assignments"];
-const ENTRY_KEYS: &[&str] = &["position", "holder"];
+const ENTRY_KEYS: &[&str] = &["position", "holder", "scope"];
 
-/// One holder in one position.
+/// One holder in one position, optionally for one outside relationship (`scope`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Assignment {
     pub position: String,
     pub holder: String,
+    /// The relationship part the assignment is limited to; none means the whole position.
+    pub scope: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -78,6 +80,10 @@ impl Assignments {
                     entries.push(Assignment {
                         position: text(item, "position", &at)?,
                         holder: text(item, "holder", &at)?,
+                        scope: match item.get("scope") {
+                            None => None,
+                            Some(_) => Some(text(item, "scope", &at)?),
+                        },
                     });
                 }
             }

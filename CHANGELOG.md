@@ -12,25 +12,6 @@
   contradicts `mode` and `enforce_from` cannot be read, and neither can `tolerance` or
   `status: enforce` beside an unmeasured baseline. `enforce_from` is now read as a calendar
   date, like `since`.
-- Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,
-  with a budget and a period that ends; opened, re-budgeted while open, and delivered or
-  stopped. Three KPIs in the catalogue.
-- Block `capacity` (`org.capacity`, layer 7): the hours a position's holders have for a period
-  and their allocations to an initiative or to running work. An allocation whose stated running
-  total is above the capacity's hours is refused (`OverAllocated`). Three KPIs in the catalogue.
-- `org.change`: a move names the initiative that carries it and the capacity it needs, with the
-  hours (`initiative_id`, `capacity_id`, `needs_hours` on `ListMove`, the move, `MoveListed`
-  and the `Moves` view). The KPI `change_moves_carried_share` reads them.
-- Selector key `border: true|false`: picks the parts the design's `border` lists, or those it
-  does not. It works in every selector, `forbid` and `value` included.
-- Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
-  `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
-  `role_kind`.
-- A design lists dated `exceptions` from rules of its types (`rule`, `subject`, `reason`,
-  `expires`). A violation an unexpired exception covers is excepted: listed, not gated, and
-  counted in the summary line and under `excepted` in `--json`. An expired exception counts as
-  none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
-  part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
 - `defaults` take `direction: in`: the default adds a link from the part matching `from` into
   each selected part that has no such link ending there. `direction: out` stays the default and
   names the other end under `to`.
@@ -54,6 +35,58 @@
 - An escalation level may be a party outside the organization: `org.escalation.PathLevel`
   holds `asks`, a position or a relationship (was `position_id`), and `escalation_dead_end`
   takes a chain that ends at a relationship part as ended.
+- Scope of one outside relationship: a `decides` link and a policy part take a relationship part
+  as `scope` beside a unit, and an assignment of `orgspec-assignments/1` takes an optional
+  `scope` that names a relationship part (`unknown_assignment` otherwise). `org.design.AddLink`
+  takes a relationship part as scope; its error `ScopeNotUnit` is now
+  `ScopeNotUnitOrRelationship` (outcome `scope-not-unit-or-relationship`). `org.relationship`
+  holds a scope of an assignment, a decision right or a policy to one relationship
+  (`ScopeAssignment`, `ScopeDecisionRight`, `ScopePolicy`, `LiftScope`, view
+  `ScopesOfRelationship`).
+- `org.decision`: a decision right may name an `approver`. A taken decision under it waits for
+  a sign-off (`RequestSignOff`; Pending, Approved, Declined), which only the approver gives
+  (`ApproveDecision`) or refuses (`DeclineDecision`); any other position is refused
+  (`NotTheApprover`). View `SignOffsAwaiting`.
+- `org.assignment`: a rotation passes a position among a pool of members, one period each, in
+  the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
+  pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
+  `NotTheNextHolder`); view `UnacknowledgedHandovers`.
+
+## [0.3.0] - 2026-11-29
+
+- Block `initiative` (`org.initiative`, layer 6): a bounded effort that moves a committed goal,
+  with a budget and a period that ends; opened, re-budgeted while open, and delivered or
+  stopped. Three KPIs in the catalogue.
+- Block `capacity` (`org.capacity`, layer 7): the hours a position's holders have for a period
+  and their allocations to an initiative or to running work. An allocation whose stated running
+  total is above the capacity's hours is refused (`OverAllocated`). Three KPIs in the catalogue.
+- `org.change`: a move names the initiative that carries it and the capacity it needs, with the
+  hours (`initiative_id`, `capacity_id`, `needs_hours` on `ListMove`, the move, `MoveListed`
+  and the `Moves` view). The KPI `change_moves_carried_share` reads them.
+- Selector key `border: true|false`: picks the parts the design's `border` lists, or those it
+  does not. It works in every selector, `forbid` and `value` included.
+- Rule form `steps` (`each`, `first`, `then`): in every matched process, each step matching
+  `then` has a step matching `first` before it. A step matcher reads `activity`, `role` and
+  `role_kind`.
+- A design lists dated `exceptions` from rules of its types (`rule`, `subject`, `reason`,
+  `expires`). A violation an unexpired exception covers is excepted: listed, not gated, and
+  counted in the summary line and under `excepted` in `--json`. An expired exception counts as
+  none. Structural rule `unknown_exception` refuses one that names no rule of the types or no
+  part, link or organization. `orgspec check --today` and `orgspec change --today` set the day.
+- `orgspec change --accept <file>`: orders the moves of a design that already breaks rules. The
+  file is the JSON `orgspec check --json` prints for the first design; a violation is matched
+  by rule and subject. No step may add a violation beyond the accepted ones, and an accepted
+  violation a step took away may not come back; the step that adds one is named. An order lists
+  the accepted violations the last design keeps (`kept:`, `kept` in `--json`).
+- `orgspec simulate` reads `seats` and `held_by` of the deciding part. Seats decide in
+  parallel; each holder kind has a default behaviour profile (handling time, wrong decisions
+  in 1000, working hours): human 100 %, 50, 8 h from 09:00; agent 25 %, 100, 24 h; mixed
+  50 %, 20, 12 h from 07:00. A wrong decision goes back into the queue and is decided again.
+  New rows `held_by`, `seats` and `reworked`; `--json` adds `held_by`, `seats`, `profile` and
+  `reworked`. Readings of a human decider change: it now works its hours and errs, so the
+  readings of earlier versions differ. A holder kind without a profile, or seats outside 1 to
+  100, is refused by name (exit 2). The example pages keep one seat that is always present
+  and never wrong.
 
 ## [0.2.0] - 2026-11-29
 

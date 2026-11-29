@@ -3,10 +3,13 @@ design                    organizations/clinic.yaml  organizations/studio.yaml
 decision_class            medication                 priority
 scope                     -                          -
 decider                   doctor                     lead
+held_by                   human                      human
+seats                     4                          1
 forum                     round                      weekly
 forum_minutes             1440                       10080
 arrived                   168                        168
-completed                 156                        84
-pending                   12                         84
-mean_wait_minutes         1222.7                     8749.5
-decision_latency_seconds  79530                      543450
+completed                 155                        36
+pending                   13                         132
+reworked                  8                          1
+mean_wait_minutes         1427.1                     12676.3
+decision_latency_seconds  90600                      751560

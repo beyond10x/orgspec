@@ -2,7 +2,7 @@
 format: aep.planning-md/3
 id: story:organization-winding-down
 kind: story
-status: draft
+status: active
 title: Organization winding-down state
 summary: 'G12: A winding-down state with its command and event; dissolve only from it.'
 tags:
@@ -10,7 +10,10 @@ tags:
 - gaps-2026-11-29
 relations:
 - decomposes: epic:gaps-first-private-description
-revision: 1
+revision: 3
+transitions:
+- {from: "draft", to: "proposed", at: "2026-11-29T16:56:53Z", actor: "human:operator", revision: 2}
+- {from: "proposed", to: "active", at: "2026-11-29T16:56:53Z", actor: "human:operator", revision: 3}
 ---
 ## Outcome
 

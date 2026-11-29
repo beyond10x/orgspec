@@ -62,8 +62,9 @@ This repository is public. That decides most of the rules below.
 - `task check` is the gate. Parts: `check:public`, `check:blocks`, `check:scripts`,
   `check:rust`, `test`, `check:types`.
 - The test step ends within 120 s and no test runs over 60 s. An expensive product is made once
-  per digest of its sources (`scripts/check-blocks-conform.sh` keeps the synthesized suite under
-  `target/blocks-conform/`), never once per test.
+  per digest of its sources (`scripts/check-blocks-conform.sh` keeps the synthesized suite in
+  `$XDG_CACHE_HOME/orgspec/blocks-conform-suites`, one cache for every worktree on a machine,
+  and CI restores it with `actions/cache` under the digest), never once per test or per worktree.
 - The tests make no network request and no model call.
 - No Python in anything that stays here. Scripts are POSIX sh; tools are Rust.
 - Manifests and configuration files carry no comments.

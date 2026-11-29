@@ -85,7 +85,8 @@ entities:
         One class of decisions, in one unit's scope, belongs to one decider in one mode. The
         decider is a position or a body, never a party, so the right survives a change of
         holder. `consulted` and `informed` are the positions asked before and told after.
-        Proposed until it enters force, InForce until revoked.
+        `approver` is the position that signs off each decision taken under the right; a right
+        without one asks for no sign-off. Proposed until it enters force, InForce until revoked.
     identity:
       name: right_id
       type: org.shared.DecisionRightId
@@ -108,6 +109,8 @@ entities:
         type: List<org.shared.PositionId>
       - name: informed
         type: List<org.shared.PositionId>
+      - name: approver
+        type: Optional<org.shared.PositionId>
       - name: proposed_at
         type: Timestamp
       - name: in_force_since
@@ -135,6 +138,11 @@ entities:
         target: org.position.Position
         cardinality: many
         via: informed
+      - name: approving_position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: approver
     lifecycle:
       initial: Proposed
       states:
@@ -155,7 +163,8 @@ entities:
         One question and its answer. Open until it is decided, taken on its default or
         withdrawn. Decided and TakenOnDefault are the two ways a decision is taken; a taken
         decision keeps every field for good and becomes Superseded when a decision that names it
-        is taken.
+        is taken. A taken decision under a right with an approver waits for its sign-off, a
+        SignOff of its own.
     identity:
       name: decision_id
       type: org.shared.DecisionId
@@ -167,6 +176,11 @@ entities:
       - name: right_id
         type: org.shared.DecisionRightId
         summary: The right the decision was opened under.
+      - name: approver
+        type: Optional<org.shared.PositionId>
+        summary: >-
+          The `approver` of the right, copied when the decision is opened, so that a sign-off
+          reads it from the decision.
       - name: question
         type: String
       - name: options
@@ -213,6 +227,11 @@ entities:
         target: org.position.Position
         cardinality: one
         via: decided_by
+      - name: approving_position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: approver
     lifecycle:
       initial: Open
       states:
@@ -227,6 +246,63 @@ entities:
         - {name: take_default, from: [Open], to: TakenOnDefault}
         - {name: withdraw, from: [Open], to: Withdrawn}
         - {name: supersede, from: [Decided, TakenOnDefault], to: Superseded}
+
+  # UNMAPPED: no chain of rows is read (the decision, then its right), so the decision carries a
+  # copy of its right's `approver`, written when it is opened. No command changes the approver
+  # of a right, so the copy stays true.
+  # UNMAPPED: a sign-off keyed by its decision (identity `DecisionId`) is refused: a command
+  # that reads the decision through `input.decision_id` then names two entities
+  # (ESS-COMMAND-004, `conflicting_declaration`), and so does org.forum.HoldMeeting. Taken: a
+  # sign-off has an identity of its own, and that one decision gets at most one sign-off is not
+  # held: a row-set guard over the sign-offs of the decision is the form EnactDecisionRight
+  # records as ESS-SYNTH-001, not tried here.
+  - name: org.decision.SignOff
+    naming:
+      summary: >-
+        The approval a taken decision waits for. `approver` is the position its right names;
+        only that position approves or declines it. Pending until it is approved or declined.
+        The decision itself stays as it was taken: a declined decision is superseded by a new
+        one, as any taken decision is.
+    identity:
+      name: sign_off_id
+      type: org.shared.SignOffId
+    fields:
+      - name: decision_id
+        type: org.shared.DecisionId
+      - name: approver
+        type: Optional<org.shared.PositionId>
+      - name: requested_at
+        type: Timestamp
+      - name: signed_by
+        type: Optional<org.shared.PositionId>
+      - name: signed_at
+        type: Optional<Timestamp>
+    relations:
+      - name: decision
+        kind: references
+        target: org.decision.Decision
+        cardinality: one
+        via: decision_id
+      - name: approving_position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: approver
+      - name: signing_position
+        kind: references
+        target: org.position.Position
+        cardinality: one
+        via: signed_by
+    lifecycle:
+      initial: Pending
+      states:
+        - {name: Pending, summary: "The decision waits for its approver."}
+        - {name: Approved, summary: "The approver signed the decision off."}
+        - {name: Declined, summary: "The approver refused to sign the decision off."}
+      terminal: [Approved, Declined]
+      transitions:
+        - {name: approve, from: [Pending], to: Approved}
+        - {name: decline, from: [Pending], to: Declined}
 
 errors:
   - name: org.decision.OrganizationNotFound
@@ -346,6 +422,42 @@ errors:
       - {name: decision_id, type: org.shared.DecisionId}
       - {name: state, type: org.decision.Decision.State}
 
+  - name: org.decision.DecisionNotTaken
+    summary: >-
+      A sign-off is asked of a taken decision, and this one is open, withdrawn or superseded.
+      Nothing was recorded.
+    fields:
+      - {name: decision_id, type: org.shared.DecisionId}
+
+  - name: org.decision.NoApprover
+    summary: The decision's right names no approver, so it waits for no sign-off. Nothing was recorded.
+    fields:
+      - {name: decision_id, type: org.shared.DecisionId}
+
+  - name: org.decision.SignOffExists
+    summary: A sign-off of this identity exists, and nothing was asked.
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+
+  - name: org.decision.SignOffNotFound
+    summary: No sign-off of this identity was asked, and nothing changed.
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+
+  - name: org.decision.NotTheApprover
+    summary: >-
+      The position that tried to sign the decision off is not the approver its right names.
+      Nothing changed.
+    fields:
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: position_id, type: org.shared.PositionId}
+
+  - name: org.decision.SignOffStateConflict
+    summary: The sign-off was already approved or declined, and nothing changed.
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: state, type: org.decision.SignOff.State}
+
 events:
   - name: org.decision.DecisionClassDeclared
     fields:
@@ -369,6 +481,7 @@ events:
       - {name: mode, type: org.decision.Mode}
       - {name: consulted, type: List<org.shared.PositionId>}
       - {name: informed, type: List<org.shared.PositionId>}
+      - {name: approver, type: Optional<org.shared.PositionId>}
       - {name: at, type: Timestamp}
 
   - name: org.decision.DecisionRightEnacted
@@ -428,6 +541,27 @@ events:
   - name: org.decision.DecisionWithdrawn
     fields:
       - {name: decision_id, type: org.shared.DecisionId}
+      - {name: at, type: Timestamp}
+
+  - name: org.decision.SignOffRequested
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: approver, type: Optional<org.shared.PositionId>}
+      - {name: at, type: Timestamp}
+
+  - name: org.decision.DecisionApproved
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: approved_by, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+
+  - name: org.decision.DecisionDeclined
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: declined_by, type: org.shared.PositionId}
       - {name: at, type: Timestamp}
 
 commands:
@@ -515,7 +649,8 @@ commands:
       summary: >-
         Writes down that one class in one scope belongs to one decider. `class_reversible`
         repeats the class's `reversible`; the right keeps it, and a value that differs from the
-        class is refused.
+        class is refused. `approver`, when given, is the position that signs off each decision
+        taken under the right.
     input:
       - {name: right_id, type: org.shared.DecisionRightId}
       - {name: class_id, type: org.shared.DecisionClassId}
@@ -526,6 +661,7 @@ commands:
       - {name: mode, type: org.decision.Mode}
       - {name: consulted, type: List<org.shared.PositionId>}
       - {name: informed, type: List<org.shared.PositionId>}
+      - {name: approver, type: Optional<org.shared.PositionId>}
       - {name: at, type: Timestamp}
     outcomes:
       - name: decider-not-exactly-one
@@ -567,6 +703,7 @@ commands:
           mode: input.mode
           consulted: input.consulted
           informed: input.informed
+          approver: input.approver
           proposed_at: input.at
         emits: [org.decision.DecisionRightProposed]
         payload:
@@ -578,6 +715,7 @@ commands:
             mode: input.mode
             consulted: input.consulted
             informed: input.informed
+            approver: input.approver
             at: input.at
         summary: The right is written down and Proposed.
 
@@ -740,6 +878,7 @@ commands:
           class_id: {related: {via: input.right_id, field: class_id}}
           scope: {related: {via: input.right_id, field: scope}}
           right_id: input.right_id
+          approver: {related: {via: input.right_id, field: approver}}
           question: input.question
           options: input.options
           default_option: input.default_option
@@ -845,6 +984,7 @@ commands:
           class_id: {related: {via: input.right_id, field: class_id}}
           scope: {related: {via: input.right_id, field: scope}}
           right_id: input.right_id
+          approver: {related: {via: input.right_id, field: approver}}
           question: input.question
           options: input.options
           default_option: input.default_option
@@ -1087,6 +1227,166 @@ commands:
             state: {subject: state}
         summary: A taken decision is not withdrawn; a new decision supersedes it.
 
+  # Synthesis: no generated scenario reaches a sign-off (ESS-SYNTH-003 for the branches of
+  # RequestSignOff, which need a taken decision; ESS-SYNTH-004 for ApproveDecision,
+  # DeclineDecision and the states of a sign-off). The authored scenario
+  # blocks/scenarios/decision/bakery-decision-signed-off.yaml reaches every outcome of the three
+  # commands.
+  - name: org.decision.RequestSignOff
+    naming:
+      wire: request-sign-off
+      display: Ask for the sign-off of a decision
+      summary: >-
+        A taken decision under a right that names an approver waits for that approver. The
+        decision must be on record and taken (Decided or TakenOnDefault).
+    input:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: already-requested
+        existing_instance: true
+        error: org.decision.SignOffExists
+        payload:
+          org.decision.SignOffExists: {sign_off_id: input.sign_off_id}
+      - name: no-such-decision
+        when_related: {via: input.decision_id, exists: false}
+        error: org.decision.DecisionNotFound
+        payload:
+          org.decision.DecisionNotFound: {decision_id: input.decision_id}
+      - name: decision-not-taken
+        when_related:
+          via: input.decision_id
+          predicate:
+            state: {not_in: [Decided, TakenOnDefault]}
+        error: org.decision.DecisionNotTaken
+        payload:
+          org.decision.DecisionNotTaken: {decision_id: input.decision_id}
+        summary: An open question has nothing to sign off; a withdrawn or superseded one no longer.
+      - name: no-approver
+        when_related: {via: input.decision_id, predicate: not defined(approver)}
+        error: org.decision.NoApprover
+        payload:
+          org.decision.NoApprover: {decision_id: input.decision_id}
+        summary: A right without an approver asks for no sign-off.
+      - name: requested
+        creates: org.decision.SignOff
+        instance: sign_off_id
+        sets:
+          decision_id: input.decision_id
+          approver: {related: {via: input.decision_id, field: approver}}
+          requested_at: input.at
+        emits: [org.decision.SignOffRequested]
+        payload:
+          org.decision.SignOffRequested:
+            sign_off_id: input.sign_off_id
+            decision_id: input.decision_id
+            approver: {related: {via: input.decision_id, field: approver}}
+            at: input.at
+        summary: The sign-off is Pending.
+
+  - name: org.decision.ApproveDecision
+    naming:
+      wire: approve-decision
+      display: Sign a decision off
+      summary: The approver the decision's right names signs the taken decision off.
+    input:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: approved_by, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-sign-off
+        unknown_instance: true
+        error: org.decision.SignOffNotFound
+        payload:
+          org.decision.SignOffNotFound: {sign_off_id: input.sign_off_id}
+      - name: not-the-approver
+        when_subject:
+          predicate:
+            any:
+              - not defined(approver)
+              - approver != input.approved_by
+        error: org.decision.NotTheApprover
+        payload:
+          org.decision.NotTheApprover:
+            decision_id: {subject: decision_id}
+            position_id: input.approved_by
+        summary: An approval by a position without the right to approve is refused.
+      - name: approved
+        moves: org.decision.SignOff.approve
+        instance: sign_off_id
+        sets:
+          signed_by: input.approved_by
+          signed_at: input.at
+        emits: [org.decision.DecisionApproved]
+        payload:
+          org.decision.DecisionApproved:
+            sign_off_id: input.sign_off_id
+            decision_id: {subject: decision_id}
+            approved_by: input.approved_by
+            at: input.at
+        summary: The sign-off is Approved.
+      - name: wrong-state
+        wrong_state: true
+        error: org.decision.SignOffStateConflict
+        payload:
+          org.decision.SignOffStateConflict:
+            sign_off_id: input.sign_off_id
+            state: {subject: state}
+        summary: A sign-off is given or refused once.
+
+  - name: org.decision.DeclineDecision
+    naming:
+      wire: decline-decision
+      display: Refuse to sign a decision off
+      summary: >-
+        The approver refuses the sign-off. The decision stays as it was taken; a new decision
+        that supersedes it answers the question again.
+    input:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: declined_by, type: org.shared.PositionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-sign-off
+        unknown_instance: true
+        error: org.decision.SignOffNotFound
+        payload:
+          org.decision.SignOffNotFound: {sign_off_id: input.sign_off_id}
+      - name: not-the-approver
+        when_subject:
+          predicate:
+            any:
+              - not defined(approver)
+              - approver != input.declined_by
+        error: org.decision.NotTheApprover
+        payload:
+          org.decision.NotTheApprover:
+            decision_id: {subject: decision_id}
+            position_id: input.declined_by
+        summary: Only the approver refuses a sign-off.
+      - name: declined
+        moves: org.decision.SignOff.decline
+        instance: sign_off_id
+        sets:
+          signed_by: input.declined_by
+          signed_at: input.at
+        emits: [org.decision.DecisionDeclined]
+        payload:
+          org.decision.DecisionDeclined:
+            sign_off_id: input.sign_off_id
+            decision_id: {subject: decision_id}
+            declined_by: input.declined_by
+            at: input.at
+        summary: The sign-off is Declined.
+      - name: wrong-state
+        wrong_state: true
+        error: org.decision.SignOffStateConflict
+        payload:
+          org.decision.SignOffStateConflict:
+            sign_off_id: input.sign_off_id
+            state: {subject: state}
+        summary: A sign-off is given or refused once.
+
 views:
   - name: org.decision.DecisionClasses
     source: org.decision.DecisionClass
@@ -1116,6 +1416,7 @@ views:
       - {name: mode, type: org.decision.Mode}
       - {name: consulted, type: List<org.shared.PositionId>}
       - {name: informed, type: List<org.shared.PositionId>}
+      - {name: approver, type: Optional<org.shared.PositionId>}
       - {name: proposed_at, type: Timestamp}
       - {name: in_force_since, type: Optional<Timestamp>}
       - {name: revoked_at, type: Optional<Timestamp>}
@@ -1132,6 +1433,7 @@ views:
       - {name: class_id, type: org.shared.DecisionClassId}
       - {name: scope, type: org.shared.UnitId}
       - {name: right_id, type: org.shared.DecisionRightId}
+      - {name: approver, type: Optional<org.shared.PositionId>}
       - {name: question, type: String}
       - {name: options, type: List<String>}
       - {name: default_option, type: Optional<String>}
@@ -1145,3 +1447,33 @@ views:
     naming:
       wire: decisions
       display: Decisions
+
+  - name: org.decision.SignOffs
+    source: org.decision.SignOff
+    consistency: read_your_writes
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: approver, type: Optional<org.shared.PositionId>}
+      - {name: requested_at, type: Timestamp}
+      - {name: signed_by, type: Optional<org.shared.PositionId>}
+      - {name: signed_at, type: Optional<Timestamp>}
+      - {name: state, type: org.decision.SignOff.State}
+    naming:
+      wire: sign-offs
+      display: Sign-offs
+
+  # The taken decisions that wait for their approver. The approver is a field of each row: a
+  # view filters on no optional parameter, so the reader picks one approver.
+  - name: org.decision.SignOffsAwaiting
+    source: org.decision.SignOff
+    consistency: read_your_writes
+    filter: state == Pending
+    fields:
+      - {name: sign_off_id, type: org.shared.SignOffId}
+      - {name: decision_id, type: org.shared.DecisionId}
+      - {name: approver, type: Optional<org.shared.PositionId>}
+      - {name: requested_at, type: Timestamp}
+    naming:
+      wire: sign-offs-awaiting
+      display: Sign-offs awaiting the approver

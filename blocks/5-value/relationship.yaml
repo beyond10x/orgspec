@@ -112,6 +112,65 @@ entities:
           from: [Open]
           to: Closed
 
+  # The edge is turned around: an assignment, a decision right and a policy lie in layers below
+  # this block and may not name a relationship, so the relationship holds the scope of each.
+  # UNMAPPED: that a subject is scoped to at most one relationship at a time is not held. A
+  # row-set guard over the scopes in force of the same subject is the form that
+  # org.decision.EnactDecisionRight records as ESS-SYNTH-001; it was not tried here. Taken:
+  # each scope is a row of its own, and the view ScopesOfRelationship lists those in force.
+  - name: org.relationship.Scope
+    naming:
+      summary: >-
+        One assignment, one decision right or one policy is limited to one relationship: a
+        seller who holds a position for one customer, the right to set one customer's prices, a
+        policy for one supplier. A scope names exactly one of the three; the command that
+        records it says which. InForce until it is lifted.
+    identity:
+      name: scope_id
+      type: org.shared.RelationshipScopeId
+    fields:
+      - name: relationship_id
+        type: org.shared.RelationshipId
+      - name: assignment_id
+        type: Optional<org.shared.AssignmentId>
+      - name: right_id
+        type: Optional<org.shared.DecisionRightId>
+      - name: policy_id
+        type: Optional<org.shared.PolicyId>
+      - name: scoped_at
+        type: Timestamp
+      - name: lifted_at
+        type: Optional<Timestamp>
+    relations:
+      - name: relationship
+        kind: references
+        target: org.relationship.Relationship
+        cardinality: one
+        via: relationship_id
+      - name: assignment
+        kind: references
+        target: org.assignment.Assignment
+        cardinality: one
+        via: assignment_id
+      - name: right
+        kind: references
+        target: org.decision.DecisionRight
+        cardinality: one
+        via: right_id
+      - name: policy
+        kind: references
+        target: org.policy.Policy
+        cardinality: one
+        via: policy_id
+    lifecycle:
+      initial: InForce
+      states:
+        - {name: InForce, summary: "The subject holds for this relationship alone."}
+        - {name: Lifted, summary: "The limit no longer holds. The row stays on record."}
+      terminal: [Lifted]
+      transitions:
+        - {name: lift, from: [InForce], to: Lifted}
+
 errors:
   - name: org.relationship.RelationshipExists
     summary: A relationship of this identifier exists, and nothing was opened.
@@ -166,6 +225,42 @@ errors:
     fields:
       - {name: state, type: org.relationship.Engagement.State}
 
+  - name: org.relationship.RelationshipAlreadyEnded
+    summary: The relationship has ended, so nothing is scoped to it any more; nothing was recorded.
+    fields:
+      - {name: relationship_id, type: org.shared.RelationshipId}
+
+  - name: org.relationship.UnknownAssignment
+    summary: The scope names an assignment nobody proposed, and nothing was recorded.
+    fields:
+      - {name: assignment_id, type: org.shared.AssignmentId}
+
+  - name: org.relationship.UnknownDecisionRight
+    summary: The scope names a decision right nobody proposed, and nothing was recorded.
+    fields:
+      - {name: right_id, type: org.shared.DecisionRightId}
+
+  - name: org.relationship.UnknownPolicy
+    summary: The scope names a policy nobody drafted, and nothing was recorded.
+    fields:
+      - {name: policy_id, type: org.shared.PolicyId}
+
+  - name: org.relationship.ScopeExists
+    summary: A scope of this identifier exists, and nothing was recorded.
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+
+  - name: org.relationship.NoSuchScope
+    summary: No scope of this identifier was recorded, and nothing changed.
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+
+  - name: org.relationship.ScopeStateConflict
+    summary: The scope was already lifted, and nothing changed.
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: state, type: org.relationship.Scope.State}
+
 events:
   - name: org.relationship.RelationshipOpened
     fields:
@@ -205,6 +300,33 @@ events:
   - name: org.relationship.EngagementClosed
     fields:
       - {name: engagement_id, type: org.shared.EngagementId}
+      - {name: at, type: Timestamp}
+
+  - name: org.relationship.AssignmentScoped
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: assignment_id, type: org.shared.AssignmentId}
+      - {name: at, type: Timestamp}
+
+  - name: org.relationship.DecisionRightScoped
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: right_id, type: org.shared.DecisionRightId}
+      - {name: at, type: Timestamp}
+
+  - name: org.relationship.PolicyScoped
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: at, type: Timestamp}
+
+  - name: org.relationship.ScopeLifted
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
       - {name: at, type: Timestamp}
 
 commands:
@@ -443,6 +565,188 @@ commands:
         payload:
           org.relationship.EngagementStateConflict: {state: {subject: state}}
 
+  # One command per subject, so each reads the row it names (default deny) and a scope cannot
+  # name two subjects or none.
+  - name: org.relationship.ScopeAssignment
+    naming:
+      wire: scope-assignment
+      display: Scope an assignment to a relationship
+      summary: >-
+        The member holds the position for this relationship alone, as a seller does for one
+        customer. The assignment must be on record and the relationship not ended.
+    input:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: assignment_id, type: org.shared.AssignmentId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: already-scoped
+        existing_instance: true
+        error: org.relationship.ScopeExists
+        payload:
+          org.relationship.ScopeExists: {scope_id: input.scope_id}
+      - name: no-such-relationship
+        when_related: {via: input.relationship_id, exists: false}
+        error: org.relationship.NoSuchRelationship
+        payload:
+          org.relationship.NoSuchRelationship: {relationship_id: input.relationship_id}
+      - name: unknown-assignment
+        when_related: {via: input.assignment_id, exists: false}
+        error: org.relationship.UnknownAssignment
+        payload:
+          org.relationship.UnknownAssignment: {assignment_id: input.assignment_id}
+      - name: relationship-ended
+        when_related: {via: input.relationship_id, predicate: state == Ended}
+        error: org.relationship.RelationshipAlreadyEnded
+        payload:
+          org.relationship.RelationshipAlreadyEnded: {relationship_id: input.relationship_id}
+      - name: scoped
+        creates: org.relationship.Scope
+        instance: scope_id
+        sets:
+          relationship_id: input.relationship_id
+          assignment_id: input.assignment_id
+          scoped_at: input.at
+        emits: [org.relationship.AssignmentScoped]
+        payload:
+          org.relationship.AssignmentScoped:
+            scope_id: input.scope_id
+            relationship_id: input.relationship_id
+            assignment_id: input.assignment_id
+            at: input.at
+        summary: The scope is InForce.
+
+  - name: org.relationship.ScopeDecisionRight
+    naming:
+      wire: scope-decision-right
+      display: Scope a decision right to a relationship
+      summary: >-
+        The right covers decisions about this relationship alone, as the right to set one
+        customer's prices does. The right must be on record and the relationship not ended.
+    input:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: right_id, type: org.shared.DecisionRightId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: already-scoped
+        existing_instance: true
+        error: org.relationship.ScopeExists
+        payload:
+          org.relationship.ScopeExists: {scope_id: input.scope_id}
+      - name: no-such-relationship
+        when_related: {via: input.relationship_id, exists: false}
+        error: org.relationship.NoSuchRelationship
+        payload:
+          org.relationship.NoSuchRelationship: {relationship_id: input.relationship_id}
+      - name: unknown-decision-right
+        when_related: {via: input.right_id, exists: false}
+        error: org.relationship.UnknownDecisionRight
+        payload:
+          org.relationship.UnknownDecisionRight: {right_id: input.right_id}
+      - name: relationship-ended
+        when_related: {via: input.relationship_id, predicate: state == Ended}
+        error: org.relationship.RelationshipAlreadyEnded
+        payload:
+          org.relationship.RelationshipAlreadyEnded: {relationship_id: input.relationship_id}
+      - name: scoped
+        creates: org.relationship.Scope
+        instance: scope_id
+        sets:
+          relationship_id: input.relationship_id
+          right_id: input.right_id
+          scoped_at: input.at
+        emits: [org.relationship.DecisionRightScoped]
+        payload:
+          org.relationship.DecisionRightScoped:
+            scope_id: input.scope_id
+            relationship_id: input.relationship_id
+            right_id: input.right_id
+            at: input.at
+        summary: The scope is InForce.
+
+  - name: org.relationship.ScopePolicy
+    naming:
+      wire: scope-policy
+      display: Scope a policy to a relationship
+      summary: >-
+        The policy binds the dealings with this relationship alone, as payment terms for one
+        supplier do. The policy must be on record and the relationship not ended.
+    input:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: policy_id, type: org.shared.PolicyId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: already-scoped
+        existing_instance: true
+        error: org.relationship.ScopeExists
+        payload:
+          org.relationship.ScopeExists: {scope_id: input.scope_id}
+      - name: no-such-relationship
+        when_related: {via: input.relationship_id, exists: false}
+        error: org.relationship.NoSuchRelationship
+        payload:
+          org.relationship.NoSuchRelationship: {relationship_id: input.relationship_id}
+      - name: unknown-policy
+        when_related: {via: input.policy_id, exists: false}
+        error: org.relationship.UnknownPolicy
+        payload:
+          org.relationship.UnknownPolicy: {policy_id: input.policy_id}
+      - name: relationship-ended
+        when_related: {via: input.relationship_id, predicate: state == Ended}
+        error: org.relationship.RelationshipAlreadyEnded
+        payload:
+          org.relationship.RelationshipAlreadyEnded: {relationship_id: input.relationship_id}
+      - name: scoped
+        creates: org.relationship.Scope
+        instance: scope_id
+        sets:
+          relationship_id: input.relationship_id
+          policy_id: input.policy_id
+          scoped_at: input.at
+        emits: [org.relationship.PolicyScoped]
+        payload:
+          org.relationship.PolicyScoped:
+            scope_id: input.scope_id
+            relationship_id: input.relationship_id
+            policy_id: input.policy_id
+            at: input.at
+        summary: The scope is InForce.
+
+  - name: org.relationship.LiftScope
+    naming:
+      wire: lift-scope
+      display: Lift the scope of a relationship
+      summary: The subject no longer holds for this relationship alone.
+    input:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-scope
+        unknown_instance: true
+        error: org.relationship.NoSuchScope
+        payload:
+          org.relationship.NoSuchScope: {scope_id: input.scope_id}
+      - name: lifted
+        moves: org.relationship.Scope.lift
+        instance: scope_id
+        sets:
+          lifted_at: input.at
+        emits: [org.relationship.ScopeLifted]
+        payload:
+          org.relationship.ScopeLifted:
+            scope_id: input.scope_id
+            relationship_id: {subject: relationship_id}
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.relationship.ScopeStateConflict
+        payload:
+          org.relationship.ScopeStateConflict:
+            scope_id: input.scope_id
+            state: {subject: state}
+
 views:
   - name: org.relationship.Relationships
     source: org.relationship.Relationship
@@ -486,3 +790,37 @@ views:
     naming:
       wire: engagements-of-offering
       display: Open engagements of an offering
+
+  - name: org.relationship.Scopes
+    source: org.relationship.Scope
+    consistency: read_your_writes
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: relationship_id, type: org.shared.RelationshipId}
+      - {name: assignment_id, type: Optional<org.shared.AssignmentId>}
+      - {name: right_id, type: Optional<org.shared.DecisionRightId>}
+      - {name: policy_id, type: Optional<org.shared.PolicyId>}
+      - {name: scoped_at, type: Timestamp}
+      - {name: lifted_at, type: Optional<Timestamp>}
+      - {name: state, type: org.relationship.Scope.State}
+    naming:
+      wire: scopes
+      display: Scopes of relationships
+
+  # What holds for one relationship alone: the assignments, decision rights and policies scoped
+  # to it and in force.
+  - name: org.relationship.ScopesOfRelationship
+    source: org.relationship.Scope
+    consistency: read_your_writes
+    params:
+      - {name: relationship_id, type: org.shared.RelationshipId}
+    filter: {all: [relationship_id == param.relationship_id, state == InForce]}
+    fields:
+      - {name: scope_id, type: org.shared.RelationshipScopeId}
+      - {name: assignment_id, type: Optional<org.shared.AssignmentId>}
+      - {name: right_id, type: Optional<org.shared.DecisionRightId>}
+      - {name: policy_id, type: Optional<org.shared.PolicyId>}
+      - {name: scoped_at, type: Timestamp}
+    naming:
+      wire: scopes-of-relationship
+      display: Scopes in force of a relationship
