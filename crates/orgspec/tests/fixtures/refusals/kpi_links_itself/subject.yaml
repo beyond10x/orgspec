@@ -1,0 +1,12 @@
+format: orgspec-type/1
+type: museum
+origin: invented
+summary: A KPI that names itself as its own guardrail.
+kpis:
+  - id: visits_per_day
+    summary: Visits per day of the museum.
+    block: offering
+    measures: quality
+    unit: visits
+    direction: higher
+    guardrails: [visits_per_day]

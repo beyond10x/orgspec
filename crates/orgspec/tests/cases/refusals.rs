@@ -84,6 +84,11 @@ const REFUSED: &[(&str, &[&str])] = &[
         "kpi_over_party",
         &["museum.hours_per_holder", "museum.member_score"],
     ),
+    (
+        "unknown_kpi",
+        &["museum.queue_minutes", "museum.visits_per_day"],
+    ),
+    ("kpi_links_itself", &["museum.visits_per_day"]),
 ];
 
 #[test]

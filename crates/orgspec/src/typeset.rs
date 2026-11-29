@@ -32,6 +32,8 @@ pub const REFUSALS: &[&str] = &[
     "gate_loosened",
     "bounds_unsatisfiable",
     "kpi_over_party",
+    "unknown_kpi",
+    "kpi_links_itself",
 ];
 
 /// The directories type documents are read from, in order: each `--type-path`, each entry of
@@ -744,9 +746,30 @@ impl TypeSet {
     }
 
     fn check_measures(&self, out: &mut Vec<Refusal>) {
+        let declared: BTreeSet<&str> = self
+            .types
+            .iter()
+            .flat_map(|t| &t.kpis)
+            .filter(|k| k.block.is_some())
+            .map(|k| k.id.as_str())
+            .collect();
         for owner in &self.types {
             for kpi in &owner.kpis {
                 let subject = format!("{}.{}", owner.name, kpi.id);
+                let links = [("input", &kpi.inputs), ("guardrail", &kpi.guardrails)];
+                for (what, names) in links {
+                    for name in names.iter() {
+                        if *name == kpi.id {
+                            let message = format!("names itself as its own {what}");
+                            out.push(refusal("kpi_links_itself", &subject, message));
+                        } else if !declared.contains(name.as_str()) {
+                            let message = format!(
+                                "names `{name}` as {what}, which is no KPI of a type of the set"
+                            );
+                            out.push(refusal("unknown_kpi", &subject, message));
+                        }
+                    }
+                }
                 let Some(block) = &kpi.block else { continue };
                 if blocks::OVER_PARTY.contains(&block.as_str()) {
                     out.push(refusal(

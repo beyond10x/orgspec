@@ -239,7 +239,21 @@ Default ids share one pool with rule ids.
 
 KPIs of the type: `id`, `summary`, `block`, optionally `of_kind` (a kind of that block),
 `measures` (correctness, completeness or quality), `unit`, `direction` and optionally `target`.
-A target is not a rule. A KPI over a party, a membership, an assignment or a competence is
+A target is not a rule. How a KPI is read and held, each key optional:
+
+- `window` (a duration), `aggregation` (sum, mean, median, p90, p95, p99, min, max, count,
+  share) and `min_samples` (a whole number of at least 1): a reading over fewer samples has no
+  value.
+- `operator` (at_least, at_most, above, below, exactly) compares a reading with `target`.
+- `baseline` and `tolerance`: the value the KPI may not fall back from by more than the
+  tolerance. It needs `direction: higher` or `lower`. The ratchet itself is held where readings
+  are recorded, in `org.kpi` (an objective and its baseline).
+- `mode`: `report` or `enforce`; `enforce` needs `enforce_from`, a date.
+- `inputs` and `guardrails`: other KPIs of the set this one is read from, or that must not get
+  worse while it is moved. A name that is no KPI of the set is refused (`unknown_kpi`), and so
+  is a KPI that names itself (`kpi_links_itself`).
+
+A KPI over a party, a membership, an assignment or a competence is
 refused (`kpi_over_party`).
 
 ### `extensions`
