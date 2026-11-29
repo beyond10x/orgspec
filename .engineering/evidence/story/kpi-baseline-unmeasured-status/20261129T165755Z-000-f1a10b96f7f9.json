@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T16:57:55Z",
+  "actor": "human:operator",
+  "artifact": "story:kpi-baseline-unmeasured-status",
+  "kind": "story",
+  "revision": 3,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on the build node, feat/g43-g44-kpi at c6053a0, ess 0.99.2: exit 0 in 90 s, 119 tests, 983 scenarios, 0 unlisted failures"
+  }
+}

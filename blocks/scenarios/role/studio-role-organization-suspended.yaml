@@ -1,0 +1,82 @@
+# An invented pottery studio starts and is suspended over the winter. While it is suspended it
+# drafts no role. Resumed, it drafts the role of a glazer.
+#
+#   0e21 party studio, 0e22 organization, 0e31 role `glazer`
+type: ess-scenario/7
+domain: org.role
+scenario: studio-role-organization-suspended
+summary: A suspended organization drafts no role (OrganizationSuspended); resumed it does.
+
+timeline:
+  - at: 2026-11-30T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000e21
+      kind: Organization
+      name: studio
+      at: 2026-11-30T09:00:00Z
+    outcome: registered
+  - at: 2026-11-30T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      party_id: 00000000-0000-4000-8000-000000000e21
+      name: studio
+      purpose: Throws and fires tableware for the cafes of a town.
+      form: Company
+      at: 2026-11-30T09:00:01Z
+    outcome: founded
+  - at: 2026-11-30T09:00:02Z
+    command: org.organization.StartOperating
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      at: 2026-11-30T09:00:02Z
+    outcome: started
+  - at: 2026-12-20T18:00:00Z
+    command: org.organization.SuspendOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      at: 2026-12-20T18:00:00Z
+    outcome: suspended
+
+  - at: 2027-01-10T09:00:00Z
+    command: org.role.DraftRole
+    input:
+      role_id: 00000000-0000-4000-8000-000000000e31
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      name: glazer
+      purpose: Glazes the fired ware.
+      expectations: [Mixes the glazes., Keeps the glaze book.]
+      at: 2027-01-10T09:00:00Z
+    outcome: organization-suspended
+    error:
+      name: org.role.OrganizationSuspended
+      fields: {organization_id: 00000000-0000-4000-8000-000000000e22}
+    no_events: [org.role.RoleDrafted]
+
+  - at: 2027-02-01T09:00:00Z
+    command: org.organization.ResumeOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      at: 2027-02-01T09:00:00Z
+    outcome: resumed
+  - at: 2027-02-01T09:00:01Z
+    command: org.role.DraftRole
+    input:
+      role_id: 00000000-0000-4000-8000-000000000e31
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      name: glazer
+      purpose: Glazes the fired ware.
+      expectations: [Mixes the glazes., Keeps the glaze book.]
+      at: 2027-02-01T09:00:01Z
+    outcome: drafted
+
+assert:
+  - view: org.role.Roles
+    contains:
+      role_id: 00000000-0000-4000-8000-000000000e31
+      organization_id: 00000000-0000-4000-8000-000000000e22
+      name: glazer
+      revision: 1
+      drafted_at: 2027-02-01T09:00:01Z
+      state: Draft

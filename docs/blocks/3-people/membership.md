@@ -16,16 +16,19 @@ mdx:
 
 ## Entities
 
-- `org.membership.Membership` — One party's tie to one organization. Invited until the party joins, Active while it belongs, Suspended while the tie rests, Ended for good. An ended membership stays on record, because past assignments name it; a party that returns gets a new one.
+- `org.membership.Membership` — One party's tie to one organization. Invited until the party joins, Active while it belongs, Suspended while the tie rests, Ended for good. An ended membership stays on record, because past assignments name it; a party that returns gets a new one. An invitation may go to an address before the party is registered; the party is bound when the invitation is accepted.
 
 ## Types
 
 - `org.membership.Basis` — Why the party belongs. Operated is the basis of an agent or a service that the organization runs. Seconded is a member lent by another organization.
+- `org.membership.Address` — Where an invitation is sent before its party is registered: an e-mail address, a handle, a phone number. The block stores it as given and does not read it.
 
 ## Commands
 
 - `org.membership.InviteMember` — Offers a party the tie to an organization on a basis. An agent or a service the organization runs is invited on the basis Operated and joins like any other member.
+- `org.membership.InviteAddress` — Offers the tie to an organization to an address. The membership is Invited and names no party until the invitation is accepted (RedeemInvitation).
 - `org.membership.JoinOrganization`
+- `org.membership.RedeemInvitation` — The party that received an invitation at an address accepts it. The party is bound to the membership, and the membership is Active. An invitation is accepted once.
 - `org.membership.SuspendMembership`
 - `org.membership.ResumeMembership`
 - `org.membership.EndMembership` — Ends the tie from any open state. It does not look at assignments: an assignment names its membership, never the reverse (see the note in the assignment block).
@@ -33,6 +36,8 @@ mdx:
 ## Events
 
 - `org.membership.MemberInvited`
+- `org.membership.AddressInvited`
+- `org.membership.InvitationAccepted`
 - `org.membership.MemberJoined`
 - `org.membership.MembershipSuspended`
 - `org.membership.MembershipResumed`
@@ -42,7 +47,6 @@ mdx:
 
 - `org.membership.Memberships`
 - `org.membership.MembersOfOrganization`
-- `org.membership.MembershipsOfParty`
 
 ## Errors
 
@@ -50,6 +54,11 @@ mdx:
 - `org.membership.PartyNotFound` — No party of this identity is registered, and no membership was created.
 - `org.membership.OrganizationNotFound` — No organization of this identity is on record, and no membership was created.
 - `org.membership.MembershipStateConflict` — The membership is not in a state this command acts from, and nothing changed.
+- `org.membership.OrganizationSuspended` — The organization is suspended, and no membership was created until it resumes.
+- `org.membership.OrganizationDissolved` — The organization is dissolved, and no membership was created.
+- `org.membership.MembershipAlreadyOpen` — The party holds a membership of this organization that has not ended, and no second one was created.
+- `org.membership.InvitationAlreadyAccepted` — The invitation was accepted before, and nothing changed.
+- `org.membership.NotInvitedByAddress` — The invitation names its party already, so there is no address to accept; the party joins it. Nothing changed.
 
 ## KPIs
 

@@ -11,6 +11,26 @@
   backlog, lead time (median and p90) and escalation rate per design, unit and role. New flags
   `--items-per-day` (default 24; 0 runs no work and prints the decision table alone) and
   `--step-minutes` (default 30). The decision readings are unchanged.
+- `org.membership`: an invitation may go to an address before its party is registered
+  (`InviteAddress`, event `AddressInvited`; `org.membership.Address`, an opaque string). The
+  party is bound when the invitation is accepted (`RedeemInvitation`, events
+  `InvitationAccepted` and `MemberJoined`); a second acceptance is refused
+  (`InvitationAlreadyAccepted`), and so is accepting an invitation that names its party
+  (`NotInvitedByAddress`). Joining an invitation to an address is not refused (`ESS-SYNTH-003`);
+  the KPI `member_without_party` counts it. A membership's `party_id` is optional, and so is
+  `party_id` in `MemberJoined`, `MembershipEnded` and the views. The view `MembershipsOfParty`
+  is withdrawn (a filter on an optional field: `ESS-SYNTH-005`, `ESS-CF-TARGET`); read
+  `Memberships` and filter by `party_id`.
+- `org.membership`: a second membership of one party in one organization, while the first has
+  not ended, is refused (`MembershipAlreadyOpen`). An accepted invitation to an address is not
+  refused (`ESS-COMMAND-009`); the KPI `membership_open_twice` counts it.
+- `org.membership`, `org.unit` and `org.role` refuse creation in a suspended organization
+  (`OrganizationSuspended`); `org.membership` now also refuses it in a dissolved one
+  (`OrganizationDissolved`), as unit and role did.
+- `org.role`: a role name taken by another role of the same organization is not refused. The
+  guard validates and costs the suite about 100 synthesized scenarios (`ESS-SYNTH-004`); a
+  rename is `ESS-COMMAND-009`. The block carries an `# UNMAPPED:` note, and the KPI
+  `role_name_taken_twice` counts it.
 - KPIs of a type take `owner`, a selector of positions (`block: position` when it names no
   block). Its kinds and keys are checked like a rule's. Structural rule `kpi_without_owner`
   refuses a design in which the owner matches no position; `orgspec check --json` lists the
@@ -21,6 +41,29 @@
   contradicts `mode` and `enforce_from` cannot be read, and neither can `tolerance` or
   `status: enforce` beside an unmeasured baseline. `enforce_from` is now read as a calendar
   date, like `since`.
+- `org.organization`: a state `WindingDown` between operating and dissolved. An organization is
+  wound down from Forming, Operating or Suspended (`WindDownOrganization`, event
+  `OrganizationWindingDown`, field `winding_down_at`) and dissolved only while it winds down;
+  `DissolveOrganization` from any other state, a dissolved one included, is refused with
+  `NotWindingDown` (outcome `not-winding-down`, was `wrong-state` with
+  `OrganizationStateConflict`). A dissolve straight from Forming, Operating or Suspended, which
+  0.3.0 accepted, is now refused.
+- `org.organization`: an optional `founded_by`, the party that asked for the founding, on the
+  organization, on `FoundOrganization`, on `OrganizationFounded` and in the `Organizations`
+  view. A founder that does not exist is refused (`FounderNotFound`).
+- `held_by: service`: a position may be held by a service, a system that follows fixed rules.
+  The checker accepts it in a design and as a field a kind fixes. `agent_without_accountable_human`
+  holds a service as it holds an agent; a service's seats are no `agent_seats`; a selector
+  matches it only when it names `service` (`held_by: [agent, mixed]` does not), and the rules of
+  `agent-operated` do not pick it. `orgspec simulate` gives a deciding service its own profile
+  (10 % of the handling time, 10 wrong in 1000, 24 h). The enumeration moves to
+  `org.shared.HeldBy` (was `org.design.HeldBy`), with `Service`; `org.design` refuses a commit
+  with a service-held position that answers to nobody. `org.position` holds `held_by` (on
+  `EstablishPosition`, `PositionEstablished` and its views; none reads as Human) and changes it
+  with `SetHeldBy` (event `HeldBySet`).
+
+## [0.4.0] - 2026-11-29
+
 - `defaults` take `direction: in`: the default adds a link from the part matching `from` into
   each selected part that has no such link ending there. `direction: out` stays the default and
   names the other end under `to`.
@@ -60,26 +103,6 @@
   the pool's order (`StartRotation`, `EndRotation`). Each turn is a handover to a member of the
   pool that only that member acknowledges (`HandOver`, `AcknowledgeHandover`,
   `NotTheNextHolder`); view `UnacknowledgedHandovers`.
-- `org.organization`: a state `WindingDown` between operating and dissolved. An organization is
-  wound down from Forming, Operating or Suspended (`WindDownOrganization`, event
-  `OrganizationWindingDown`, field `winding_down_at`) and dissolved only while it winds down;
-  `DissolveOrganization` from any other state, a dissolved one included, is refused with
-  `NotWindingDown` (outcome `not-winding-down`, was `wrong-state` with
-  `OrganizationStateConflict`). A dissolve straight from Forming, Operating or Suspended, which
-  0.3.0 accepted, is now refused.
-- `org.organization`: an optional `founded_by`, the party that asked for the founding, on the
-  organization, on `FoundOrganization`, on `OrganizationFounded` and in the `Organizations`
-  view. A founder that does not exist is refused (`FounderNotFound`).
-- `held_by: service`: a position may be held by a service, a system that follows fixed rules.
-  The checker accepts it in a design and as a field a kind fixes. `agent_without_accountable_human`
-  holds a service as it holds an agent; a service's seats are no `agent_seats`; a selector
-  matches it only when it names `service` (`held_by: [agent, mixed]` does not), and the rules of
-  `agent-operated` do not pick it. `orgspec simulate` gives a deciding service its own profile
-  (10 % of the handling time, 10 wrong in 1000, 24 h). The enumeration moves to
-  `org.shared.HeldBy` (was `org.design.HeldBy`), with `Service`; `org.design` refuses a commit
-  with a service-held position that answers to nobody. `org.position` holds `held_by` (on
-  `EstablishPosition`, `PositionEstablished` and its views; none reads as Human) and changes it
-  with `SetHeldBy` (event `HeldBySet`).
 
 ## [0.3.0] - 2026-11-29
 

@@ -123,7 +123,12 @@ Each line: the block and what it is from first principles.
   temporary) and a basis of grouping (function, offering, market, region, process, project). A
   board is a governing unit. Units form a tree.
 - `role`: a named bundle of expectations: a purpose and what its holder is expected to do. A
-  role belongs to the organization, not to a unit, so two units can use it.
+  role belongs to the organization, not to a unit, so two units can use it. That its name is
+  unique among the roles of the organization that are not retired is a KPI
+  (`role_name_taken_twice`), not a guard; see "What ESS lacks here".
+- Membership, unit and role are not created in an organization that is suspended
+  (`OrganizationSuspended`) or dissolved (`OrganizationDissolved`); a resumed one creates them
+  again.
 - `position`: a seat in a unit that plays a role, with a number of seats and the position it
   reports to. It exists while vacant. It says what holds its seats (`held_by`: humans, agents,
   both or a service; none reads as humans), never who, and `SetHeldBy` changes that.
@@ -131,7 +136,12 @@ Each line: the block and what it is from first principles.
 ### 3 people
 
 - `membership`: a party belongs to an organization on a basis (employed, contracted, volunteer,
-  owner, operated agent, seconded). Invited, active, suspended, ended.
+  owner, operated agent, seconded). Invited, active, suspended, ended. A party holds one open
+  membership of an organization at a time (`MembershipAlreadyOpen`). An invitation may go to an
+  address (an opaque string) before the party is registered; the party is bound when the
+  invitation is accepted (`RedeemInvitation`), and an invitation is accepted once
+  (`InvitationAlreadyAccepted`). Until then the membership names no party, so `party_id` is
+  optional; a reader of the memberships of one party filters `Memberships`.
 - `assignment`: a member holds a position, with a share of its time and a period. An agent's
   assignment names the position that answers for it. A rotation passes one position among a
   pool of members, one period each, in the order the pool lists them; each change of holder is
@@ -765,6 +775,24 @@ file, with the code ESS printed and what was taken instead.
 - An entity keyed by the identifier of another entity is read through that identifier by no
   command (`ESS-COMMAND-004`): a sign-off of a decision has an identity of its own, and that a
   decision has at most one sign-off is not held.
+- A command reads one kind of related row: a guard over a set of rows
+  (`when_related: {entity, where}`) beside a guard on the subject is `ESS-COMMAND-009`. So a
+  role renamed to a name another role of its organization has, and an accepted invitation whose
+  party already holds an open membership of the organization, are not refused; the KPIs
+  `role_name_taken_twice` and `membership_open_twice` count them. Inviting a registered party
+  addresses no subject and refuses a second open membership (`MembershipAlreadyOpen`).
+- A guard over a set of rows of the entity a command creates can cost every route through it.
+  A role refused for a name another role of its organization has validates, and synthesis then
+  reaches no drafted role (`ESS-SYNTH-004`): about 100 scenarios of role, position, capacity,
+  competence, process and work. Not refused; `role_name_taken_twice` counts it. The same guard
+  on a membership (one party, one organization) costs nothing.
+- Synthesis cannot arrange a stored optional field that is absent (`ESS-SYNTH-003`), so a
+  branch that needs one is not reached. Joining an invitation to an address is not refused
+  (`member_without_party` counts it), and a refusal that needs an absent field gets a
+  hand-written scenario. Synthesis routes a row through the first command by name that moves
+  it; `org.membership` names its acceptance `RedeemInvitation` so that routes join through
+  `JoinOrganization` (`ESS-CF-OUTCOME` on the suspend, resume and end scenarios under the name
+  `AcceptInvitation`).
 - A view filters on no union and on no optional parameter (`ESS-VIEW-002`, `ESS-SYNTH-005`), and
   a filter on an optional field is not answered while a row leaves it absent (`ESS-CF-TARGET`):
   the views publish such a field and the reader filters.
