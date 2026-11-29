@@ -26,8 +26,8 @@ types:
   # cannot read into a union (`unobservable_fact`: "cannot select `Position` from" the union) or
   # compare two union values (`type_mismatch`, ESS-COMMAND-002: "operator `!=` does not admit"
   # an aggregate), so the rule "a decision by a position without the right is refused" could not
-  # be written over it. Taken instead: a struct of two optional identifiers, which a guard reads
-  # as `decider.position`. That exactly one of the two is present is a guard of
+  # be written over it. Taken instead: a struct of optional fields, which a guard reads as
+  # `decider.position` and `decider.any_of`. That exactly one of them is present is a guard of
   # ProposeDecisionRight (`DeciderNotExactlyOne`), the only command that writes a decider: as an
   # invariant of the struct it left synthesis without one valid value to send.
   - name: org.decision.Decider
@@ -37,10 +37,13 @@ types:
         type: Optional<org.shared.PositionId>
       - name: body
         type: Optional<org.shared.UnitId>
+      - name: any_of
+        type: Optional<List<org.shared.PositionId>>
     naming:
       summary: >-
-        Who holds a decision right: one position, or a body, which is a unit (a board, a
-        committee) that decides together. Exactly one of the two is present.
+        Who holds a decision right: one position; a body, which is a unit (a board, a
+        committee) that decides together; or any one of several positions (`any_of`, two or
+        more), each of which decides alone. Exactly one of the three is present.
 
 entities:
   - name: org.decision.DecisionClass
@@ -49,7 +52,8 @@ entities:
         A kind of decision the organization takes again and again: spend, hire, price, release.
         `reversible` says whether a decision of this class can be undone at a cost the
         organization accepts; only a reversible class lets a decision name a default option.
-        Declared until retired.
+        `default_wait`, on a reversible class only, is how long a decision of the class waits
+        for its decider before its default is taken. Declared until retired.
     identity:
       name: class_id
       type: org.shared.DecisionClassId
@@ -60,6 +64,12 @@ entities:
         type: org.shared.Name
       - name: reversible
         type: Boolean
+      - name: default_wait
+        type: Optional<Duration>
+        naming:
+          summary: >-
+            The wait from opening a decision of the class to its due instant, when the decision
+            names a default option. None: the class names no wait.
       - name: declared_at
         type: Timestamp
       - name: retired_at
@@ -83,8 +93,9 @@ entities:
     naming:
       summary: >-
         One class of decisions, in one unit's scope, belongs to one decider in one mode. The
-        decider is a position or a body, never a party, so the right survives a change of
-        holder. `consulted` and `informed` are the positions asked before and told after.
+        decider is a position, a body or any one of several positions, never a party, so the
+        right survives a change of holder. `consulted` and `informed` are the positions asked
+        before and told after.
         `approver` is the position that signs off each decision taken under the right; a right
         without one asks for no sign-off. Proposed until it enters force, InForce until revoked.
     identity:
@@ -350,13 +361,15 @@ errors:
       - {name: class_id, type: org.shared.DecisionClassId}
 
   - name: org.decision.DeciderNotExactlyOne
-    summary: A right has one decider, a position or a body. The command named both or neither.
+    summary: >-
+      A right has one decider: a position, a body, or any one of two or more positions. The
+      command named more than one of them, none, or fewer than two positions in `any_of`.
     fields: []
 
   - name: org.decision.NotTheDecider
     summary: >-
-      The right belongs to a position, and the position that tried to decide is another one.
-      Nothing changed.
+      The right belongs to a position, or to any one of several positions, and the position
+      that tried to decide is none of them. Nothing changed.
     fields:
       - {name: right_id, type: org.shared.DecisionRightId}
       - {name: decided_by, type: org.shared.PositionId}
@@ -365,6 +378,13 @@ errors:
     summary: >-
       A default option is taken without anybody deciding, so only a reversible class allows
       one. The class is not reversible; nothing was recorded.
+    fields:
+      - {name: class_id, type: org.shared.DecisionClassId}
+
+  - name: org.decision.DefaultWaitOnIrreversibleClass
+    summary: >-
+      A default wait leads to a default option, which only a reversible class allows. The class
+      was declared irreversible with a wait; nothing was declared.
     fields:
       - {name: class_id, type: org.shared.DecisionClassId}
 
@@ -465,6 +485,7 @@ events:
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: name, type: org.shared.Name}
       - {name: reversible, type: Boolean}
+      - {name: default_wait, type: Optional<Duration>}
       - {name: at, type: Timestamp}
 
   - name: org.decision.DecisionClassRetired
@@ -565,17 +586,35 @@ events:
       - {name: at, type: Timestamp}
 
 commands:
+  # UNMAPPED: that a decision of the class is due `default_wait` after it is opened is not held.
+  # A guard has no time plus duration in ESS 0.99.2 (ESS-SPEC-012, ESS-COMMAND-002), and
+  # a decision reads its class only through its right, a chain of rows no guard follows. Taken:
+  # the class carries the wait, the consumer computes `due` from it when it opens a decision
+  # with a default, and OpenDecision holds the rest as before.
   - name: org.decision.DeclareDecisionClass
     naming:
       wire: declare-decision-class
       display: Declare a decision class
+      summary: >-
+        Declares a class. `default_wait`, when given, is how long a decision of the class waits
+        before its default is taken; an irreversible class takes none.
     input:
       - {name: class_id, type: org.shared.DecisionClassId}
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: name, type: org.shared.Name}
       - {name: reversible, type: Boolean}
+      - {name: default_wait, type: Optional<Duration>}
       - {name: at, type: Timestamp}
     outcomes:
+      - name: default-wait-on-irreversible-class
+        when:
+          all:
+            - defined(default_wait)
+            - reversible == false
+        error: org.decision.DefaultWaitOnIrreversibleClass
+        payload:
+          org.decision.DefaultWaitOnIrreversibleClass: {class_id: input.class_id}
+        summary: A class nobody takes back has no default, so it waits for none.
       - name: no-such-organization
         when_related: {via: input.organization_id, exists: false}
         error: org.decision.OrganizationNotFound
@@ -589,6 +628,7 @@ commands:
           organization_id: input.organization_id
           name: input.name
           reversible: input.reversible
+          default_wait: input.default_wait
           declared_at: input.at
         emits: [org.decision.DecisionClassDeclared]
         payload:
@@ -597,6 +637,7 @@ commands:
             organization_id: input.organization_id
             name: input.name
             reversible: input.reversible
+            default_wait: input.default_wait
             at: input.at
         summary: The class exists. Nobody may decide it until a right for it is in force.
 
@@ -647,7 +688,8 @@ commands:
       wire: propose-decision-right
       display: Propose a decision right
       summary: >-
-        Writes down that one class in one scope belongs to one decider. `class_reversible`
+        Writes down that one class in one scope belongs to one decider: a position, a body, or
+        any one of two or more positions (`decider.any_of`). `class_reversible`
         repeats the class's `reversible`; the right keeps it, and a value that differs from the
         class is refused. `approver`, when given, is the position that signs off each decision
         taken under the right.
@@ -667,8 +709,13 @@ commands:
       - name: decider-not-exactly-one
         when:
           none:
-            - all: [defined(decider.position), not defined(decider.body)]
-            - all: [defined(decider.body), not defined(decider.position)]
+            - all: [defined(decider.position), not defined(decider.body), not defined(decider.any_of)]
+            - all: [defined(decider.body), not defined(decider.position), not defined(decider.any_of)]
+            - all:
+                - defined(decider.any_of)
+                - not defined(decider.position)
+                - not defined(decider.body)
+                - decider.any_of.count >= 2
         error: org.decision.DeciderNotExactlyOne
       - name: no-such-class
         when_related: {via: input.class_id, exists: false}
@@ -1027,7 +1074,8 @@ commands:
       display: Decide a decision
       summary: >-
         The decider chooses one of the options. The right must still be in force, and when it
-        belongs to a position, that position is the one that decides. The decision it
+        belongs to a position, that position is the one that decides; when it belongs to any one
+        of several positions, one of them decides. The decision it
         supersedes, if any, becomes Superseded in the same step.
     input:
       - {name: decision_id, type: org.shared.DecisionId}
@@ -1075,9 +1123,14 @@ commands:
         when_related:
           via: right_id
           predicate:
-            all:
-              - defined(decider.position)
-              - decider.position != input.decided_by
+            any:
+              - all:
+                  - defined(decider.position)
+                  - decider.position != input.decided_by
+              - all:
+                  - defined(decider.any_of)
+                  - not:
+                      exists: {in: decider.any_of, as: p, that: p == input.decided_by}
         error: org.decision.NotTheDecider
         payload:
           org.decision.NotTheDecider:
@@ -1396,6 +1449,7 @@ views:
       - {name: organization_id, type: org.shared.OrganizationId}
       - {name: name, type: org.shared.Name}
       - {name: reversible, type: Boolean}
+      - {name: default_wait, type: Optional<Duration>}
       - {name: declared_at, type: Timestamp}
       - {name: retired_at, type: Optional<Timestamp>}
       - {name: state, type: org.decision.DecisionClass.State}

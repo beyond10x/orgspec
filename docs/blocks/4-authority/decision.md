@@ -16,26 +16,26 @@ mdx:
 
 ## Entities
 
-- `org.decision.DecisionClass` — A kind of decision the organization takes again and again: spend, hire, price, release. `reversible` says whether a decision of this class can be undone at a cost the organization accepts; only a reversible class lets a decision name a default option. Declared until retired.
-- `org.decision.DecisionRight` — One class of decisions, in one unit's scope, belongs to one decider in one mode. The decider is a position or a body, never a party, so the right survives a change of holder. `consulted` and `informed` are the positions asked before and told after. `approver` is the position that signs off each decision taken under the right; a right without one asks for no sign-off. Proposed until it enters force, InForce until revoked.
+- `org.decision.DecisionClass` — A kind of decision the organization takes again and again: spend, hire, price, release. `reversible` says whether a decision of this class can be undone at a cost the organization accepts; only a reversible class lets a decision name a default option. `default_wait`, on a reversible class only, is how long a decision of the class waits for its decider before its default is taken. Declared until retired.
+- `org.decision.DecisionRight` — One class of decisions, in one unit's scope, belongs to one decider in one mode. The decider is a position, a body or any one of several positions, never a party, so the right survives a change of holder. `consulted` and `informed` are the positions asked before and told after. `approver` is the position that signs off each decision taken under the right; a right without one asks for no sign-off. Proposed until it enters force, InForce until revoked.
 - `org.decision.Decision` — One question and its answer. Open until it is decided, taken on its default or withdrawn. Decided and TakenOnDefault are the two ways a decision is taken; a taken decision keeps every field for good and becomes Superseded when a decision that names it is taken. A taken decision under a right with an approver waits for its sign-off, a SignOff of its own.
 - `org.decision.SignOff` — The approval a taken decision waits for. `approver` is the position its right names; only that position approves or declines it. Pending until it is approved or declined. The decision itself stays as it was taken: a declined decision is superseded by a new one, as any taken decision is.
 
 ## Types
 
 - `org.decision.Mode` — How the decider decides. Sole: alone. Advice: alone, after asking those consulted. Consent: unless one of those consulted objects. Majority and Unanimous: by the votes of a body.
-- `org.decision.Decider` — Who holds a decision right: one position, or a body, which is a unit (a board, a committee) that decides together. Exactly one of the two is present.
+- `org.decision.Decider` — Who holds a decision right: one position; a body, which is a unit (a board, a committee) that decides together; or any one of several positions (`any_of`, two or more), each of which decides alone. Exactly one of the three is present.
 
 ## Commands
 
-- `org.decision.DeclareDecisionClass`
+- `org.decision.DeclareDecisionClass` — Declares a class. `default_wait`, when given, is how long a decision of the class waits before its default is taken; an irreversible class takes none.
 - `org.decision.RetireDecisionClass`
-- `org.decision.ProposeDecisionRight` — Writes down that one class in one scope belongs to one decider. `class_reversible` repeats the class's `reversible`; the right keeps it, and a value that differs from the class is refused. `approver`, when given, is the position that signs off each decision taken under the right.
+- `org.decision.ProposeDecisionRight` — Writes down that one class in one scope belongs to one decider: a position, a body, or any one of two or more positions (`decider.any_of`). `class_reversible` repeats the class's `reversible`; the right keeps it, and a value that differs from the class is refused. `approver`, when given, is the position that signs off each decision taken under the right.
 - `org.decision.EnactDecisionRight` — From now on decisions of the class in the scope are taken under this right.
 - `org.decision.RevokeDecisionRight` — The right ends. Decisions already taken under it stand; an open decision under it can no longer be decided or taken on default, only withdrawn.
 - `org.decision.OpenDecision` — Puts one question with its options under one right. Default deny: the right must be on record and in force. A default option needs a reversible class and a due instant. A decision that replaces a taken one is opened with OpenSupersedingDecision.
 - `org.decision.OpenSupersedingDecision` — Opens a new decision that names a taken one. Every rule of OpenDecision holds. The named decision must be on record and taken; it stands until the new one is taken and becomes Superseded in that step. If the new one is withdrawn, the named one stands.
-- `org.decision.DecideDecision` — The decider chooses one of the options. The right must still be in force, and when it belongs to a position, that position is the one that decides. The decision it supersedes, if any, becomes Superseded in the same step.
+- `org.decision.DecideDecision` — The decider chooses one of the options. The right must still be in force, and when it belongs to a position, that position is the one that decides; when it belongs to any one of several positions, one of them decides. The decision it supersedes, if any, becomes Superseded in the same step.
 - `org.decision.TakeDecisionOnDefault` — Nobody decided by the due instant, so the default option stands. The right must still be in force. No position is recorded as the decider.
 - `org.decision.WithdrawDecision` — Drops an open question without an answer. It needs no right, because nothing is decided.
 - `org.decision.RequestSignOff` — A taken decision under a right that names an approver waits for that approver. The decision must be on record and taken (Decided or TakenOnDefault).
@@ -76,9 +76,10 @@ mdx:
 - `org.decision.DecisionRightStateConflict` — The decision right is not in a state this command acts from, and nothing changed.
 - `org.decision.NoDecisionRight` — Default deny. The named right is not on record or is not in force. Nothing was recorded.
 - `org.decision.ReversibilityMismatch` — The command states another `reversible` than the class has. The right carries a copy of it, and a wrong copy would let a default option onto an irreversible class.
-- `org.decision.DeciderNotExactlyOne` — A right has one decider, a position or a body. The command named both or neither.
-- `org.decision.NotTheDecider` — The right belongs to a position, and the position that tried to decide is another one. Nothing changed.
+- `org.decision.DeciderNotExactlyOne` — A right has one decider: a position, a body, or any one of two or more positions. The command named more than one of them, none, or fewer than two positions in `any_of`.
+- `org.decision.NotTheDecider` — The right belongs to a position, or to any one of several positions, and the position that tried to decide is none of them. Nothing changed.
 - `org.decision.DefaultOnIrreversibleClass` — A default option is taken without anybody deciding, so only a reversible class allows one. The class is not reversible; nothing was recorded.
+- `org.decision.DefaultWaitOnIrreversibleClass` — A default wait leads to a default option, which only a reversible class allows. The class was declared irreversible with a wait; nothing was declared.
 - `org.decision.NoOptions` — A decision chooses among options, and the command gave none.
 - `org.decision.DefaultNotAnOption` — The default option is not one of the decision's options.
 - `org.decision.DefaultWithoutDue` — A default option is taken at the due instant, and the command gave none.

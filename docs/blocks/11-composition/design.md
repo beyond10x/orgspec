@@ -83,7 +83,7 @@ mdx:
 - `org.design.AccountableNotPosition` — `accountable_not_position`: an accountable link starts at a position part, and the part named is not one; nothing was added.
 - `org.design.AgentWithoutAccountableHuman` — `agent_without_accountable_human`: a position held by agents (alone or mixed) or by a service has no answers_to link, so the revision was not committed.
 - `org.design.ClassWithoutDecider` — `class_without_decider`: a decision class part has no incoming decides link, so the revision was not committed.
-- `org.design.ClassWithTwoDeciders` — `class_with_two_deciders`: the class already has a decides link of the same scope, and no second one was added.
+- `org.design.ClassWithTwoDeciders` — `class_with_two_deciders`: the class already has a decides link of the same scope, and no second one was added. Two links both marked `any_of` are one decider and are both added.
 - `org.design.DeciderNotAllowed` — `decider_not_allowed`: a decides link starts at a position part or a unit part, and the part named is neither; nothing was added.
 - `org.design.DelegationWithoutRight` — `delegation_without_right`: a delegates link names a class its from part neither decides nor holds by a delegation, so the revision was not committed.
 - `org.design.DemandWithoutOffering` — `demand_without_offering`: a demand link runs from a relationship part to an offering part, and this one does not; nothing was added.

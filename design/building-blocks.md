@@ -151,12 +151,16 @@ Each line: the block and what it is from first principles.
 
 ### 4 authority
 
-- `decision`: a class of decisions (spend, hire, price, release), the right to take it (who,
-  in which unit's scope, in which mode: sole, advice, consent, majority, unanimous), and the
+- `decision`: a class of decisions (spend, hire, price, release), the right to take it (who:
+  a position, a body or any one of several positions; in which unit's scope; in which mode:
+  sole, advice, consent, majority, unanimous), and the
   record of a decision taken: the options, the one chosen, who decided, what it supersedes. A
   right may name an approver: a decision taken under it waits for a sign-off (pending, approved
   or declined), and an approval or a refusal by any other position is refused
-  (`NotTheApprover`).
+  (`NotTheApprover`). A reversible class may name a default wait: how long a decision of the
+  class waits for its decider before its default option is taken. Whether a default may be
+  taken still needs a reversible class; the wait says when. An irreversible class with a wait
+  is refused (`DefaultWaitOnIrreversibleClass`).
 - `delegation`: a position passes a decision class to another position, with a limit and an
   end. A delegation never exceeds what the delegating position holds.
 - `policy`: a statement that binds a scope: a rule, a principle or a standard. Adopted by a
@@ -401,7 +405,9 @@ border: [lead]
 - Other fields of a link: `scope` (the unit or the relationship part a decision right is
   limited to), `class` (the
   decision class a delegation passes), `limit` (an amount), `mode` (`sole`, `advice`, `consent`,
-  `majority`, `unanimous`), `after` (a duration) and `via` (the channel part it runs through).
+  `majority`, `unanimous`), `after` (a duration), `via` (the channel part it runs through) and
+  `any_of` (`true` on a `decides` link: the part is one of several that each may decide the
+  class in the scope; on any other link it is `bad_value`).
 - `reports_to` ends at a position or at a unit: a lead reports to a board.
 - `border` lists the parts a party outside the organization reaches: a position, an external
   channel, an offering.
@@ -420,7 +426,9 @@ brackets is a reference to another part of that block.
   (function, offering, market, region, process, project), `purpose`
 - `role`: `purpose`, `expects`
 - `position`: `in` [unit], `role` [role], `seats`, `held_by`, `agent_share`, `answer_delay`
-- `decision_class`: `reversible`, `impact` (low, medium, high, critical)
+- `decision_class`: `reversible`, `impact` (low, medium, high, critical), `default_wait` (a
+  duration: how long a decision of the class waits for its decider before its default option
+  is taken; only on a reversible class, else `bad_value`)
 - `policy`: `category` (rule, principle, standard), `scope` [organization, unit, relationship]
 - `offering`: `audience` (internal, external)
 - `relationship`: `tie` (customer, supplier, partner, regulator, funder, beneficiary)
@@ -466,7 +474,9 @@ Structural rules of every design, whatever its type:
   has no `answers_to` chain that ends at a position held by humans.
 - `class_without_decider`: a decision class part has no incoming `decides` link.
 - `class_with_two_deciders`: two `decides` links to one class have the same `scope` (a unit
-  part; none means the whole organization).
+  part; none means the whole organization). The links of one scope marked `any_of: true` and
+  stating one `mode` are one decider: any one of their parts decides. Beside another link of
+  the scope, or in two modes, they count as more than one.
 - `decider_not_allowed`: a `decides` link starts at a part that is neither a position nor a
   governing unit.
 - `delegation_without_right`: a `delegates` link names a `class` that its `from` part neither
@@ -720,7 +730,8 @@ file, with the code ESS printed and what was taken instead.
   subject, and a unit that makes an agreement with itself is not refused.
 - A guard compares no field of the subject with a field of a related row (`ESS-COMMAND-003`).
   So a unit under a parent of another organization, a position whose role and unit belong to
-  two organizations, and a change between revisions of two designs are not refused.
+  two organizations, a change between revisions of two designs, and two `decides` links marked
+  `any_of` of one class and scope in two modes are not refused.
 - An entity keyed by the identifier of another entity is read through that identifier by no
   command (`ESS-COMMAND-004`): a sign-off of a decision has an identity of its own, and that a
   decision has at most one sign-off is not held.
@@ -748,7 +759,8 @@ file, with the code ESS printed and what was taken instead.
 - No element of a list at a stored index, no time plus duration, no order on durations
   (`ESS-SPEC-012`, `ESS-COMMAND-002`): the wait of an escalation level, the cadence of a forum and
   the review interval of a grant are stored and not held, and neither are the length of a turn
-  of a rotation and which member of its pool is next.
+  of a rotation and which member of its pool is next. A decision class's default wait is stored
+  and not held: the consumer computes a decision's due instant from it.
 - Some rules validate and get no synthesized scenario (`ESS-SYNTH-001`, `-003`, `-004`, `-008`):
   a self-reference, a state reached only through a guarded step of another row, a command that
   addresses a subject and guards on a row it names. Each needs a hand-written scenario under

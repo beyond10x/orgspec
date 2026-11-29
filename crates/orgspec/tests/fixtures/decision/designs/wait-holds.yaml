@@ -1,0 +1,17 @@
+format: orgspec-organization/1
+organization: printer
+origin: invented
+summary: A print shop whose paper orders are taken on their default after two days.
+parts:
+  printer: { block: organization }
+  board:   { block: unit, nature: governing, in: printer }
+  sales:   { block: unit, nature: line, in: printer }
+  lead:    { block: position, in: sales }
+  paper:   { block: decision_class, default_wait: 2d }
+  stock:   { block: decision_class, default_wait: { value: 1d, vary: [4h, 1d, 3d] } }
+  close:   { block: decision_class, reversible: false }
+links:
+  - { from: lead, to: board, carries: reports_to }
+  - { from: lead, to: paper, carries: decides }
+  - { from: lead, to: stock, carries: decides }
+  - { from: board, to: close, carries: decides, mode: consent }

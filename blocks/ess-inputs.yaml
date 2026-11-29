@@ -42,6 +42,8 @@ scenarios:
   - scenarios/decision/bakery-decision-superseded.yaml
   - scenarios/decision/bakery-decision-taken-on-default.yaml
   - scenarios/decision/bakery-decision-signed-off.yaml
+  - scenarios/decision/bakery-decision-class-waits.yaml
+  - scenarios/decision/bakery-decision-any-of.yaml
   - scenarios/change/bakery-change-ordered.yaml
   - scenarios/change/bakery-change-carried.yaml
   - scenarios/design/bakery-agent-without-answers-to.yaml
@@ -61,6 +63,7 @@ scenarios:
   - scenarios/design/bakery-subject-without-accountable.yaml
   - scenarios/design/bakery-under-type.yaml
   - scenarios/design/bakery-unit-outside-organization.yaml
+  - scenarios/design/bakery-decides-any-of.yaml
   - scenarios/grant/workshop-grant-revoked.yaml
   - scenarios/policy/library-policy-adopted.yaml
   - scenarios/relationship/printer-scoped-to-a-school.yaml

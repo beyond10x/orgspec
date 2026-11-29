@@ -131,6 +131,7 @@ pub const BLOCKS: &[Block] = &[
         fields: &[
             field("reversible", Ty::Boolean),
             field("impact", Ty::Enum(LEVELS)),
+            field("default_wait", Ty::Duration),
         ],
     },
     Block {
@@ -324,7 +325,7 @@ pub const LINKS: &[&str] = &[
 
 /// The keys of a link.
 pub const LINK_KEYS: &[&str] = &[
-    "from", "to", "carries", "scope", "class", "limit", "mode", "after", "via",
+    "from", "to", "carries", "scope", "class", "limit", "mode", "after", "via", "any_of",
 ];
 
 pub const MODES: &[&str] = &["sole", "advice", "consent", "majority", "unanimous"];

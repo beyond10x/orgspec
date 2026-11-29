@@ -59,6 +59,20 @@
   refuses a delegation of an irreversible class to a position held only by agents with a rule
   of its own, `agent_not_delegated_irreversible`; `agent_decides_only_reversible` now refuses
   only a `decides` link, so a design names the path that broke it.
+- A decision class carries a default wait: how long a decision of the class waits for its
+  decider before its default option is taken. `org.decision`: `default_wait` on
+  `DecisionClass`, on `DeclareDecisionClass`, on `DecisionClassDeclared` and in the
+  `DecisionClasses` view; an irreversible class with a wait is refused
+  (`DefaultWaitOnIrreversibleClass`). That a decision is due the wait after it is opened is
+  not held (no time plus duration in a guard). In a design, `decision_class` takes
+  `default_wait`, a duration; on a class that is not reversible it is `bad_value`.
+- A decision right may be held by any one of several positions. `org.decision`: the decider
+  takes `any_of`, a list of two or more positions, beside `position` and `body` (exactly one
+  of the three, `DeciderNotExactlyOne`); a decision under such a right is decided by one of
+  them, and by another position is refused (`NotTheDecider`). In a design, `decides` links
+  marked `any_of: true` to one class in one scope and of one mode count as one decider for
+  `class_with_two_deciders`; `any_of` on another link is `bad_value`. `org.design` holds
+  `any_of` on a link and adds a second such link of the scope.
 
 ## [0.4.0] - 2026-11-29
 
