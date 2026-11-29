@@ -549,7 +549,7 @@ impl TypeSet {
             }
         }
         for (key, _) in &selector.terms {
-            let special = ["block", "kind", "role_kind"].contains(&key.as_str());
+            let special = ["block", "kind", "role_kind", "border"].contains(&key.as_str());
             if !special && !self.field_known(selector, key) {
                 let message = format!(
                     "a selector reads `{key}`, which is no selector key, no field of the parts it picks and no attribute of their kinds"
@@ -584,6 +584,20 @@ impl TypeSet {
                     self.check_selector(selector, &subject, out);
                 }
                 self.check_carries(rule.form.carries(), &subject, out);
+                if let Form::Steps { first, then, .. } = &rule.form {
+                    for kind in first
+                        .names("role_kind")
+                        .iter()
+                        .chain(&then.names("role_kind"))
+                    {
+                        if self.kind(kind).is_none_or(|k| k.block != "role") {
+                            let message = format!(
+                                "a step matcher names the role kind `{kind}`, which no type of the set declares"
+                            );
+                            out.push(refusal("unknown_kind", &subject, message));
+                        }
+                    }
+                }
                 if let Form::Value { each, field, .. } = &rule.form
                     && !self.field_known(each, field)
                 {

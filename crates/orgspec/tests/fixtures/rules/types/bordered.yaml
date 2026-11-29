@@ -1,0 +1,22 @@
+format: orgspec-type/1
+type: bordered
+origin: invented
+summary: An organization that keeps agents and irreversible decisions off its border. Selector key `border`.
+rules:
+  - id: agent_off_border
+    summary: No position held by agents is on the border.
+    rule: parts
+    match: { block: position, held_by: agent, border: true }
+    max: 0
+  - id: border_decides_reversible
+    summary: A position on the border decides no irreversible decision class.
+    rule: forbid
+    carries: decides
+    from: { block: position, border: true }
+    to: { block: decision_class, reversible: false }
+  - id: inside_forum_meets_weekly
+    summary: A forum off the border meets at least every week.
+    rule: value
+    each: { block: forum, border: false }
+    field: every
+    max: 1w

@@ -1,0 +1,29 @@
+format: orgspec-organization/1
+organization: library
+type: ordered
+origin: invented
+parts:
+  library:   { block: organization }
+  board:     { block: unit, nature: governing, in: library }
+  desk:      { block: unit, nature: line, in: library }
+  librarian: { block: role }
+  checker:   { block: role, kind: auditor }
+  head:      { block: position, in: desk, role: librarian }
+  reviewer:  { block: position, in: desk, role: checker }
+  lending:
+    block: process
+    steps:
+      - { name: ask, role: librarian, activity: do }
+      - { name: lend, role: librarian, activity: decide }
+      - { name: check, role: checker, activity: review }
+  weeding:
+    block: process
+    steps:
+      - { name: audit, role: librarian, activity: review }
+      - { name: list, role: librarian, activity: do }
+      - { name: drop, role: librarian, activity: decide }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: reviewer, to: head, carries: reports_to }
+  - { from: head, to: lending, carries: accountable }
+  - { from: head, to: weeding, carries: accountable }

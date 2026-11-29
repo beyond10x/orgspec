@@ -39,6 +39,7 @@ pub const RULES: &[&str] = &[
     "kind_dimension_mismatch",
     "unknown_reference",
     "unknown_assignment",
+    "unknown_exception",
 ];
 
 struct Out(Vec<Violation>);
@@ -82,6 +83,7 @@ pub fn check(m: &Model) -> Vec<Violation> {
     border(m, &mut out);
     unreachable(m, &mut out);
     assigned(m, &mut out);
+    excepting(m, &mut out);
     out.0
 }
 
@@ -529,6 +531,39 @@ fn unreachable(m: &Model, out: &mut Out) {
         if part.block() != Some("organization") && !named.contains(&part.name) {
             let message = "no link, no field of another part and no border entry names it";
             out.add("unreachable_parts", &part.name, message);
+        }
+    }
+}
+
+/// Whether `subject` names what a violation can name: a part, a link or the organization.
+pub fn names_subject(m: &Model, subject: &str) -> bool {
+    m.part(subject).is_some()
+        || subject == m.design.organization
+        || m.links.iter().any(|link| link.name() == subject)
+}
+
+/// Every exception names a rule of the design's types and a part, a link or the organization.
+fn excepting(m: &Model, out: &mut Out) {
+    let rules: BTreeSet<&str> = m
+        .set
+        .rules()
+        .into_iter()
+        .map(|(_, rule, _)| rule.id.as_str())
+        .collect();
+    for exception in &m.design.exceptions {
+        if !rules.contains(exception.rule.as_str()) {
+            let message = format!(
+                "an exception names `{}`, which is no rule of the design's types",
+                exception.rule
+            );
+            out.add("unknown_exception", &exception.subject, message);
+        }
+        if !names_subject(m, &exception.subject) {
+            let message = format!(
+                "an exception from `{}` names it, and it is no part or link of the design",
+                exception.rule
+            );
+            out.add("unknown_exception", &exception.subject, message);
         }
     }
 }

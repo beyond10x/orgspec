@@ -167,9 +167,10 @@ type it extends into `true`, never the reverse.
 
 A selector picks parts. Its keys: `block`; `kind` (a part of that kind or of a kind that
 refines it); `role` (the name of the role part a position plays); `role_kind` (the kind of that
-role part); `where`, a map of field or attribute values; and any other key, read as one more
-field of the part (`held_by: agent` is `where: { held_by: agent }`). All given keys must match.
-A value may be a list, meaning any of them. An empty selector matches every part.
+role part); `border` (`true`: the design's `border` lists the part; `false`: it does not);
+`where`, a map of field or attribute values; and any other key, read as one more field of the
+part (`held_by: agent` is `where: { held_by: agent }`). All given keys must match. A value may
+be a list, meaning any of them. An empty selector matches every part.
 
 - `parts`: the number of parts matching `match` lies in `min`..`max`. With `per`, the count is
   taken inside each part matching `per`: positions `in` that unit, units `in` that unit or
@@ -198,6 +199,21 @@ A value may be a list, meaning any of them. An empty selector matches every part
   compares the parties that hold them, so two seats held by one party are caught. Without an
   assignments document a `holders` rule is not read: it counts nothing, has no KPI in the
   report, and the summary line says how many were not read.
+- `steps`: reads the `steps` of a process. For each process part matching `each`, every step
+  matching `then` has a step matching `first` earlier in the list. `first` and `then` match
+  steps, not parts; their keys are `activity` (`do`, `decide`, `review` or `wait`), `role` (the
+  name of the step's role part) and `role_kind` (the kind of that role part), and an empty one
+  matches every step. A process with no step matching `then` holds the rule. Each step that
+  misses its earlier step is one violation, with the process as its subject:
+
+  ```yaml
+  - id: review_before_decision
+    summary: In every process, a review by an auditor comes before each decision.
+    rule: steps
+    each: { block: process }
+    first: { activity: review, role_kind: auditor }
+    then: { activity: decide }
+  ```
 
 ### Assignments
 
@@ -221,6 +237,33 @@ assignments:
 
 A rule form that cannot be written with these is a reason to add a form here, in public, in
 neutral words. It is never a reason for a private escape hatch.
+
+### Exceptions
+
+A design that breaks a rule of its types on purpose, for a while, says so in `exceptions`:
+
+```yaml
+exceptions:
+  - rule: agent_decides_only_reversible
+    subject: "sorter->disposal:decides"
+    reason: The agent sorts the disposal list until a second librarian is seated.
+    expires: 2026-12-31
+```
+
+- `rule` is the id of a rule of the design's types; `subject` is what a violation of it names:
+  a part, a link written `<from>-><to>:<carries>`, or the organization. `reason` says why, and
+  `expires` is the last day the exception holds (`YYYY-MM-DD`). All four are required.
+- A violation of `rule` by `subject` is excepted while the exception has not expired: it is
+  listed after the violations with `(excepted until <expires>: <reason>)`, it is not gated, it
+  does not count in the rule's KPI, and the summary line ends with how many were excepted.
+  `--json` lists them under `excepted`. After its last day an exception counts as none.
+- An exception that names no rule of the design's types, or names no part, link or the
+  organization, is refused (`unknown_exception`). A structural rule is no rule of a type: no
+  exception lifts it.
+- The day is today by the system clock, in UTC; `orgspec check --today <YYYY-MM-DD>` and
+  `orgspec change --today <YYYY-MM-DD>` name another one.
+- An exception does not loosen the type: the type's rule and its gate stay as written, and
+  every exception is a dated line in the design that a reader sees.
 
 ### `defaults`
 
@@ -301,7 +344,8 @@ Most organizations stop at 2.
 - `orgspec check <design>` resolves the design's type, applies the defaults, checks the
   structural rules of `design/building-blocks.md` and every rule of every extended type, and
   prints one line per violation with the rule id and the part. Exit 1 when a gate is not 0.
-  `--json` prints the counts as KPIs.
+  `--json` prints the counts as KPIs. A violation that an exception of the design covers is
+  excepted and gates nothing (§ "Exceptions").
 - `orgspec change <from> <to>` derives the moves between two revisions of one design and
   prints them in steps such that every design between the two passes `orgspec check` under the
   design's types; when no order exists it exits 1 and names the rule and the move that block.
@@ -389,15 +433,13 @@ The line is between a kind of organization and one organization.
 ## Gaps found by a first private type
 
 A first organization wrote a private type and design against `orgspec-type/1` and reported these
-gaps. Each is stated without the organization. G5 is built (rule form `holders` and the
-assignments document) and left this list; the rest is not built. The planning store holds one
-story per gap (`epic:gaps-first-private-description`).
+gaps. Each is stated without the organization. G3 (selector key `border`), G4 (rule form
+`steps`) and G5 (rule form `holders` and the assignments document) are built and left this
+list; the rest is not built. The planning store holds one story per gap
+(`epic:gaps-first-private-description`).
 
 - G1 `defaults`: a default adds a link out of the selected part only. Wanted: `direction: in`.
 - G2 Selectors: no key selects a part by the kind of the unit it sits in. Wanted: `in_kind`.
-- G3 `border`: no selector or rule form reads it. Wanted: a selector key `border: true|false`.
-- G4 `process`: no rule form reads `steps`. Wanted: a form that requires one step before
-  another.
 - G6 `forum`: `convenes` takes one unit, and a forum that settles no class is refused as
   unreachable. A meeting of several units that only informs cannot be written.
 - G7 `value` reads the fields of a part, not of a link (`after`, `limit`, `mode`).

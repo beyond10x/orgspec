@@ -18,6 +18,7 @@ const KEYS: &[&str] = &[
     "parts",
     "links",
     "border",
+    "exceptions",
 ];
 
 fn unwrapped(node: &Node) -> Vec<(String, Node)> {
@@ -120,6 +121,106 @@ impl Link {
     }
 }
 
+/// A dated exception from a rule of the design's types: the violation of `rule` by `subject` is
+/// not gated through the day `expires`.
+#[derive(Debug, Clone)]
+pub struct Exception {
+    pub rule: String,
+    /// A part, a link (`<from>-><to>:<carries>`) or the organization, as a violation names it.
+    pub subject: String,
+    pub reason: String,
+    /// The last day the exception holds, `YYYY-MM-DD`.
+    pub expires: String,
+}
+
+const EXCEPTION_KEYS: &[&str] = &["rule", "subject", "reason", "expires"];
+
+/// Whether `text` is a day of the calendar written `YYYY-MM-DD`.
+pub fn is_day(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let digits = |range: std::ops::Range<usize>| -> Option<u32> {
+        let part = text.get(range)?;
+        part.bytes()
+            .all(|b| b.is_ascii_digit())
+            .then(|| part.parse().ok())?
+    };
+    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+        return false;
+    }
+    let (Some(year), Some(month), Some(day)) = (digits(0..4), digits(5..7), digits(8..10)) else {
+        return false;
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    (1..=days).contains(&day)
+}
+
+/// The day `days` days after 1970-01-01, written `YYYY-MM-DD`.
+pub fn day_of(days: i64) -> String {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let of_era = z.rem_euclid(146_097);
+    let year_of_era = (of_era - of_era / 1460 + of_era / 36_524 - of_era / 146_096) / 365;
+    let of_year = of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let shifted = (5 * of_year + 2) / 153;
+    let day = of_year - (153 * shifted + 2) / 5 + 1;
+    let month = if shifted < 10 {
+        shifted + 3
+    } else {
+        shifted - 9
+    };
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+/// Reads the `exceptions` of a design. Fails when one does not have the shape of the format.
+fn exceptions(doc: &Node) -> Result<Vec<Exception>, String> {
+    let items = match doc.get("exceptions") {
+        None | Some(Node::Null) => return Ok(Vec::new()),
+        Some(Node::Seq(items)) => items,
+        Some(_) => return Err("exceptions: expected a list of exceptions".to_string()),
+    };
+    let mut read = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        let at = format!("exceptions[{i}]");
+        if !matches!(item, Node::Map(_)) {
+            return Err(format!("{at}: expected a map"));
+        }
+        if let Some((key, _)) = item
+            .entries()
+            .iter()
+            .find(|(key, _)| !EXCEPTION_KEYS.contains(&key.as_str()))
+        {
+            return Err(format!("{at}: an exception has no key `{key}`"));
+        }
+        let text = |key: &str| -> Result<String, String> {
+            match item.get(key) {
+                None => Err(format!("{at}: missing key `{key}`")),
+                Some(value) => value
+                    .scalar_text()
+                    .ok_or_else(|| format!("{at}.{key}: expected a string")),
+            }
+        };
+        let exception = Exception {
+            rule: text("rule")?,
+            subject: text("subject")?,
+            reason: text("reason")?,
+            expires: text("expires")?,
+        };
+        if !is_day(&exception.expires) {
+            return Err(format!("{at}.expires: expected a date such as 2026-12-31"));
+        }
+        read.push(exception);
+    }
+    Ok(read)
+}
+
 #[derive(Debug, Clone)]
 pub struct Design {
     pub organization: String,
@@ -128,6 +229,8 @@ pub struct Design {
     pub parts: Vec<Part>,
     pub links: Vec<Link>,
     pub border: Vec<String>,
+    /// The dated exceptions from the rules of the design's types.
+    pub exceptions: Vec<Exception>,
     /// The top-level keys the format does not have.
     pub unknown_keys: Vec<String>,
 }
@@ -205,6 +308,7 @@ impl Design {
             parts,
             links,
             border: names("border")?,
+            exceptions: exceptions(doc)?,
             unknown_keys: doc
                 .entries()
                 .iter()

@@ -1,7 +1,9 @@
 //! The fixtures, and the two checks as the command runs them without flags.
 
 use orgspec::assignments::Assignments;
-use orgspec::check::{DesignReport, TypeReport, check_design, check_design_with, check_type};
+use orgspec::check::{
+    DesignReport, TypeReport, check_design, check_design_on, check_design_with, check_type,
+};
 use std::path::PathBuf;
 
 pub fn fixtures() -> PathBuf {
@@ -14,6 +16,14 @@ pub fn design(path: &str) -> DesignReport {
     let types = file.parent().expect("a directory").join("../types");
     let dirs: Vec<PathBuf> = types.is_dir().then_some(types).into_iter().collect();
     check_design(&file, &dirs).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// Checks a design fixture as [`design`] does, on the day `today` (`YYYY-MM-DD`).
+pub fn design_on(path: &str, today: &str) -> DesignReport {
+    let file = fixtures().join(path);
+    let types = file.parent().expect("a directory").join("../types");
+    let dirs: Vec<PathBuf> = types.is_dir().then_some(types).into_iter().collect();
+    check_design_on(&file, &dirs, None, today).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
 /// Checks a design fixture as [`design`] does, with the assignments fixture `assignments`.

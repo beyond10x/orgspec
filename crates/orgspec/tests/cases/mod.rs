@@ -2,6 +2,7 @@ mod change;
 mod cli;
 mod common;
 mod composition;
+mod exceptions;
 mod holders;
 mod kpis;
 mod narrowing;

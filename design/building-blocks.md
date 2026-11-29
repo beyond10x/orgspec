@@ -366,6 +366,8 @@ border: [lead]
 - `reports_to` ends at a position or at a unit: a lead reports to a board.
 - `border` lists the parts a party outside the organization reaches: a position, an external
   channel, an offering.
+- `exceptions` lists dated exceptions from rules of the design's types: `rule`, `subject`,
+  `reason`, `expires`. See `design/organization-types.md` § "Exceptions".
 - A value that a search may change is written `{ value, vary }`. `vary` is a list or
   `{ min, max, step }`.
 - A duration is a string with a unit: `90s`, `15m`, `24h`, `7d`.
@@ -439,6 +441,9 @@ Structural rules of every design, whatever its type:
   part. An organization part is exempt.
 - `unknown_assignment`: with an assignments document (`orgspec check --assignments`), an
   assignment names no position part. See `design/organization-types.md` § "Assignments".
+- `unknown_exception`: an exception names no rule of the design's types (a structural rule is
+  none), or its `subject` names no part, no link and not the organization. See
+  `design/organization-types.md` § "Exceptions".
 
 ## A change between two revisions
 

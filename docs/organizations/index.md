@@ -85,6 +85,7 @@ Each fixture exercises the rule in its name.
 - [`unknown_attribute`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_attribute.yaml)
 - [`unknown_block`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_block.yaml)
 - [`unknown_carries`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_carries.yaml)
+- [`unknown_exception`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_exception.yaml)
 - [`unknown_kind`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_kind.yaml)
 - [`unknown_link_parts`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_link_parts.yaml)
 - [`unknown_reference`](https://raw.githubusercontent.com/beyond10x/orgspec/main/organizations/broken/unknown_reference.yaml)

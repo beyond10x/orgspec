@@ -1,0 +1,7 @@
+format: orgspec-organization/1
+organization: library
+origin: invented
+parts:
+  library: { block: organization }
+exceptions:
+  - { rule: unreachable_parts, subject: library, expires: 2026-12-31 }

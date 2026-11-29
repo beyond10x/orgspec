@@ -61,6 +61,22 @@ const FORMS: &[(&str, &[(&str, &str)])] = &[
             ("line_unit_basis", "desk"),
         ],
     ),
+    (
+        "border",
+        &[
+            ("agent_off_border", "library"),
+            ("border_decides_reversible", "clerk->disposal:decides"),
+            ("inside_forum_meets_weekly", "weekly"),
+        ],
+    ),
+    (
+        "steps",
+        &[
+            ("intake_before_review", "weeding"),
+            ("review_before_decision", "lending"),
+            ("review_before_decision", "weeding"),
+        ],
+    ),
 ];
 
 /// The design of a form that holds or breaks it, with its assignments when it has some.
@@ -135,6 +151,43 @@ fn the_messages_say_what_was_counted() {
 }
 
 #[test]
+fn a_steps_rule_names_the_step_and_the_step_it_misses() {
+    let report = design("rules/designs/steps-breaks.yaml");
+    let message = |rule: &str, subject: &str| {
+        let found = report
+            .violations
+            .iter()
+            .find(|v| v.rule == rule && v.subject == subject);
+        found
+            .unwrap_or_else(|| panic!("{rule} {subject}"))
+            .message
+            .clone()
+    };
+    assert_eq!(
+        message("review_before_decision", "lending"),
+        "step 2 `lend` matches {activity: decide} and no step before it matches {activity: review, role_kind: auditor}"
+    );
+    assert_eq!(
+        message("review_before_decision", "weeding"),
+        "step 3 `drop` matches {activity: decide} and no step before it matches {activity: review, role_kind: auditor}"
+    );
+}
+
+#[test]
+fn the_border_key_selects_by_the_border_list_of_the_design() {
+    let report = design("rules/designs/border-breaks.yaml");
+    let found = report
+        .violations
+        .iter()
+        .find(|v| v.rule == "agent_off_border")
+        .expect("agent_off_border");
+    assert_eq!(
+        found.message,
+        "has 1 part(s) matching {block: position, border: true, held_by: agent}, more than max 0"
+    );
+}
+
+#[test]
 fn a_chain_that_closes_a_cycle_has_no_end() {
     use orgspec::graph::graph;
     use orgspec::rules::chain_ends;
@@ -190,7 +243,7 @@ fn every_type_of_the_fixtures_is_accepted() {
         assert_eq!(report.exit_code(), 0, "{file}");
         checked += 1;
     }
-    assert_eq!(checked, 17);
+    assert_eq!(checked, 19);
 }
 
 #[test]

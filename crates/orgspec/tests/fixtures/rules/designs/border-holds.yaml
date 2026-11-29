@@ -1,0 +1,25 @@
+format: orgspec-organization/1
+organization: library
+type: bordered
+origin: invented
+parts:
+  library:   { block: organization }
+  board:     { block: unit, nature: governing, in: library }
+  desk:      { block: unit, nature: line, in: library }
+  librarian: { block: role }
+  head:      { block: position, in: desk, role: librarian }
+  clerk:     { block: position, in: desk, role: librarian }
+  sorter:    { block: position, in: desk, role: librarian, held_by: agent }
+  lending:   { block: decision_class }
+  disposal:  { block: decision_class, reversible: false }
+  weekly:    { block: forum, convenes: desk, every: 1w }
+  open_day:  { block: forum, convenes: desk, every: 52w }
+links:
+  - { from: head, to: board, carries: reports_to }
+  - { from: clerk, to: head, carries: reports_to }
+  - { from: sorter, to: head, carries: reports_to }
+  - { from: sorter, to: head, carries: answers_to }
+  - { from: clerk, to: lending, carries: decides }
+  - { from: head, to: disposal, carries: decides }
+  - { from: head, to: weekly, carries: accountable }
+border: [clerk, open_day]
