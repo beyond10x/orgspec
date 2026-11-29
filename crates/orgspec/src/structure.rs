@@ -339,7 +339,9 @@ fn accountability(m: &Model, out: &mut Out) {
         }
     }
     for part in &m.design.parts {
-        if !part.block().is_some_and(|b| blocks::SUBJECTS.contains(&b)) {
+        let Some(block) = part.block() else { continue };
+        let required = blocks::SUBJECTS.contains(&block);
+        if !required && !blocks::ANSWERABLE.contains(&block) {
             continue;
         }
         let accountable: Vec<&str> = m
@@ -348,12 +350,12 @@ fn accountability(m: &Model, out: &mut Out) {
             .map(|(from, _, _)| from)
             .collect();
         match accountable.len() {
-            0 => out.add(
+            0 if required => out.add(
                 "subject_without_accountable",
                 &part.name,
                 "no `accountable` link ends here",
             ),
-            1 => {}
+            0 | 1 => {}
             n => {
                 let message = format!(
                     "{n} `accountable` links end here: from {}",

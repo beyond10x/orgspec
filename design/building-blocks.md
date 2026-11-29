@@ -394,7 +394,9 @@ Structural rules of every design, whatever its type:
 - `reporting_cycle`: the `reports_to` links form a cycle.
 - `subject_without_accountable`: an offering, asset, goal, process, policy, budget or agreement
   part has no incoming `accountable` link.
-- `subject_with_two_accountables`: such a part has more than one.
+- `subject_with_two_accountables`: such a part, or a forum, channel or decision class part, has
+  more than one. A forum, a channel and a decision class need no accountable position; a type
+  that wants one requires it with a `links` rule.
 - `accountable_not_position`: an `accountable` link starts at a part that is not a position.
 - `agent_without_accountable_human`: a position held by agents, alone or mixed, has no
   `answers_to` chain that ends at a position held by humans.

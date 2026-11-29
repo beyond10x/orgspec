@@ -289,6 +289,10 @@ pub const SUBJECTS: &[&str] = &[
     "agreement",
 ];
 
+/// The blocks whose parts may have one accountable position and need none: a type that wants
+/// one says so with a `links` rule.
+pub const ANSWERABLE: &[&str] = &["forum", "channel", "decision_class"];
+
 /// What a link may carry in every design.
 pub const LINKS: &[&str] = &[
     "reports_to",

@@ -157,3 +157,21 @@ fn an_escalation_ends_at_a_part_that_holds_a_class_and_closes_no_cycle() {
         "{messages:?}"
     );
 }
+
+#[test]
+fn a_forum_a_channel_and_a_class_have_at_most_one_accountable_position() {
+    for file in ["answerable/one.yaml", "answerable/none.yaml"] {
+        let report = design(file);
+        assert!(report.valid, "{file}: {:#?}", report.violations);
+    }
+    let report = design("answerable/two.yaml");
+    assert_eq!(
+        violated(&report),
+        [
+            ("subject_with_two_accountables", "disposal"),
+            ("subject_with_two_accountables", "notes"),
+            ("subject_with_two_accountables", "weekly"),
+        ]
+    );
+    assert_eq!(report.measures.subjects, 0);
+}
