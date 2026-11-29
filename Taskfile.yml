@@ -106,15 +106,15 @@ tasks:
           cargo nextest run --workspace --locked || status=$?
           echo "test: the ten slowest tests (seconds)"
           sed -n 's/.*<testcase name="\([^"]*\)" classname="\([^"]*\)".* time="\([0-9.]*\)".*/\3 \2 \1/p' \
-            target/nextest/default/junit.xml | sort -rn | head -10
+            "${CARGO_TARGET_DIR:-target}/nextest/default/junit.xml" | sort -rn | head -10
           exit $status
 
   check:types:
     desc: Check every public organization type (types/) and every example design (organizations/) with the checker; each broken design under organizations/broken/ must be refused with the rule its file name starts with.
     cmds:
       - cargo build --quiet --locked -p orgspec
-      - target/debug/orgspec type check types/*.yaml
-      - target/debug/orgspec check organizations/*.yaml
+      - '"${CARGO_TARGET_DIR:-target}/debug/orgspec" type check types/*.yaml'
+      - '"${CARGO_TARGET_DIR:-target}/debug/orgspec" check organizations/*.yaml'
       - scripts/check-broken.sh
 
   digest:

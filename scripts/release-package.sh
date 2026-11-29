@@ -41,8 +41,17 @@ binary_name() {
 
 documents() {
   printf '%s\n' LICENSE README.md
-  git -C "$root" ls-files --deduplicate -- ':(top,glob)types/*.yaml' \
-    ':(top,glob)organizations/*.yaml' ':(top,glob)organizations/broken/*.yaml'
+  if git -C "$root" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
+    git -C "$root" ls-files --deduplicate -- ':(top,glob)types/*.yaml' \
+      ':(top,glob)organizations/*.yaml' ':(top,glob)organizations/broken/*.yaml'
+  else
+    (
+      cd "$root"
+      for path in types/*.yaml organizations/*.yaml organizations/broken/*.yaml; do
+        [ -e "$path" ] && printf '%s\n' "$path"
+      done | LC_ALL=C sort
+    )
+  fi
 }
 
 valid_input() {

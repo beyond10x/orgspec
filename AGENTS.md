@@ -61,10 +61,6 @@ This repository is public. That decides most of the rules below.
 
 - `task check` is the gate. Parts: `check:public`, `check:blocks`, `check:scripts`,
   `check:rust`, `test`, `check:types`.
-- On this host run it as `slot --local task check` after `eval "$(slot nodes route)"`: the
-  task runs here and each cargo call goes to the build node through the shim. `slot task check`
-  moves the whole gate to the build node, whose copy has no `.git`, so
-  `scripts/release.test.sh` fails there.
 - The test step ends within 120 s and no test runs over 60 s. An expensive product is made once
   per digest of its sources (`scripts/check-blocks-conform.sh` keeps the synthesized suite under
   `target/blocks-conform/`), never once per test.

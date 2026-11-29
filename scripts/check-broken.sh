@@ -2,7 +2,7 @@
 # check-broken.sh: every design under organizations/broken/ must be refused by `orgspec check`
 # for the rule its file is named after, and for no other gated rule.
 #
-#   scripts/check-broken.sh [--bin PATH]      PATH defaults to target/debug/orgspec
+#   scripts/check-broken.sh [--bin PATH]      PATH defaults to $CARGO_TARGET_DIR/debug/orgspec, or target/debug/orgspec
 #
 # organizations/broken/<rule_id>.yaml is a design that is valid except for one thing. The check
 # proves that a rule can refuse. A design with a file of the same name under
@@ -17,7 +17,7 @@ set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
-bin=target/debug/orgspec
+bin=${CARGO_TARGET_DIR:-target}/debug/orgspec
 
 while [ $# -gt 0 ]; do
   case "$1" in

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-29T15:49:38Z",
+  "actor": "human:operator",
+  "artifact": "story:release-test-without-git",
+  "kind": "story",
+  "revision": 4,
+  "change": {
+    "change": "evidence",
+    "kind": "test_result",
+    "source": "slot task check on build node build-1d, branch fix/release-test-without-git: exit 0 in 35 s, 94 tests; scripts/release.test.sh red before the fix (packaging failed in a tree without .git), green after"
+  }
+}
