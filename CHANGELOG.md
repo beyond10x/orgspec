@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Gate: `task test` reads the ten slowest tests from the output of `cargo nextest run`
+  (`scripts/slowest-tests.sh`, tested by `scripts/slowest-tests.test.sh`) instead of nextest's
+  `junit.xml`, which stays on the build node when cargo runs there; the list was empty on a
+  node. The step fails, naming the file, when it finds no test timing. The JUnit report is no
+  longer written (`.config/nextest.toml`).
+
 ## [0.7.0] - 2026-11-29
 
 - Gate: the conformance suite of `blocks/` is synthesized only in the slow lane
