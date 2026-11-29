@@ -49,7 +49,7 @@ The first two commands exit 0. The last exits 1 and names the rule
 
 ## What is in the repository
 
-- **Blocks** (`blocks/`): 31 ESS domains in 13 layers, from `party` and `organization` up to
+- **Blocks** (`blocks/`): 32 ESS domains in 13 layers, from `party` and `organization` up to
   `responsibility`, `design` and `kpi`. Dependencies point down only.
   [Building blocks](https://beyond10x.github.io/orgspec/docs/design/building-blocks)
 - **Organization types** (`types/`): what holds for every organization of one kind. A type adds
@@ -61,6 +61,8 @@ The first two commands exit 0. The last exits 1 and names the rule
   town office. All invented.
   [Example designs](https://beyond10x.github.io/orgspec/docs/organizations)
 - **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`. Not yet released:
+  `orgspec change` prints the moves between two revisions of a design in an order in which
+  every intermediate design passes the check, or names the rule that blocks it.
   `orgspec simulate` runs the decision-queue model of the example pages on two or more designs
   under one load and prints one column per design, one row per KPI. `--decision <class>` picks
   the route, `--requests-per-day`, `--handling-minutes`, `--days` and `--seed` set the load,

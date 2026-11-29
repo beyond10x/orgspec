@@ -64,6 +64,8 @@ mdx:
 - `org.shared.PartId`
 - `org.shared.LinkId`
 - `org.shared.DesignRevisionId`
+- `org.shared.ChangeId`
+- `org.shared.MoveId`
 - `org.shared.KpiId`
 - `org.shared.PostureId`
 - `org.shared.ExperimentId`

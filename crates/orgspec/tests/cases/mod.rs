@@ -1,3 +1,4 @@
+mod change;
 mod cli;
 mod common;
 mod composition;

@@ -1,0 +1,412 @@
+# Change: a reorganization as the moves between two design revisions. Source:
+# design/building-blocks.md, "The blocks" § 11 composition ("`change`: a reorganization as the
+# moves between two design revisions"). `orgspec change <from> <to>` derives the moves from two
+# documents and finds an order of steps in which every design between them passes `orgspec
+# check`; this domain records a change, its moves and whether an order was found.
+#
+# A move names parts and links by their names in the documents, never by a PartId: a part of one
+# revision and the part of the same name in the next are two rows of org.design with two ids. A
+# change of a part's name is a removal and an addition.
+domain: org.change
+
+summary: >-
+  A change between two revisions of one design, as a typed list of moves: add or remove a part,
+  re-home a part under another part, change who holds a position (humans, agents or both), set
+  another field of a part, add or remove a link, re-link a link to another target, put a part on
+  the border or take it off. Each move belongs to a step; a change is ordered when every design
+  between its steps passes the rules, and blocked, naming the rule, when no such order exists.
+
+naming:
+  wire: change
+  display: Design change
+
+types:
+  - name: org.change.Operation
+    kind: enum
+    variants: [AddPart, RemovePart, RehomePart, ChangeHolder, SetField, AddLink, RemoveLink, RelinkLink, PutOnBorder, TakeOffBorder]
+    naming:
+      summary: >-
+        What a move does. RehomePart sets a part's `in`; ChangeHolder sets a position's
+        `held_by`; SetField sets any other field of a part. A link is the same link when every
+        field is the same; RelinkLink keeps its from, carries and other fields and changes its
+        target, and a link whose from changes is removed and added.
+
+entities:
+  # UNMAPPED: "a change runs between two revisions of one design". A guard compares no field of
+  # one related row with a field of another (ESS-COMMAND-003), so two revisions of two designs
+  # are not refused. Taken: both revisions must exist and differ; `orgspec change` refuses two
+  # documents that name two organizations or two lists of types.
+  - name: org.change.Change
+    naming:
+      summary: The moves from one design revision to another, and whether an order of steps was found for them.
+    identity:
+      name: change_id
+      type: org.shared.ChangeId
+    fields:
+      - {name: from_revision_id, type: org.shared.DesignRevisionId}
+      - {name: to_revision_id, type: org.shared.DesignRevisionId}
+      - {name: drafted_at, type: Timestamp}
+      - {name: ordered_at, type: Optional<Timestamp>}
+      - name: blocked_by
+        type: Optional<org.shared.Name>
+        summary: The id of the rule that every next step breaks, when no order exists.
+      - name: blocked_at_move
+        type: Optional<Integer>
+        summary: The number of a move whose step breaks that rule.
+      - {name: blocked_at, type: Optional<Timestamp>}
+    relations:
+      - {name: from, kind: references, target: org.design.DesignRevision, cardinality: one, via: from_revision_id}
+      - {name: to, kind: references, target: org.design.DesignRevision, cardinality: one, via: to_revision_id}
+      - {name: moves, kind: owns, target: org.change.Move, cardinality: many, via: change_id}
+    lifecycle:
+      initial: Drafted
+      states:
+        - {name: Drafted, summary: "Takes moves."}
+        - {name: Ordered, summary: "Every move has a step, and every design between two steps passes the rules."}
+        - {name: Blocked, summary: "No order of steps exists; the rule and the move that block are named."}
+      terminal: [Ordered, Blocked]
+      transitions:
+        - {name: order, from: [Drafted], to: Ordered}
+        - {name: block, from: [Drafted], to: Blocked}
+
+  # One move. Which fields it carries depends on its operation:
+  #   AddPart, RemovePart: `part`, `block` and the part's other fields as `dimensions`;
+  #   RehomePart: `part` and `new_in` (absent, the part lies in no part);
+  #   ChangeHolder: `part` and `held_by`;
+  #   SetField: `part` and one entry of `dimensions` (no entry, the field is dropped);
+  #   AddLink, RemoveLink: `from_part`, `to_part`, `carries` and the link's other fields as
+  #   `dimensions`;
+  #   RelinkLink: `from_part`, `to_part`, `carries` and `new_to`;
+  #   PutOnBorder, TakeOffBorder: `part`.
+  # UNMAPPED: "a step holds the moves that pass only together" (an added part and the links that
+  # name it). A guard counts no rows and reads no other move. Taken: `step` is stored as given;
+  # OrderChange refuses a change while one of its moves has no step.
+  - name: org.change.Move
+    naming:
+      summary: One move of a change, at its number in the list and in the step it is taken in.
+    identity:
+      name: move_id
+      type: org.shared.MoveId
+    fields:
+      - {name: change_id, type: org.shared.ChangeId}
+      - name: number
+        type: Integer
+        summary: The place of the move in the list of its change, from 1.
+      - name: step
+        type: Optional<Integer>
+        summary: The step the move is taken in, from 1. Moves of one step land together.
+      - {name: operation, type: org.change.Operation}
+      - {name: part, type: Optional<org.shared.Name>}
+      - {name: block, type: Optional<org.type.Block>}
+      - {name: new_in, type: Optional<org.shared.Name>}
+      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: from_part, type: Optional<org.shared.Name>}
+      - {name: to_part, type: Optional<org.shared.Name>}
+      - {name: carries, type: Optional<org.shared.Name>}
+      - {name: new_to, type: Optional<org.shared.Name>}
+      - {name: dimensions, type: List<org.design.Dimension>}
+      - {name: listed_at, type: Timestamp}
+    invariants:
+      - number >= 1
+    lifecycle:
+      initial: Listed
+      states: [Listed]
+      terminal: [Listed]
+
+errors:
+  - name: org.change.SameRevision
+    summary: A change runs between two revisions, and both are the same one; nothing was drafted.
+  - name: org.change.NoSuchRevision
+    summary: No design revision has this id, and nothing was drafted.
+  - name: org.change.NoSuchChange
+    summary: No change has this id, and nothing changed.
+  - name: org.change.ChangeNotDrafted
+    summary: The change is ordered or blocked, so it takes no move and no second outcome; nothing changed.
+  - name: org.change.InvalidNumber
+    summary: A move's number and step are at least 1, and nothing was listed.
+  - name: org.change.MoveNumberTaken
+    summary: The change already has a move of this number, and nothing was listed.
+  - name: org.change.MoveIncomplete
+    summary: The move lacks a field its operation needs (a part, a holder, a link's from, to and carries, a new target), and nothing was listed.
+  - name: org.change.EmptyChange
+    summary: The change has no move, so there is nothing to order; nothing changed.
+  - name: org.change.MoveWithoutStep
+    summary: A move of the change has no step, so the change was not ordered.
+
+events:
+  - name: org.change.ChangeDrafted
+    fields:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: from_revision_id, type: org.shared.DesignRevisionId}
+      - {name: to_revision_id, type: org.shared.DesignRevisionId}
+      - {name: at, type: Timestamp}
+  - name: org.change.MoveListed
+    fields:
+      - {name: move_id, type: org.shared.MoveId}
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: number, type: Integer}
+      - {name: operation, type: org.change.Operation}
+      - {name: at, type: Timestamp}
+  - name: org.change.ChangeOrdered
+    fields:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: at, type: Timestamp}
+  - name: org.change.ChangeBlocked
+    fields:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: rule, type: org.shared.Name}
+      - {name: move_number, type: Integer}
+      - {name: at, type: Timestamp}
+
+commands:
+  - name: org.change.DraftChange
+    naming:
+      display: Draft a change between two design revisions
+    input:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: from_revision_id, type: org.shared.DesignRevisionId}
+      - {name: to_revision_id, type: org.shared.DesignRevisionId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: same-revision
+        when: from_revision_id == to_revision_id
+        error: org.change.SameRevision
+      - name: no-such-from-revision
+        when_related: {via: input.from_revision_id, exists: false}
+        error: org.change.NoSuchRevision
+      - name: no-such-to-revision
+        when_related: {via: input.to_revision_id, exists: false}
+        error: org.change.NoSuchRevision
+      - name: drafted
+        creates: org.change.Change
+        instance: change_id
+        sets:
+          from_revision_id: input.from_revision_id
+          to_revision_id: input.to_revision_id
+          drafted_at: input.at
+        emits: [org.change.ChangeDrafted]
+        payload:
+          org.change.ChangeDrafted:
+            change_id: input.change_id
+            from_revision_id: input.from_revision_id
+            to_revision_id: input.to_revision_id
+            at: input.at
+
+  # One move of a drafted change. The fields an operation needs must be there; the fields it
+  # does not need are stored as given and not read.
+  - name: org.change.ListMove
+    naming:
+      display: List a move of a change
+    input:
+      - {name: move_id, type: org.shared.MoveId}
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: number, type: Integer}
+      - {name: step, type: Optional<Integer>}
+      - {name: operation, type: org.change.Operation}
+      - {name: part, type: Optional<org.shared.Name>}
+      - {name: block, type: Optional<org.type.Block>}
+      - {name: new_in, type: Optional<org.shared.Name>}
+      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: from_part, type: Optional<org.shared.Name>}
+      - {name: to_part, type: Optional<org.shared.Name>}
+      - {name: carries, type: Optional<org.shared.Name>}
+      - {name: new_to, type: Optional<org.shared.Name>}
+      - {name: dimensions, type: List<org.design.Dimension>}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: invalid-number
+        when: number < 1
+        error: org.change.InvalidNumber
+      - name: invalid-step
+        when:
+          all:
+            - defined(step)
+            - step < 1
+        error: org.change.InvalidNumber
+      - name: part-incomplete
+        when:
+          all:
+            - operation: {in: [AddPart, RemovePart, RehomePart, ChangeHolder, SetField, PutOnBorder, TakeOffBorder]}
+            - not defined(part)
+        error: org.change.MoveIncomplete
+      - name: block-incomplete
+        when:
+          all:
+            - operation: {in: [AddPart, RemovePart]}
+            - not defined(block)
+        error: org.change.MoveIncomplete
+      - name: holder-incomplete
+        when:
+          all:
+            - operation == ChangeHolder
+            - not defined(held_by)
+        error: org.change.MoveIncomplete
+      - name: link-incomplete
+        when:
+          all:
+            - operation: {in: [AddLink, RemoveLink, RelinkLink]}
+            - any:
+                - not defined(from_part)
+                - not defined(to_part)
+                - not defined(carries)
+        error: org.change.MoveIncomplete
+      - name: relink-incomplete
+        when:
+          all:
+            - operation == RelinkLink
+            - not defined(new_to)
+        error: org.change.MoveIncomplete
+      - name: no-such-change
+        when_related: {via: input.change_id, exists: false}
+        error: org.change.NoSuchChange
+      - name: change-not-drafted
+        when_related: {via: input.change_id, predicate: state != Drafted}
+        error: org.change.ChangeNotDrafted
+      - name: number-taken
+        when_related:
+          entity: org.change.Move
+          where:
+            all:
+              - change_id == input.change_id
+              - number == input.number
+          exists: true
+        error: org.change.MoveNumberTaken
+      - name: listed
+        creates: org.change.Move
+        instance: move_id
+        sets:
+          change_id: input.change_id
+          number: input.number
+          step: input.step
+          operation: input.operation
+          part: input.part
+          block: input.block
+          new_in: input.new_in
+          held_by: input.held_by
+          from_part: input.from_part
+          to_part: input.to_part
+          carries: input.carries
+          new_to: input.new_to
+          dimensions: input.dimensions
+          listed_at: input.at
+        emits: [org.change.MoveListed]
+        payload:
+          org.change.MoveListed:
+            move_id: input.move_id
+            change_id: input.change_id
+            number: input.number
+            operation: input.operation
+            at: input.at
+
+  # An order was found: every design between two steps passes the rules of the design's types.
+  # UNMAPPED: that every design between two steps passes the rules is not checked here; a
+  # guard reads no design. `orgspec change` finds the order and holds every step to the rules
+  # `orgspec check` reads. Taken: the order is recorded as found.
+  - name: org.change.OrderChange
+    naming:
+      display: Record that a change has an order
+    input:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-change
+        unknown_instance: true
+        error: org.change.NoSuchChange
+      - name: empty
+        when_related:
+          entity: org.change.Move
+          where: change_id == input.change_id
+          exists: false
+        error: org.change.EmptyChange
+      - name: move-without-step
+        when_related:
+          entity: org.change.Move
+          where:
+            all:
+              - change_id == input.change_id
+              - not defined(step)
+          exists: true
+        error: org.change.MoveWithoutStep
+      - name: ordered
+        moves: org.change.Change.order
+        instance: change_id
+        sets:
+          ordered_at: input.at
+        emits: [org.change.ChangeOrdered]
+        payload:
+          org.change.ChangeOrdered:
+            change_id: input.change_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.change.ChangeNotDrafted
+
+  # No order exists: after the steps that pass, every next step breaks a rule. The change names
+  # the rule and a move of the step that breaks it.
+  - name: org.change.BlockChange
+    naming:
+      display: Record that a change has no order
+    input:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: rule, type: org.shared.Name}
+      - {name: move_number, type: Integer}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-change
+        unknown_instance: true
+        error: org.change.NoSuchChange
+      - name: blocked
+        moves: org.change.Change.block
+        instance: change_id
+        sets:
+          blocked_by: input.rule
+          blocked_at_move: input.move_number
+          blocked_at: input.at
+        emits: [org.change.ChangeBlocked]
+        payload:
+          org.change.ChangeBlocked:
+            change_id: input.change_id
+            rule: input.rule
+            move_number: input.move_number
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.change.ChangeNotDrafted
+
+views:
+  - name: org.change.Changes
+    source: org.change.Change
+    consistency: read_your_writes
+    fields:
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: from_revision_id, type: org.shared.DesignRevisionId}
+      - {name: to_revision_id, type: org.shared.DesignRevisionId}
+      - {name: drafted_at, type: Timestamp}
+      - {name: ordered_at, type: Optional<Timestamp>}
+      - {name: blocked_by, type: Optional<org.shared.Name>}
+      - {name: blocked_at_move, type: Optional<Integer>}
+      - {name: blocked_at, type: Optional<Timestamp>}
+      - {name: state, type: org.change.Change.State}
+
+  # The moves of one change, one row per move.
+  - name: org.change.Moves
+    source: org.change.Move
+    consistency: read_your_writes
+    params:
+      - {name: change_id, type: org.shared.ChangeId}
+    filter: change_id == param.change_id
+    fields:
+      - {name: move_id, type: org.shared.MoveId}
+      - {name: change_id, type: org.shared.ChangeId}
+      - {name: number, type: Integer}
+      - {name: step, type: Optional<Integer>}
+      - {name: operation, type: org.change.Operation}
+      - {name: part, type: Optional<org.shared.Name>}
+      - {name: block, type: Optional<org.type.Block>}
+      - {name: new_in, type: Optional<org.shared.Name>}
+      - {name: held_by, type: Optional<org.design.HeldBy>}
+      - {name: from_part, type: Optional<org.shared.Name>}
+      - {name: to_part, type: Optional<org.shared.Name>}
+      - {name: carries, type: Optional<org.shared.Name>}
+      - {name: new_to, type: Optional<org.shared.Name>}
+      - {name: dimensions, type: List<org.design.Dimension>}

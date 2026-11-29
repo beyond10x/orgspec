@@ -11,6 +11,7 @@
 
 pub mod assignments;
 pub mod blocks;
+pub mod change;
 pub mod check;
 pub mod design;
 pub mod graph;
