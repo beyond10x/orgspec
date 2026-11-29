@@ -1,6 +1,11 @@
 version: '3'
 
 tasks:
+  docs:
+    desc: Build the public documentation and check its sidebar and links.
+    cmds:
+      - sh website/build.sh
+
   check:
     desc: Run the repository gate.
     cmds:

@@ -1,0 +1,53 @@
+name: Documentation validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orgspec-docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@9983c65e42da123ff25d1f78505eb6de315aa172
+        with:
+          tool: mdbook@0.5.4
+      - name: Install the HTML checker
+        run: |
+          if ! command -v xmllint >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libxml2-utils
+          fi
+          jq --version
+          yq --version
+      - name: Build the book and verify its sidebar and links
+        run: timeout 120s sh website/build.sh
+      - name: Identify the built site
+        if: github.event_name == 'push'
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          mkdir -p target/site/.well-known
+          jq -n --arg commit "$SOURCE_COMMIT" '{schema:"b10x-project-site/v1", repository:"orgspec", commit:$commit, baseUrl:"/orgspec/"}' > target/site/.well-known/b10x-site.json
+      - name: Upload the verified site
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: b10x-project-site
+          path: target/site
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error

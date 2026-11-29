@@ -1,0 +1,17 @@
+[book]
+title = "OrgSpec"
+description = "Organization design, structural checks and the OrgSpec reference."
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/orgspec/"
+git-repository-url = "https://github.com/beyond10x/orgspec"
+no-section-label = true
+additional-css = ["style.css"]
+
+[output.html.fold]
+enable = false
+
+[output.html.print]
+enable = false

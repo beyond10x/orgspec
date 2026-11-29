@@ -7,85 +7,97 @@ may decide what, what it gives to whom, how work moves through it, and who answe
 answer is a building block with a contract in [ESS](https://github.com/beyond10x/ess). An
 organization is a composition of blocks, written as one document and checked by one command.
 
-It is the sibling of [agenticspec](https://github.com/beyond10x/agenticspec), which does the same
-for agentic software development.
+It is the sibling of [agenticspec](https://github.com/beyond10x/agenticspec), which specifies
+agentic software development.
 
-## What is in it
+[Documentation](https://beyond10x.github.io/orgspec/) ·
+[Download orgspec](https://github.com/beyond10x/orgspec/releases/latest)
+
+## Install and run
+
+Download the binary archive for your platform and `SHA256SUMS` from the same
+[release](https://github.com/beyond10x/orgspec/releases/latest). The archive contains the
+checker, public types, and invented designs you can check immediately. The
+[getting started guide](https://beyond10x.github.io/orgspec/docs/getting-started.html) lists the
+Linux, macOS, and Windows archives.
+
+This example downloads release 0.1.0 for Linux x86_64 with musl into a fresh directory:
+
+~~~sh
+cd "$(mktemp -d)"
+bundle=orgspec-0.1.0-x86_64-unknown-linux-musl
+archive="$bundle.tar.gz"
+release=https://github.com/beyond10x/orgspec/releases/download/0.1.0
+
+curl --fail-early -fLO "$release/$archive" -fLO "$release/SHA256SUMS" &&
+awk -v archive="$archive" '$2 == archive' SHA256SUMS | sha256sum --check --strict - &&
+  tar -xzf "$archive" &&
+  cd "$bundle" &&
+  ./orgspec --version
+~~~
+
+Run these examples from the unpacked directory:
+
+~~~sh
+./orgspec check organizations/studio.yaml
+./orgspec type check types/agent-operated.yaml
+./orgspec check organizations/broken/agent_without_accountable_human.yaml
+~~~
+
+The first two commands exit 0. The last exits 1 and names the rule
+`agent_without_accountable_human` and the position whose accountability chain is incomplete.
+
+## What is in the repository
 
 - **Blocks** (`blocks/`): 30 ESS domains in 13 layers, from `party` and `organization` up to
   `responsibility`, `design` and `kpi`. Dependencies point down only.
+  [Building blocks](https://github.com/beyond10x/orgspec/blob/main/design/building-blocks.md)
 - **Organization types** (`types/`): what holds for every organization of one kind. A type adds
-  words, kinds of units and roles, rules and defaults. It never removes or loosens anything, so
-  types combine: `[agent-operated, product-company]` means both hold.
+  words, kinds of units and roles, rules and defaults. Combining `[agent-operated, product-company]`
+  applies the rules of both.
+  [Organization types](https://github.com/beyond10x/orgspec/blob/main/design/organization-types.md)
 - **Example designs** (`organizations/`): a studio, a cooperative bakery, a clinic, an
   open-source project, a product company, a shop run mostly by agents, a design agency and a
   town office. All invented.
+  [Example designs](https://github.com/beyond10x/orgspec/tree/main/organizations)
 - **A checker** (`crates/orgspec`): `orgspec check` and `orgspec type check`.
-- **A KPI catalogue** (`kpis/`): what to measure per block. No KPI is read over a person.
-
-## Try it
-
-Requires Rust (the toolchain in `rust-toolchain.toml`).
-
-```sh
-cargo build -p orgspec
-target/debug/orgspec check organizations/studio.yaml
-target/debug/orgspec check organizations/broken/agent_without_accountable_human.yaml
-target/debug/orgspec type check types/agent-operated.yaml
-```
-
-The second command exits 1 and names the rule and the part. Each file under
-`organizations/broken/` is a design that is valid except for the one rule in its name.
+- **A KPI catalogue** (`kpis/`): what to measure per block, over a position, role or unit.
+  [KPI catalogue](https://github.com/beyond10x/orgspec/blob/main/kpis/README.md)
 
 ## Three statements the blocks hold
 
-1. **A seat is not a person.** Rights, responsibilities and reporting lines attach to a
-   position. Who holds the position is a separate fact, so a position exists while it is vacant
-   and a person can leave without a duty getting lost.
-2. **Accountability is recorded in one place.** No block has an owner field. One block,
-   `responsibility`, says which position is accountable for which thing, and there is one such
-   position per thing.
+1. **A position exists while it is vacant.** Rights, responsibilities and reporting lines attach
+   to a position. Who holds the position is a separate fact, so a person can leave without a
+   duty getting lost.
+2. **Accountability is recorded in one place.** The `responsibility` block says which position
+   is accountable for which thing, and there is one such position per thing.
 3. **Every chain ends at a human.** An agent may hold a position. Its position answers to
    another one, and that chain reaches a position a human holds.
 
-## Describing your own organization
+Use a public type, combine public types, or extend them with a type in your own repository.
+Keep your type, your design, and who holds which position in your repository. The guide
+shows how to pass type directories to the checker and run the release binary in CI.
+[Getting started](https://beyond10x.github.io/orgspec/docs/getting-started.html)
 
-1. Pick the public types that describe its kind.
-2. In a repository of your own, write a type that extends them: your words, your kinds, your
-   rules.
-3. Write the design: units, roles, positions, who decides what. No names of people.
-4. `orgspec check --type-path <this repository>/types --type-path types organizations/<name>.yaml`
-
-Your type, your design and who holds which position stay in your repository.
-[design/organization-types.md](design/organization-types.md) § "What stays private" says where
-the line runs and which guards hold it.
-
-## Documents
-
-- [design/building-blocks.md](design/building-blocks.md): the blocks, the design document, the
-  structural rules, simulation, KPIs.
-- [design/organization-types.md](design/organization-types.md): types, rule forms, composition,
-  privacy.
-- [kpis/README.md](kpis/README.md): the KPI catalogue.
-- [AGENTS.md](AGENTS.md): rules for agent sessions that work here.
+The type design explains how to keep designs, assignments, and records in their intended
+repositories. [What stays private](https://github.com/beyond10x/orgspec/blob/main/design/organization-types.md#what-stays-private)
 
 ## Status
 
-A first draft. The blocks validate and run on the ESS interpreter; 25 synthesized scenarios are
-known failing and named in `blocks/known-failing.txt` with their cause. The checker holds the
-structural rules and the rules of the public types. Not built yet: lowering a design to commands
-of the `design` block, the simulator and its search, a rendered view, a documentation site, and
-lifting an observed organization into a design.
+A first draft. The blocks validate and run on the ESS interpreter. The conformance suite
+records 25 known failures with their causes. The checker holds the structural rules and the
+rules of the public types.
+[Known failing scenarios](https://github.com/beyond10x/orgspec/blob/main/blocks/known-failing.txt)
 
-## Gate
+Planned work includes lowering a design to commands of the `design` block, the simulator and
+its search, a rendered view of a design, and lifting an observed organization into a design.
 
-```sh
-task check
-```
+## Contribute
 
-Needs [Task](https://taskfile.dev), the `ess` CLI at the version `blocks/ess-inputs.yaml` names,
-`jq`, `yq` (mikefarah, v4) and cargo-nextest. `.github/workflows/gate.yml` runs the same command
-on every pull request and on `main`.
+Run `task check` from the source tree. The repository gate uses
+[Task](https://taskfile.dev), the Rust toolchain in `rust-toolchain.toml`, cargo-nextest, `jq`,
+`yq` (mikefarah v4), and the `ess` version in `blocks/ess-inputs.yaml`.
+[Repository rules](https://github.com/beyond10x/orgspec/blob/main/AGENTS.md)
 
 ## License
 

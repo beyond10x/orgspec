@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
+- The public documentation site includes a binary installation guide and a sidebar for
+  browsing the building blocks, organization types, example designs and KPIs.
+- Prebuilt CLI archives include the checker, public types and example designs. A SHA-256
+  manifest covers the six Linux, macOS and Windows downloads.
 - Building blocks of an organization as one ESS system (`blocks/`, system `org`): 30 domains in
   13 layers, with a layer check and its negative fixtures.
 - Design documents: `design/building-blocks.md`, `design/organization-types.md`.

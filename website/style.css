@@ -1,0 +1,28 @@
+:root {
+    --sidebar-width: 288px;
+    --content-max-width: 900px;
+    --page-padding: clamp(18px, 3vw, 40px);
+}
+
+.light {
+    --bg: #fffefa;
+    --fg: #23302c;
+    --sidebar-bg: #f4f5ef;
+    --sidebar-fg: #34423b;
+    --sidebar-active: #07614a;
+    --links: #07634c;
+    --inline-code-color: #85401a;
+    --table-border-color: #c9d4c7;
+}
+
+.content main { line-height: 1.6; }
+.content h1, .content h2 { line-height: 1.2; letter-spacing: -.025em; }
+.chapter li.part-title { font-size: .86em; letter-spacing: .04em; }
+.chapter li a.active { font-weight: 700; text-decoration: underline; }
+.content table { display: block; overflow-x: auto; }
+.content main { overflow-wrap: anywhere; }
+.content pre { overflow-wrap: normal; }
+
+@media (max-width: 700px) {
+    :root { --sidebar-width: min(288px, 85vw); }
+}

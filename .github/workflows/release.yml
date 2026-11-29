@@ -1,0 +1,184 @@
+name: Release assets
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - Cargo.toml
+      - Cargo.lock
+      - rust-toolchain.toml
+      - crates/**
+      - blocks/**
+      - types/**
+      - organizations/**
+      - scripts/release*.sh
+      - README.md
+      - CHANGELOG.md
+      - LICENSE
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  version:
+    name: Check release inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      number: ${{ steps.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          version=$(sh scripts/release-package.sh version)
+          if [ "$EVENT" = push ]; then
+            test "$TAG" = "$version"
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+            sh scripts/release-package.sh notes "$version"
+          fi
+          echo "number=$version" >> "$GITHUB_OUTPUT"
+      - name: Check public inputs and release scripts
+        run: |
+          set -eu
+          sh scripts/check-public.sh
+          sh scripts/release.test.sh
+
+  build:
+    name: Build and smoke-check ${{ matrix.target }}
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-22.04
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-22.04-arm
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-22.04
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+    env:
+      TARGET: ${{ matrix.target }}
+      VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - name: Check out with LF line endings
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain and target
+        run: |
+          set -eu
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal
+          rustup target add --toolchain "$channel" "$TARGET"
+          rustc --version
+      - name: Build and check a standalone copy
+        id: binary
+        run: |
+          set -euo pipefail
+          home=$HOME
+          cargo_home=${CARGO_HOME:-$HOME/.cargo}
+          workspace=$GITHUB_WORKSPACE
+          if [ "$RUNNER_OS" = Windows ]; then
+            home=$(cygpath -w "$home")
+            cargo_home=$(cygpath -w "$cargo_home")
+            workspace=$(cygpath -w "$workspace")
+          fi
+          CARGO_ENCODED_RUSTFLAGS=$(printf '%s\037%s\037%s' \
+            "--remap-path-prefix=$home=/builder" \
+            "--remap-path-prefix=$cargo_home=/cargo" \
+            "--remap-path-prefix=$workspace=/source")
+          case "$TARGET" in
+            *-windows-*)
+              CARGO_ENCODED_RUSTFLAGS=$(printf '%s\037%s\037%s' "$CARGO_ENCODED_RUSTFLAGS" -C target-feature=+crt-static)
+              exe=.exe
+              ;;
+            *) exe= ;;
+          esac
+          export CARGO_ENCODED_RUSTFLAGS
+          cargo build --locked --release --bin orgspec --target "$TARGET"
+          binary="target/$TARGET/release/orgspec$exe"
+          sh scripts/release-paths.sh "$binary"
+          sh scripts/release-package.sh smoke "$VERSION" "$TARGET" "$binary" "$RUNNER_TEMP/orgspec-smoke"
+          echo "path=$binary" >> "$GITHUB_OUTPUT"
+      - name: Check the musl build in Alpine
+        if: contains(matrix.target, '-linux-musl')
+        run: |
+          set -euo pipefail
+          binary="target/$TARGET/release/orgspec"
+          file "$binary" | grep -Eq 'statically linked|static-pie linked'
+          result=$(docker run --rm --network none -v "$PWD/target/$TARGET/release:/package:ro" alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f /package/orgspec --version)
+          test "$result" = "orgspec $VERSION"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: binary-${{ matrix.target }}
+          path: ${{ steps.binary.outputs.path }}
+          if-no-files-found: error
+
+  bundle:
+    name: Bundle and verify release assets
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      VERSION: ${{ needs.version.outputs.number }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: binary-*
+          path: binaries
+      - name: Package and verify
+        run: |
+          set -eu
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          export SOURCE_DATE_EPOCH
+          for target in $(sh scripts/release-package.sh targets); do
+            case "$target" in *-windows-*) exe=.exe ;; *) exe= ;; esac
+            sh scripts/release-package.sh archive "$VERSION" "$target" "binaries/binary-$target/orgspec$exe" dist
+          done
+          sh scripts/release-package.sh sums "$VERSION" dist
+          sh scripts/release-package.sh verify "$VERSION" dist
+          name="orgspec-$VERSION-x86_64-unknown-linux-musl"
+          tar -xzf "dist/$name.tar.gz" -C "$RUNNER_TEMP"
+          sh scripts/release-package.sh smoke-extracted "$VERSION" x86_64-unknown-linux-musl "$RUNNER_TEMP/$name"
+          if [ "$EVENT" = push ]; then
+            sh scripts/release-package.sh notes "$VERSION" > dist/notes.md
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: orgspec-${{ needs.version.outputs.number }}-release
+          path: dist/*
+          if-no-files-found: error
