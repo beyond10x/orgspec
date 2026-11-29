@@ -44,10 +44,13 @@ types:
   # 6 direction
   - {name: org.shared.GoalId, kind: newtype, of: Uuid}
   - {name: org.shared.KeyResultId, kind: newtype, of: Uuid}
+  - {name: org.shared.InitiativeId, kind: newtype, of: Uuid}
 
   # 7 resources
   - {name: org.shared.AssetId, kind: newtype, of: Uuid}
   - {name: org.shared.BudgetId, kind: newtype, of: Uuid}
+  - {name: org.shared.CapacityId, kind: newtype, of: Uuid}
+  - {name: org.shared.AllocationId, kind: newtype, of: Uuid}
 
   # 8 work
   - {name: org.shared.ProcessId, kind: newtype, of: Uuid}

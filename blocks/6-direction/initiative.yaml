@@ -1,0 +1,314 @@
+domain: org.initiative
+
+summary: >-
+  A bounded effort that moves a goal: what is done, with which budget and by when. An initiative
+  opens on a committed goal, may be re-budgeted while it is open, and ends delivered or stopped.
+  The moves of a change name the initiative that carries them; the time it takes is allocated
+  in `org.capacity`. Who answers for an initiative is a row of `org.responsibility`.
+
+naming:
+  wire: initiative
+  display: Initiative
+
+types:
+  - name: org.initiative.InitiativeEnd
+    kind: enum
+    variants: [Delivered, Stopped]
+    naming:
+      summary: >-
+        How an open initiative ended. Delivered means the effort was done; Stopped means the
+        organization ended it before that. Whether the goal was met is a fact of the goal.
+
+entities:
+  - name: org.initiative.Initiative
+    naming:
+      summary: >-
+        One effort towards one goal. `budget` is the money it may spend and `period` the time
+        it has; both are as the last re-budget stated them. The budget is an amount of its own:
+        `org.budget` gives money to a unit and lies in a layer above, so no budget row is named.
+    identity:
+      name: initiative_id
+      type: org.shared.InitiativeId
+    fields:
+      # UNMAPPED: OpenInitiative refuses an organization and a goal that are not on record and a
+      # goal that is not Committed. That the goal belongs to the organization is not checked: a
+      # guard reads one related row and the input, and the goal's organization is a field of the
+      # goal row (ESS-COMMAND-003). Open question for the owner.
+      - name: organization_id
+        type: org.shared.OrganizationId
+      - name: goal_id
+        type: org.shared.GoalId
+      - name: statement
+        type: String
+      - name: budget
+        type: org.shared.Money
+      - name: period
+        type: org.shared.Period
+      - name: opened_at
+        type: Timestamp
+      - name: closed_at
+        type: Optional<Timestamp>
+    relations:
+      - name: organization
+        kind: references
+        target: org.organization.Organization
+        cardinality: one
+        via: organization_id
+      - name: goal
+        kind: references
+        target: org.goal.Goal
+        cardinality: one
+        via: goal_id
+    # UNMAPPED: an initiative that is still Open after the end of its period is not closed and
+    # not refused: a guard compares no instant with the time of the store. A KPI counts it.
+    lifecycle:
+      initial: Open
+      states:
+        - {name: Open, summary: "The effort runs and may be re-budgeted."}
+        - {name: Delivered, summary: "The effort was done."}
+        - {name: Stopped, summary: "The organization ended the effort before it was done."}
+      terminal: [Delivered, Stopped]
+      transitions:
+        - {name: deliver, from: [Open], to: Delivered}
+        - {name: stop, from: [Open], to: Stopped}
+
+errors:
+  - name: org.initiative.InitiativeExists
+    summary: An initiative of this identifier exists, and nothing was opened.
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+
+  - name: org.initiative.NoSuchInitiative
+    summary: No initiative of this identifier was opened.
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+
+  - name: org.initiative.UnknownOrganization
+    summary: The initiative names an organization that is not on record, and nothing was opened.
+    fields:
+      - {name: organization_id, type: org.shared.OrganizationId}
+
+  - name: org.initiative.UnknownGoal
+    summary: The initiative names a goal nobody proposed, and nothing was opened.
+    fields:
+      - {name: goal_id, type: org.shared.GoalId}
+
+  - name: org.initiative.GoalNotCommitted
+    summary: >-
+      An initiative moves a goal the organization committed to; this goal is proposed or has
+      ended, and nothing was opened.
+    fields:
+      - {name: goal_id, type: org.shared.GoalId}
+      - {name: state, type: org.goal.Goal.State}
+
+  - name: org.initiative.InitiativeClosed
+    summary: The initiative is Delivered or Stopped; it takes no new budget, and nothing changed.
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+
+  - name: org.initiative.InitiativeStateConflict
+    summary: The initiative is not in a state this command acts from, and nothing changed.
+    fields:
+      - {name: state, type: org.initiative.Initiative.State}
+
+events:
+  - name: org.initiative.InitiativeOpened
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: goal_id, type: org.shared.GoalId}
+      - {name: statement, type: String}
+      - {name: budget, type: org.shared.Money}
+      - {name: period, type: org.shared.Period}
+      - {name: at, type: Timestamp}
+
+  - name: org.initiative.InitiativeRebudgeted
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: budget, type: org.shared.Money}
+      - {name: period, type: org.shared.Period}
+      - {name: at, type: Timestamp}
+
+  - name: org.initiative.InitiativeDelivered
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: at, type: Timestamp}
+
+  - name: org.initiative.InitiativeStopped
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: at, type: Timestamp}
+
+commands:
+  - name: org.initiative.OpenInitiative
+    naming:
+      wire: open-initiative
+      display: Open an initiative towards a goal
+    input:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: goal_id, type: org.shared.GoalId}
+      - {name: statement, type: String}
+      - {name: budget, type: org.shared.Money}
+      - {name: period, type: org.shared.Period}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: already-opened
+        existing_instance: true
+        error: org.initiative.InitiativeExists
+        payload:
+          org.initiative.InitiativeExists: {initiative_id: input.initiative_id}
+      - name: unknown-organization
+        when_related: {via: input.organization_id, exists: false}
+        error: org.initiative.UnknownOrganization
+        payload:
+          org.initiative.UnknownOrganization: {organization_id: input.organization_id}
+      - name: unknown-goal
+        when_related: {via: input.goal_id, exists: false}
+        error: org.initiative.UnknownGoal
+        payload:
+          org.initiative.UnknownGoal: {goal_id: input.goal_id}
+      - name: goal-not-committed
+        when_related: {via: input.goal_id, predicate: state != Committed}
+        error: org.initiative.GoalNotCommitted
+        payload:
+          org.initiative.GoalNotCommitted:
+            goal_id: input.goal_id
+            state: {related: {via: input.goal_id, field: state}}
+        summary: Default deny, an initiative needs a goal the organization wants.
+      - name: opened
+        creates: org.initiative.Initiative
+        instance: initiative_id
+        sets:
+          organization_id: input.organization_id
+          goal_id: input.goal_id
+          statement: input.statement
+          budget: input.budget
+          period: input.period
+          opened_at: input.at
+        emits: [org.initiative.InitiativeOpened]
+        payload:
+          org.initiative.InitiativeOpened:
+            initiative_id: input.initiative_id
+            organization_id: input.organization_id
+            goal_id: input.goal_id
+            statement: input.statement
+            budget: input.budget
+            period: input.period
+            at: input.at
+        summary: The initiative is Open, with its budget and its end.
+
+  - name: org.initiative.RebudgetInitiative
+    naming:
+      wire: rebudget-initiative
+      display: Give an open initiative a new budget and period
+      summary: >-
+        The new budget and period replace the old ones; the event keeps the history. An end
+        that moves is a re-budget, not a new initiative.
+    input:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: budget, type: org.shared.Money}
+      - {name: period, type: org.shared.Period}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-initiative
+        unknown_instance: true
+        error: org.initiative.NoSuchInitiative
+        payload:
+          org.initiative.NoSuchInitiative: {initiative_id: input.initiative_id}
+      - name: closed
+        when_subject: {predicate: state != Open}
+        error: org.initiative.InitiativeClosed
+        payload:
+          org.initiative.InitiativeClosed: {initiative_id: input.initiative_id}
+      - name: rebudgeted
+        updates: org.initiative.Initiative
+        instance: initiative_id
+        sets:
+          budget: input.budget
+          period: input.period
+        emits: [org.initiative.InitiativeRebudgeted]
+        payload:
+          org.initiative.InitiativeRebudgeted:
+            initiative_id: input.initiative_id
+            budget: input.budget
+            period: input.period
+            at: input.at
+
+  - name: org.initiative.CloseInitiative
+    naming:
+      wire: close-initiative
+      display: Close an open initiative as delivered or stopped
+      summary: >-
+        The caller says how the effort ended. Closing an initiative closes neither its goal nor
+        the capacity allocated to it.
+    input:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: outcome, type: org.initiative.InitiativeEnd}
+      - {name: at, type: Timestamp}
+    outcomes:
+      - name: no-such-initiative
+        unknown_instance: true
+        error: org.initiative.NoSuchInitiative
+        payload:
+          org.initiative.NoSuchInitiative: {initiative_id: input.initiative_id}
+      - name: delivered
+        when: outcome == Delivered
+        moves: org.initiative.Initiative.deliver
+        instance: initiative_id
+        sets:
+          closed_at: input.at
+        emits: [org.initiative.InitiativeDelivered]
+        payload:
+          org.initiative.InitiativeDelivered:
+            initiative_id: input.initiative_id
+            at: input.at
+      - name: stopped
+        moves: org.initiative.Initiative.stop
+        instance: initiative_id
+        sets:
+          closed_at: input.at
+        emits: [org.initiative.InitiativeStopped]
+        payload:
+          org.initiative.InitiativeStopped:
+            initiative_id: input.initiative_id
+            at: input.at
+      - name: wrong-state
+        wrong_state: true
+        error: org.initiative.InitiativeStateConflict
+        payload:
+          org.initiative.InitiativeStateConflict: {state: {subject: state}}
+
+views:
+  - name: org.initiative.Initiatives
+    source: org.initiative.Initiative
+    consistency: read_your_writes
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: organization_id, type: org.shared.OrganizationId}
+      - {name: goal_id, type: org.shared.GoalId}
+      - {name: statement, type: String}
+      - {name: budget, type: org.shared.Money}
+      - {name: period, type: org.shared.Period}
+      - {name: opened_at, type: Timestamp}
+      - {name: closed_at, type: Optional<Timestamp>}
+      - {name: state, type: org.initiative.Initiative.State}
+    naming:
+      wire: initiatives
+      display: Initiatives
+
+  - name: org.initiative.InitiativesOfGoal
+    source: org.initiative.Initiative
+    consistency: read_your_writes
+    params:
+      - {name: goal_id, type: org.shared.GoalId}
+    filter: goal_id == param.goal_id
+    fields:
+      - {name: initiative_id, type: org.shared.InitiativeId}
+      - {name: statement, type: String}
+      - {name: budget, type: org.shared.Money}
+      - {name: period, type: org.shared.Period}
+      - {name: state, type: org.initiative.Initiative.State}
+    naming:
+      wire: initiatives-of-goal
+      display: Initiatives of a goal

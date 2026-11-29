@@ -38,8 +38,11 @@ mdx:
 - `org.shared.EngagementId`
 - `org.shared.GoalId`
 - `org.shared.KeyResultId`
+- `org.shared.InitiativeId`
 - `org.shared.AssetId`
 - `org.shared.BudgetId`
+- `org.shared.CapacityId`
+- `org.shared.AllocationId`
 - `org.shared.ProcessId`
 - `org.shared.StepId`
 - `org.shared.RequestId`

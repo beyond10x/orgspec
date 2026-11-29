@@ -642,6 +642,42 @@ kpis:
     reads: [org.goal.KeyResultAdded, org.goal.KeyResultMeasured, org.goal.KeyResultMet, org.goal.KeyResultMissed]
     status: planned
 
+  - id: initiative_on_ended_goal
+    block: initiative
+    measures: correctness
+    over: organization
+    unit: count
+    summary: Open initiatives whose goal has ended.
+    how: Initiatives with an InitiativeOpened and neither InitiativeDelivered nor InitiativeStopped whose goal has a GoalAchieved, GoalMissed or GoalDropped. Must be 0.
+    direction: lower
+    gate: true
+    reads: [org.initiative.InitiativeOpened, org.initiative.InitiativeDelivered, org.initiative.InitiativeStopped, org.goal.GoalAchieved, org.goal.GoalMissed, org.goal.GoalDropped]
+    status: planned
+
+  - id: initiative_with_capacity_share
+    block: initiative
+    measures: completeness
+    over: organization
+    unit: share
+    summary: Share of open initiatives that have hours of some capacity allocated to them.
+    how: Initiatives opened and not delivered or stopped with at least one CapacityAllocated naming them and no AllocationReleased of it, divided by the initiatives opened and not delivered or stopped.
+    direction: higher
+    gate: false
+    reads: [org.initiative.InitiativeOpened, org.initiative.InitiativeDelivered, org.initiative.InitiativeStopped, org.capacity.CapacityAllocated, org.capacity.AllocationReleased]
+    status: planned
+
+  - id: initiative_overdue_share
+    block: initiative
+    measures: quality
+    over: organization
+    unit: share
+    summary: Share of open initiatives past the end of their period.
+    how: Initiatives opened and not delivered or stopped whose period, as the last InitiativeOpened or InitiativeRebudgeted states it, ends before the end of the window, divided by the initiatives opened and not delivered or stopped.
+    direction: lower
+    gate: false
+    reads: [org.initiative.InitiativeOpened, org.initiative.InitiativeRebudgeted, org.initiative.InitiativeDelivered, org.initiative.InitiativeStopped]
+    status: planned
+
   - id: critical_asset_without_accountable
     block: asset
     measures: correctness
@@ -725,6 +761,43 @@ kpis:
     postures: { explore: ignore, scale: lower, operate: lower }
     gate: false
     reads: [org.budget.BudgetProposed, org.budget.BudgetClosed]
+    status: planned
+
+  - id: capacity_over_allocated
+    block: capacity
+    measures: correctness
+    over: position
+    unit: count
+    summary: Capacities whose active allocations add up to more hours than the capacity has.
+    how: Per capacity with a CapacityDeclared, the hours of its CapacityAllocated events without an AllocationReleased, summed and compared with the hours declared; count the capacities above. Must be 0. The command refuses a stated total above the hours; this KPI checks the stated totals against the sum.
+    direction: lower
+    gate: true
+    reads: [org.capacity.CapacityDeclared, org.capacity.CapacityAllocated, org.capacity.AllocationReleased]
+    status: planned
+
+  - id: position_with_capacity_share
+    block: capacity
+    measures: completeness
+    over: unit
+    unit: share
+    summary: Share of a unit's open positions that have a capacity declared for the window.
+    how: Positions of the unit with a PositionEstablished and no PositionClosed that have a CapacityDeclared whose period covers the window and no CapacityClosed before its end, divided by the positions of the unit established and not closed.
+    direction: higher
+    gate: false
+    reads: [org.position.PositionEstablished, org.position.PositionClosed, org.capacity.CapacityDeclared, org.capacity.CapacityClosed]
+    status: planned
+
+  - id: capacity_allocated_share
+    block: capacity
+    measures: quality
+    over: position
+    unit: share
+    summary: Share of a position's declared hours that are allocated.
+    how: The hours of the CapacityAllocated events without an AllocationReleased of the position's capacities in the window, divided by the hours of their CapacityDeclared events.
+    direction: higher
+    postures: { explore: ignore, scale: higher, operate: higher }
+    gate: false
+    reads: [org.capacity.CapacityDeclared, org.capacity.CapacityAllocated, org.capacity.AllocationReleased]
     status: planned
 
   - id: step_role_without_position
@@ -1319,6 +1392,18 @@ kpis:
     postures: { explore: ignore, scale: lower, operate: lower }
     gate: false
     reads: [org.change.ChangeDrafted, org.change.MoveListed, org.change.ChangeOrdered]
+    status: planned
+
+  - id: change_moves_carried_share
+    block: change
+    measures: completeness
+    over: design
+    unit: share
+    summary: Share of the moves of a design's changes that name the initiative carrying them and the capacity they need.
+    how: MoveListed events with an initiative_id and a capacity_id, divided by all MoveListed events of the changes drafted between revisions of the design.
+    direction: higher
+    gate: false
+    reads: [org.change.ChangeDrafted, org.change.MoveListed, org.design.RevisionOpened]
     status: planned
 
   - id: measurement_of_retired_kpi

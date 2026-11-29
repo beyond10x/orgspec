@@ -1,0 +1,287 @@
+# An invented bakery hands its counter to an agent as part of an initiative for a second shop.
+# The move of the change names the initiative that carries it and the capacity it needs: 16
+# hours of the head baker's month. A move that names an initiative nobody opened or a capacity
+# nobody declared is refused, and so is a move that names a capacity without the hours it needs
+# or hours without a capacity.
+#
+#   0A01 party, 0A02 organization, 0A03 unit, 0A04 role, 0A05 position head baker, 0A06 goal,
+#   0A07 initiative, 0A08 capacity, 0A11 change, 0A21 move,
+#   0A98 a capacity nobody declared, 0A99 an initiative nobody opened
+type: ess-scenario/7
+domain: org.change
+scenario: bakery-change-carried
+summary: A move names the initiative that carries it and the capacity and hours it needs; an unknown initiative or capacity and a capacity without hours are refused.
+
+arrange:
+  - instance: bakery
+    entity: org.design.Design
+  - instance: first
+    entity: org.design.DesignRevision
+  - instance: second
+    entity: org.design.DesignRevision
+
+timeline:
+  - at: 2026-11-29T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000a01
+      kind: Organization
+      name: bakery
+      at: 2026-11-29T09:00:00Z
+    outcome: registered
+  - at: 2026-11-29T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000a02
+      party_id: 00000000-0000-4000-8000-000000000a01
+      name: bakery
+      purpose: Bakes bread and sells it over the counter.
+      form: Company
+      at: 2026-11-29T09:00:01Z
+    outcome: founded
+  - at: 2026-11-29T09:00:02Z
+    command: org.unit.FormUnit
+    input:
+      unit_id: 00000000-0000-4000-8000-000000000a03
+      organization_id: 00000000-0000-4000-8000-000000000a02
+      name: bakehouse
+      nature: Line
+      basis: Function
+      at: 2026-11-29T09:00:02Z
+    outcome: formed
+  - at: 2026-11-29T09:00:03Z
+    command: org.role.DraftRole
+    input:
+      role_id: 00000000-0000-4000-8000-000000000a04
+      organization_id: 00000000-0000-4000-8000-000000000a02
+      name: head baker
+      purpose: Runs the bakehouse.
+      expectations: [Plans the bake]
+      at: 2026-11-29T09:00:03Z
+    outcome: drafted
+  - at: 2026-11-29T09:00:04Z
+    command: org.role.ActivateRole
+    input: {role_id: 00000000-0000-4000-8000-000000000a04, at: 2026-11-29T09:00:04Z}
+    outcome: activated
+  - at: 2026-11-29T09:00:05Z
+    command: org.position.EstablishPosition
+    input:
+      position_id: 00000000-0000-4000-8000-000000000a05
+      unit_id: 00000000-0000-4000-8000-000000000a03
+      role_id: 00000000-0000-4000-8000-000000000a04
+      name: head baker
+      seats: 1
+      at: 2026-11-29T09:00:05Z
+    outcome: established
+  - at: 2026-11-29T09:00:06Z
+    command: org.goal.ProposeGoal
+    input:
+      goal_id: 00000000-0000-4000-8000-000000000a06
+      organization_id: 00000000-0000-4000-8000-000000000a02
+      statement: A second shop sells bread.
+      at: 2026-11-29T09:00:06Z
+    outcome: proposed
+  - at: 2026-11-29T09:00:07Z
+    command: org.goal.CommitGoal
+    input: {goal_id: 00000000-0000-4000-8000-000000000a06, at: 2026-11-29T09:00:07Z}
+    outcome: committed
+  - at: 2026-11-29T09:00:08Z
+    command: org.initiative.OpenInitiative
+    input:
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      organization_id: 00000000-0000-4000-8000-000000000a02
+      goal_id: 00000000-0000-4000-8000-000000000a06
+      statement: Rent, fit and staff a second shop.
+      budget: {micro_units: 40000000000, currency: EUR}
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-06-30T00:00:00Z}
+      at: 2026-11-29T09:00:08Z
+    outcome: opened
+  - at: 2026-11-29T09:00:09Z
+    command: org.capacity.DeclareCapacity
+    input:
+      capacity_id: 00000000-0000-4000-8000-000000000a08
+      position_id: 00000000-0000-4000-8000-000000000a05
+      period: {starts_at: 2027-01-01T00:00:00Z, ends_at: 2027-01-31T00:00:00Z}
+      hours: 160
+      at: 2026-11-29T09:00:09Z
+    outcome: declared
+
+  - at: 2026-11-29T09:00:10Z
+    command: org.design.CreateDesign
+    input: {name: bakery, at: 2026-11-29T09:00:10Z}
+    outcome: created
+    capture: {instance: bakery, event: org.design.DesignCreated, field: design_id}
+  - at: 2026-11-29T09:00:11Z
+    command: org.design.OpenRevision
+    input: {design_id: {$instance: bakery}, at: 2026-11-29T09:00:11Z}
+    outcome: opened
+    capture: {instance: first, event: org.design.RevisionOpened, field: revision_id}
+  - at: 2026-11-29T09:00:12Z
+    command: org.design.AddPart
+    input:
+      part_id: 00000000-0000-4000-8000-000000000a31
+      revision_id: {$instance: first}
+      name: bakery
+      block: Organization
+      dimensions: []
+      at: 2026-11-29T09:00:12Z
+    outcome: added
+  - at: 2026-11-29T09:00:13Z
+    command: org.design.CommitRevision
+    input: {revision_id: {$instance: first}, at: 2026-11-29T09:00:13Z}
+    outcome: committed
+  - at: 2026-11-29T09:00:14Z
+    command: org.design.OpenRevision
+    input: {design_id: {$instance: bakery}, at: 2026-11-29T09:00:14Z}
+    outcome: opened
+    capture: {instance: second, event: org.design.RevisionOpened, field: revision_id}
+  - at: 2026-11-29T09:01:00Z
+    command: org.change.DraftChange
+    input:
+      change_id: 00000000-0000-4000-8000-000000000a11
+      from_revision_id: {$instance: first}
+      to_revision_id: {$instance: second}
+      at: 2026-11-29T09:01:00Z
+    outcome: drafted
+
+  # default deny: an initiative nobody opened carries no move
+  - at: 2026-11-29T09:01:01Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      change_id: 00000000-0000-4000-8000-000000000a11
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      initiative_id: 00000000-0000-4000-8000-000000000a99
+      capacity_id: 00000000-0000-4000-8000-000000000a08
+      needs_hours: 16
+      dimensions: []
+      at: 2026-11-29T09:01:01Z
+    outcome: no-such-initiative
+    error:
+      name: org.change.NoSuchInitiative
+    no_events: [org.change.MoveListed]
+  # default deny: a capacity nobody declared gives no hours
+  - at: 2026-11-29T09:01:02Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      change_id: 00000000-0000-4000-8000-000000000a11
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      capacity_id: 00000000-0000-4000-8000-000000000a98
+      needs_hours: 16
+      dimensions: []
+      at: 2026-11-29T09:01:02Z
+    outcome: no-such-capacity
+    error:
+      name: org.change.NoSuchCapacity
+    no_events: [org.change.MoveListed]
+  # a move needs at least one hour of the capacity it names
+  - at: 2026-11-29T09:01:03Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      change_id: 00000000-0000-4000-8000-000000000a11
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      capacity_id: 00000000-0000-4000-8000-000000000a08
+      needs_hours: 0
+      dimensions: []
+      at: 2026-11-29T09:01:03Z
+    outcome: invalid-hours
+    error:
+      name: org.change.InvalidNumber
+    no_events: [org.change.MoveListed]
+  # a capacity is named with the hours the move needs from it, and hours with their capacity
+  - at: 2026-11-29T09:01:04Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      change_id: 00000000-0000-4000-8000-000000000a11
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      capacity_id: 00000000-0000-4000-8000-000000000a08
+      dimensions: []
+      at: 2026-11-29T09:01:04Z
+    outcome: capacity-incomplete
+    error:
+      name: org.change.MoveIncomplete
+    no_events: [org.change.MoveListed]
+  - at: 2026-11-29T09:01:05Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      change_id: 00000000-0000-4000-8000-000000000a11
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      needs_hours: 16
+      dimensions: []
+      at: 2026-11-29T09:01:05Z
+    outcome: hours-incomplete
+    error:
+      name: org.change.MoveIncomplete
+    no_events: [org.change.MoveListed]
+
+  - at: 2026-11-29T09:01:06Z
+    command: org.change.ListMove
+    input:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      change_id: 00000000-0000-4000-8000-000000000a11
+      number: 1
+      step: 1
+      operation: ChangeHolder
+      part: counter
+      held_by: Agent
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      capacity_id: 00000000-0000-4000-8000-000000000a08
+      needs_hours: 16
+      dimensions: []
+      at: 2026-11-29T09:01:06Z
+    outcome: listed
+    events:
+      - event: org.change.MoveListed
+        payload:
+          move_id: 00000000-0000-4000-8000-000000000a21
+          change_id: 00000000-0000-4000-8000-000000000a11
+          number: 1
+          operation: ChangeHolder
+          initiative_id: 00000000-0000-4000-8000-000000000a07
+          capacity_id: 00000000-0000-4000-8000-000000000a08
+          needs_hours: 16
+          at: 2026-11-29T09:01:06Z
+
+assert:
+  - view: org.change.Moves
+    params: {change_id: 00000000-0000-4000-8000-000000000a11}
+    contains:
+      move_id: 00000000-0000-4000-8000-000000000a21
+      operation: ChangeHolder
+      part: counter
+      initiative_id: 00000000-0000-4000-8000-000000000a07
+      capacity_id: 00000000-0000-4000-8000-000000000a08
+      needs_hours: 16
+  - view: org.change.Moves
+    params: {change_id: 00000000-0000-4000-8000-000000000a11}
+    counts:
+      at_least: 1
+      at_most: 1

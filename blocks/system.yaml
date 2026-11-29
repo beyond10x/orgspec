@@ -27,8 +27,10 @@ domains:
   - org.offering
   - org.relationship
   - org.goal
+  - org.initiative
   - org.asset
   - org.budget
+  - org.capacity
   - org.process
   - org.work
   - org.agreement
