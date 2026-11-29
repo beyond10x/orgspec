@@ -1,6 +1,6 @@
 # An invented pottery studio starts and is suspended over the winter. While it is suspended it
-# invites nobody, neither a party nor an address. Resumed, it invites a thrower. Dissolved, it
-# invites nobody again.
+# invites nobody, neither a party nor an address. Resumed, it invites a thrower. Wound down and
+# dissolved, it invites nobody again.
 #
 #   0d51 party studio, 0d52 organization, 0d53 party thrower, 0d61 membership of the thrower,
 #   0d62 membership refused
@@ -94,7 +94,13 @@ timeline:
       at: 2027-02-01T09:00:01Z
     outcome: invited
 
-  # dissolved: no invitation
+  # wound down and dissolved: no invitation
+  - at: 2027-12-01T09:00:00Z
+    command: org.organization.WindDownOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000d52
+      at: 2027-12-01T09:00:00Z
+    outcome: winding-down
   - at: 2027-12-31T17:00:00Z
     command: org.organization.DissolveOrganization
     input:
