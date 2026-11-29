@@ -1,0 +1,214 @@
+# An invented workshop lets a joiner open the tool store. A grant goes to a membership or a
+# position, never to a party, and to a membership only while it is Active: an invited member is
+# refused, and so is a grant that names both a membership and a position. The grant is reviewed
+# and then revoked; a revoked grant refuses a review and a second revocation. A grant to the
+# position of the store keeper needs no membership.
+#
+#   0501 party workshop, 0502 organization, 0503 party joiner, 0504 membership of the joiner,
+#   0505 grant to the membership, 0506 grant to the position, 0511 position store keeper,
+#   0599 a membership nobody invited
+type: ess-scenario/7
+domain: org.grant
+scenario: workshop-grant-revoked
+summary: A grant to an Active membership is given, reviewed and revoked, then refuses both (GrantStateConflict); an invited, unknown or second grantee is refused.
+
+timeline:
+  - at: 2026-11-27T09:00:00Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000501
+      kind: Organization
+      name: workshop
+      at: 2026-11-27T09:00:00Z
+    outcome: registered
+  - at: 2026-11-27T09:00:01Z
+    command: org.organization.FoundOrganization
+    input:
+      organization_id: 00000000-0000-4000-8000-000000000502
+      party_id: 00000000-0000-4000-8000-000000000501
+      name: workshop
+      purpose: Repairs furniture for the people of a town.
+      form: Company
+      at: 2026-11-27T09:00:01Z
+    outcome: founded
+  - at: 2026-11-27T09:00:02Z
+    command: org.party.RegisterParty
+    input:
+      party_id: 00000000-0000-4000-8000-000000000503
+      kind: Human
+      name: joiner
+      at: 2026-11-27T09:00:02Z
+    outcome: registered
+  - at: 2026-11-27T09:00:03Z
+    command: org.membership.InviteMember
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000504
+      party_id: 00000000-0000-4000-8000-000000000503
+      organization_id: 00000000-0000-4000-8000-000000000502
+      basis: Employed
+      at: 2026-11-27T09:00:03Z
+    outcome: invited
+
+  # an invited member holds no grant
+  - at: 2026-11-27T09:00:04Z
+    command: org.grant.GiveGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      membership_id: 00000000-0000-4000-8000-000000000504
+      action: open
+      resource: tool store
+      review_every: P90D
+      at: 2026-11-27T09:00:04Z
+    outcome: membership-not-active
+    error:
+      name: org.grant.MembershipNotActive
+      fields: {membership_id: 00000000-0000-4000-8000-000000000504, state: Invited}
+    no_events: [org.grant.GrantGiven]
+
+  - at: 2026-11-27T09:00:05Z
+    command: org.membership.JoinOrganization
+    input:
+      membership_id: 00000000-0000-4000-8000-000000000504
+      at: 2026-11-27T09:00:05Z
+    outcome: joined
+
+  # one grantee, never two
+  - at: 2026-11-27T09:00:06Z
+    command: org.grant.GiveGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      membership_id: 00000000-0000-4000-8000-000000000504
+      position_id: 00000000-0000-4000-8000-000000000511
+      action: open
+      resource: tool store
+      review_every: P90D
+      at: 2026-11-27T09:00:06Z
+    outcome: grantee-not-exactly-one
+    error:
+      name: org.grant.GranteeNotExactlyOne
+    no_events: [org.grant.GrantGiven]
+
+  # default deny: a membership nobody invited
+  - at: 2026-11-27T09:00:07Z
+    command: org.grant.GiveGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      membership_id: 00000000-0000-4000-8000-000000000599
+      action: open
+      resource: tool store
+      review_every: P90D
+      at: 2026-11-27T09:00:07Z
+    outcome: no-such-membership
+    error:
+      name: org.grant.MembershipNotFound
+      fields: {membership_id: 00000000-0000-4000-8000-000000000599}
+    no_events: [org.grant.GrantGiven]
+
+  - at: 2026-11-27T09:01:00Z
+    command: org.grant.GiveGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      membership_id: 00000000-0000-4000-8000-000000000504
+      action: open
+      resource: tool store
+      review_every: P90D
+      at: 2026-11-27T09:01:00Z
+    outcome: granted
+    events:
+      - event: org.grant.GrantGiven
+        payload:
+          grant_id: 00000000-0000-4000-8000-000000000505
+          membership_id: 00000000-0000-4000-8000-000000000504
+          action: open
+          resource: tool store
+          review_every: P90D
+          at: 2026-11-27T09:01:00Z
+  - at: 2026-12-20T09:00:00Z
+    command: org.grant.ReviewGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      at: 2026-12-20T09:00:00Z
+    outcome: reviewed
+    events:
+      - event: org.grant.GrantReviewed
+        payload:
+          grant_id: 00000000-0000-4000-8000-000000000505
+          at: 2026-12-20T09:00:00Z
+  - at: 2027-01-15T09:00:00Z
+    command: org.grant.RevokeGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      at: 2027-01-15T09:00:00Z
+    outcome: revoked
+    events:
+      - event: org.grant.GrantRevoked
+        payload:
+          grant_id: 00000000-0000-4000-8000-000000000505
+          membership_id: 00000000-0000-4000-8000-000000000504
+          action: open
+          resource: tool store
+          at: 2027-01-15T09:00:00Z
+
+  # a revoked grant is over
+  - at: 2027-01-15T09:00:01Z
+    command: org.grant.ReviewGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      at: 2027-01-15T09:00:01Z
+    outcome: grant-revoked
+    error:
+      name: org.grant.GrantStateConflict
+      fields: {grant_id: 00000000-0000-4000-8000-000000000505, state: Revoked}
+    no_events: [org.grant.GrantReviewed]
+  - at: 2027-01-15T09:00:02Z
+    command: org.grant.RevokeGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      at: 2027-01-15T09:00:02Z
+    outcome: wrong-state
+    error:
+      name: org.grant.GrantStateConflict
+      fields: {grant_id: 00000000-0000-4000-8000-000000000505, state: Revoked}
+    no_events: [org.grant.GrantRevoked]
+
+  # a seat holds a grant through every change of holder
+  - at: 2027-01-15T09:00:03Z
+    command: org.grant.GiveGrant
+    input:
+      grant_id: 00000000-0000-4000-8000-000000000506
+      position_id: 00000000-0000-4000-8000-000000000511
+      action: open
+      resource: tool store
+      review_every: P365D
+      at: 2027-01-15T09:00:03Z
+    outcome: granted
+    events:
+      - event: org.grant.GrantGiven
+        payload:
+          grant_id: 00000000-0000-4000-8000-000000000506
+          position_id: 00000000-0000-4000-8000-000000000511
+          action: open
+          resource: tool store
+          review_every: P365D
+          at: 2027-01-15T09:00:03Z
+
+assert:
+  - view: org.grant.Grants
+    contains:
+      grant_id: 00000000-0000-4000-8000-000000000505
+      membership_id: 00000000-0000-4000-8000-000000000504
+      action: open
+      resource: tool store
+      granted_at: 2026-11-27T09:01:00Z
+      reviewed_at: 2026-12-20T09:00:00Z
+      revoked_at: 2027-01-15T09:00:00Z
+      state: Revoked
+  - view: org.grant.GrantsInForce
+    contains:
+      grant_id: 00000000-0000-4000-8000-000000000506
+      position_id: 00000000-0000-4000-8000-000000000511
+      action: open
+      resource: tool store
+  - view: org.grant.GrantsInForce
+    counts:
+      at_most: 1

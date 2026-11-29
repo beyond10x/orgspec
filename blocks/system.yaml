@@ -4,7 +4,7 @@ version: v1
 
 summary: >-
   The building blocks of an organization: parties, the organization and its boundary, units,
-  roles, positions, memberships, assignments, competences, decision rights, delegations,
+  roles, positions, memberships, assignments, competences, decision rights, delegations, grants,
   policies, offerings, relationships, goals, assets, budgets, processes, work, agreements,
   forums, channels, escalations, responsibilities, risks, obligations, and the design that
   composes them. Each block is a contract; a system that implements one proves it against the
@@ -23,6 +23,7 @@ domains:
   - org.decision
   - org.delegation
   - org.policy
+  - org.grant
   - org.offering
   - org.relationship
   - org.goal

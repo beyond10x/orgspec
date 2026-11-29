@@ -33,7 +33,8 @@ This repository is public. That decides most of the rules below.
   a dependency on the domain whose entity it identifies.
 - No `owner` field on any entity. Who answers for a thing is a row of `org.responsibility`.
 - A seat is not a person. Reporting lines, decision rights and responsibilities name a
-  `PositionId`. Only `membership`, `assignment` and `competence` name a party or a membership.
+  `PositionId`. Only `membership`, `assignment`, `competence` and `grant` (a membership only,
+  never a party) name a party or a membership.
 - The field name `kind` is reserved for `Optional<org.shared.KindName>`, the kind an organization
   type gives. A block stores it and never branches on it. A block's own enumeration has another
   field name (`nature`, `basis`, `class`, `tie`, `form`, `category`, `activity`, `duty`,

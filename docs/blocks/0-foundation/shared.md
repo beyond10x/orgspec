@@ -32,6 +32,7 @@ mdx:
 - `org.shared.DelegationId`
 - `org.shared.PolicyId`
 - `org.shared.WaiverId`
+- `org.shared.GrantId`
 - `org.shared.OfferingId`
 - `org.shared.RelationshipId`
 - `org.shared.EngagementId`
