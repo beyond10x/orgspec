@@ -12,6 +12,7 @@
   contradicts `mode` and `enforce_from` cannot be read, and neither can `tolerance` or
   `status: enforce` beside an unmeasured baseline. `enforce_from` is now read as a calendar
   date, like `since`.
+
 ## [0.4.0] - 2026-11-29
 
 - `defaults` take `direction: in`: the default adds a link from the part matching `from` into
