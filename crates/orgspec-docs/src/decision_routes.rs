@@ -1,124 +1,13 @@
 //! The decision rights and forum schedules declared by the public designs.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
-use orgspec::node::duration_seconds;
-use serde::Serialize;
-use serde_yaml_ng::Value;
+use orgspec::routes::DecisionRoute;
 
-use crate::model::{Link, Organization, Source};
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub(super) struct DecisionRoute<'a> {
-    decision_class: &'a str,
-    decider: &'a str,
-    scope: Option<&'a str>,
-    forum: Option<&'a str>,
-    cadence_minutes: Option<f64>,
-    cadence: Option<&'a str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    cadence_variants: Option<Vec<CadenceVariant<'a>>>,
-    mode: Option<&'a str>,
-}
-
-#[derive(Debug, PartialEq, Serialize)]
-struct CadenceVariant<'a> {
-    label: &'a str,
-    minutes: u64,
-}
-
-struct Forum<'a> {
-    name: &'a str,
-    scope: Option<&'a str>,
-    every: Option<&'a Value>,
-}
+use crate::model::{Organization, Source};
 
 fn routes(organization: &Organization) -> Vec<DecisionRoute<'_>> {
-    let mut forums: BTreeMap<&str, Vec<Forum<'_>>> = BTreeMap::new();
-    for link in organization
-        .links
-        .iter()
-        .filter(|link| link.carries == "settles")
-    {
-        if let Some(part) = organization.parts.get(&link.from)
-            && part.block == "forum"
-        {
-            forums.entry(&link.to).or_default().push(Forum {
-                name: &link.from,
-                scope: link.scope.as_deref(),
-                every: part.every.as_ref(),
-            });
-        }
-    }
-
-    let mut routes = Vec::new();
-    for link in organization
-        .links
-        .iter()
-        .filter(|link| link.carries == "decides")
-    {
-        if !organization.parts.contains_key(&link.from)
-            || !organization
-                .parts
-                .get(&link.to)
-                .is_some_and(|part| part.block == "decision_class")
-        {
-            continue;
-        }
-        let scope = link.scope.as_deref();
-        let start = routes.len();
-        for forum in forums.get(link.to.as_str()).into_iter().flatten() {
-            if forum.scope.is_none() || forum.scope == scope {
-                routes.push(decision_route(link, Some(forum)));
-            }
-        }
-        if routes.len() == start {
-            routes.push(decision_route(link, None));
-        }
-    }
-    routes
-}
-
-fn decision_route<'a>(link: &'a Link, forum: Option<&Forum<'a>>) -> DecisionRoute<'a> {
-    let every = forum.and_then(|forum| forum.every);
-    let cadence = every.and_then(cadence_value);
-    DecisionRoute {
-        decision_class: &link.to,
-        decider: &link.from,
-        scope: link.scope.as_deref(),
-        forum: forum.map(|forum| forum.name),
-        cadence_minutes: match forum {
-            None => Some(0.0),
-            Some(_) => cadence
-                .and_then(duration_seconds)
-                .filter(|seconds| *seconds > 0)
-                .map(|seconds| seconds as f64 / 60.0),
-        },
-        cadence,
-        cadence_variants: every.and_then(cadence_variants),
-        mode: link.mode.as_deref(),
-    }
-}
-
-fn cadence_value(value: &Value) -> Option<&str> {
-    value.get("value").unwrap_or(value).as_str()
-}
-
-fn cadence_variants(every: &Value) -> Option<Vec<CadenceVariant<'_>>> {
-    let values = every.get("vary")?.as_sequence()?;
-    let mut seen = BTreeSet::new();
-    let mut variants = Vec::new();
-    for label in values.iter().filter_map(Value::as_str) {
-        let Some(seconds) = duration_seconds(label) else {
-            continue;
-        };
-        let minutes = seconds / 60;
-        if seconds.is_multiple_of(60) && (1..=525_600).contains(&minutes) && seen.insert(minutes) {
-            variants.push(CadenceVariant { label, minutes });
-        }
-    }
-    Some(variants)
+    orgspec::routes::routes(&organization.parts, &organization.links)
 }
 
 pub fn by_document(examples: &[Source<Organization>]) -> BTreeMap<String, Vec<DecisionRoute<'_>>> {
@@ -136,6 +25,7 @@ pub fn by_document(examples: &[Source<Organization>]) -> BTreeMap<String, Vec<De
 #[cfg(test)]
 mod tests {
     use super::*;
+    use orgspec::routes::{cadence_value, cadence_variants};
 
     fn designed(parts_and_links: &str) -> Organization {
         let source = format!(

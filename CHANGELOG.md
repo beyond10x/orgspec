@@ -16,6 +16,13 @@
   `baseline`, `tolerance`, `mode`, `enforce_from`, `inputs` and `guardrails`; `org.kpi` holds an
   objective whose baseline may not fall back past its floor, enforced under a reviewing forum.
 
+- `orgspec simulate <design>...` runs the decision-queue model of the example pages on two or
+  more designs under one load and prints one column per design and one row per KPI (arrived,
+  completed, pending, mean wait, median decision latency); `--json` prints one object. Each
+  design runs the route its page opens with, or the first class `--decision` names that it
+  has; `--requests-per-day`, `--handling-minutes`, `--days` and `--seed` set the load. One
+  seed gives the same bytes. A design without a decision route is refused by name (exit 2).
+
 - Example pages can run decision experiments. Compare the baseline and each variant
   under the same load, plot their daily KPIs and inspect the whole-run median latency.
 

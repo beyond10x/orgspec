@@ -1,0 +1,12 @@
+orgspec simulate: 12 requests/day, 90 min handling, 14 days, seed 7
+design                    organizations/clinic.yaml  organizations/studio.yaml
+decision_class            medication                 priority
+scope                     -                          -
+decider                   doctor                     lead
+forum                     round                      weekly
+forum_minutes             1440                       10080
+arrived                   168                        168
+completed                 156                        84
+pending                   12                         84
+mean_wait_minutes         1222.7                     8749.5
+decision_latency_seconds  79530                      543450

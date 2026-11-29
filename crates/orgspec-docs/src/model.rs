@@ -96,25 +96,7 @@ impl TypeNames {
     }
 }
 
-#[derive(Deserialize)]
-pub struct Part {
-    pub block: String,
-    #[serde(default)]
-    pub kind: String,
-    #[serde(default)]
-    pub every: Option<serde_yaml_ng::Value>,
-}
-
-#[derive(Deserialize)]
-pub struct Link {
-    pub from: String,
-    pub carries: String,
-    pub to: String,
-    #[serde(default)]
-    pub scope: Option<String>,
-    #[serde(default)]
-    pub mode: Option<String>,
-}
+pub use orgspec::routes::{Link, Part};
 
 #[derive(Deserialize)]
 pub struct Catalogue {
