@@ -2159,7 +2159,7 @@
   },
   "studio-simulation@1280x720/dark": {
    "glance_cost.median": {
-    "value": 3,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -2187,7 +2187,7 @@
     "tolerance": 0
    },
    "screen_only.looks": {
-    "value": 8,
+    "value": 7,
     "tolerance": 0
    },
    "screen_only.steers": {
@@ -2201,7 +2201,7 @@
   },
   "studio-simulation@1280x720/light": {
    "glance_cost.median": {
-    "value": 3,
+    "value": 1,
     "tolerance": 0
    },
    "glance_cost.p95": {
@@ -2229,7 +2229,7 @@
     "tolerance": 0
    },
    "screen_only.looks": {
-    "value": 8,
+    "value": 7,
     "tolerance": 0
    },
    "screen_only.steers": {
@@ -2259,11 +2259,11 @@
     "tolerance": 0.01
    },
    "reading_load.max": {
-    "value": 265,
+    "value": 247,
     "tolerance": 0
    },
    "reading_load.median": {
-    "value": 247,
+    "value": 165,
     "tolerance": 0
    },
    "screen_only.actions": {
@@ -2271,7 +2271,7 @@
     "tolerance": 0
    },
    "screen_only.looks": {
-    "value": 7,
+    "value": 6,
     "tolerance": 0
    },
    "screen_only.steers": {
@@ -2301,11 +2301,11 @@
     "tolerance": 0.01
    },
    "reading_load.max": {
-    "value": 265,
+    "value": 247,
     "tolerance": 0
    },
    "reading_load.median": {
-    "value": 247,
+    "value": 165,
     "tolerance": 0
    },
    "screen_only.actions": {
@@ -2313,7 +2313,7 @@
     "tolerance": 0
    },
    "screen_only.looks": {
-    "value": 7,
+    "value": 6,
     "tolerance": 0
    },
    "screen_only.steers": {

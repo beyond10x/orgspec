@@ -16,14 +16,14 @@ mdx:
 
 Open an example to simulate its decision queue, or [run the studio experiment](studio.md#design-experiment) to compare meeting intervals under the same load.
 
-- [agent-shop](agent-shop.md) — Four people and about nine agents that build and support one planner app.
-- [bakery-cooperative](bakery-cooperative.md) — A bakery owned by the twelve people who work in it.
-- [clinic](clinic.md) — A walk-in clinic of fourteen people under a health authority.
-- [design-agency](design-agency.md) — A partnership of fourteen people with two practices and two clients.
-- [library-project](library-project.md) — A project of three maintainers and about forty contributors that keeps a library for reading dates.
-- [notes-company](notes-company.md) — A company of about twenty people with a live product, a product in beta and one platform team.
-- [studio](studio.md) — A product studio of about six people that builds one app.
-- [town-office](town-office.md) — The residents' office of a small town, under a council and a supervising state office.
+- [agent-shop](agent-shop.md#decision-simulation) — Four people and about nine agents that build and support one planner app.
+- [bakery-cooperative](bakery-cooperative.md#decision-simulation) — A bakery owned by the twelve people who work in it.
+- [clinic](clinic.md#decision-simulation) — A walk-in clinic of fourteen people under a health authority.
+- [design-agency](design-agency.md#decision-simulation) — A partnership of fourteen people with two practices and two clients.
+- [library-project](library-project.md#decision-simulation) — A project of three maintainers and about forty contributors that keeps a library for reading dates.
+- [notes-company](notes-company.md#decision-simulation) — A company of about twenty people with a live product, a product in beta and one platform team.
+- [studio](studio.md#decision-simulation) — A product studio of about six people that builds one app.
+- [town-office](town-office.md#decision-simulation) — The residents' office of a small town, under a council and a supervising state office.
 
 ## Refused designs
 

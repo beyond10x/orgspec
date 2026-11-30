@@ -1,5 +1,6 @@
 import {useEffect, useId, useRef, useState, type FormEvent, type ReactNode} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import {loadEngine, type DaySnapshot, type DecisionRun, type SimulationResult} from './engine';
 import QueueResult from './QueueResult';
 import styles from './simulation.module.css';
@@ -344,6 +345,8 @@ function Form({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
 
 export default function DecisionSimulation({routes}: {routes: readonly DecisionRoute[]}): ReactNode {
   const heading = useId();
+  // The examples index opens a design at this section (crates/orgspec-docs); the build checks the anchor exists.
+  useBrokenLinks().collectAnchor('decision-simulation');
   return (
     <section id="decision-simulation" aria-labelledby={heading} className={styles.section}>
       <h2 id={heading}>Decision simulation</h2>

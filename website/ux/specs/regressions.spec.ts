@@ -255,3 +255,21 @@ for (const path of ['/orgspec/', '/orgspec/docs/', '/orgspec/docs/blocks']) test
   expect(navbar.length, names.join('\n')).toBeGreaterThanOrEqual(1);
   expect([...new Set(names.map(n => n.split(': ')[1]))], names.join('\n')).toEqual([navbar[0].split(': ')[1]]);
 });
+
+for (const vp of adapter.viewports.gating) {
+  test(`UXF-012: Run simulation is in view when a reader opens the studio from the examples at ${vp.name}`, async ({page}) => {
+    await page.setViewportSize({width: vp.width, height: vp.height});
+    await open(page, '/orgspec/docs/organizations');
+    await page.locator('article').getByRole('link', {name: 'studio', exact: true}).click();
+    await page.waitForURL(/\/organizations\/studio/);
+    await settle(page);
+    const button = await page.getByRole('button', {name: 'Run simulation', exact: true}).evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return {top: Math.round(r.top), bottom: Math.round(r.bottom), height: innerHeight, uncovered: !!hit && (hit === el || el.contains(hit))};
+    });
+    expect(button.top, `Run simulation ${JSON.stringify(button)}`).toBeGreaterThanOrEqual(0);
+    expect(button.bottom, `Run simulation ${JSON.stringify(button)}`).toBeLessThanOrEqual(button.height);
+    expect(button.uncovered, 'Run simulation uncovered at its centre').toBe(true);
+  });
+}

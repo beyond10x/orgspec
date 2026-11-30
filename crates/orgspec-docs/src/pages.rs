@@ -24,13 +24,12 @@ pub fn generate(root: &Path) -> Result<Files, String> {
     let blocks = block_pages(&mut files, &layers, &catalogue);
     let type_ids = type_pages(&mut files, &types)?;
     let decision_routes = crate::decision_routes::by_document(&organizations)?;
-    let examples = organization_pages(
-        &mut files,
-        &organizations,
-        &types,
-        &refused,
-        decision_routes.values().any(|routes| !routes.is_empty()),
-    )?;
+    let simulated = decision_routes
+        .iter()
+        .filter(|(_, routes)| !routes.is_empty())
+        .map(|(id, _)| id.clone())
+        .collect::<BTreeSet<_>>();
+    let examples = organization_pages(&mut files, &organizations, &types, &refused, &simulated)?;
     files.insert(
         "docs/kpis-catalogue.md".into(),
         kpi_page(root, &layers, &catalogue)?,
@@ -342,7 +341,7 @@ fn organization_pages(
     examples: &[Source<Organization>],
     types: &BTreeMap<String, Source<Type>>,
     refused: &[Source<serde_yaml_ng::Value>],
-    has_decision_routes: bool,
+    simulated: &BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
     let mut index = page(
         "Example designs",
@@ -356,7 +355,7 @@ fn organization_pages(
         "[Check a design with the release binary](../getting-started.md#check-a-design).\n"
     )
     .unwrap();
-    if has_decision_routes {
+    if !simulated.is_empty() {
         writeln!(
             index,
             "Open an example to simulate its decision queue, or [run the studio experiment](studio.md#design-experiment) to compare meeting intervals under the same load.\n"
@@ -416,13 +415,16 @@ fn organization_pages(
             )
             .unwrap();
         }
+        let id = format!("docs/organizations/{slug}");
+        // An example with a decision route opens at its simulator, the section this index offers it for; the name and
+        // the summary the page card repeats are on this line already.
+        let section = if simulated.contains(&id) { "#decision-simulation" } else { "" };
         writeln!(
             index,
-            "- [{name}]({slug}.md) — {}",
+            "- [{name}]({slug}.md{section}) — {}",
             first_sentence(&value.summary)
         )
         .unwrap();
-        let id = format!("docs/organizations/{slug}");
         files.insert(format!("{id}.md"), body);
         sidebar.push(id);
     }
