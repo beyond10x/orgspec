@@ -239,7 +239,8 @@ async function round(nArg: string | undefined): Promise<number> {
     return {gate: g, failures: fs_.length, unknown, findings, result: unknown ? 'fail' : fs_.length ? 'known-failing' : 'pass'};
   });
   const ref = referenceBaseline();
-  const ratchetProblems = roundRatchet(baseline, measured(rs), ref.baseline);
+  const ratchetRecord = roundRatchet(baseline, measured(rs), ref);
+  const ratchetProblems = ratchetRecord.problems;
 
   // Scenarios.
   const scen: Record<string, Record<string, number>> = {};
@@ -295,7 +296,7 @@ async function round(nArg: string | undefined): Promise<number> {
 
   const roundJson = {
     round: id, date, commit, dirty, recording: 'JSONL per task session (sessions/), from website/ux/lib/bot.ts; no rrweb, no Playwright trace',
-    gates, ratchet: {problems: ratchetProblems}, scenarios: scen, measured_only: measuredOnly, measured_failures: measuredFails, pages,
+    gates, ratchet: ratchetRecord, scenarios: scen, measured_only: measuredOnly, measured_failures: measuredFails, pages,
     worst: worst.map((w, i) => ({...w, shot: worstShots[i] || undefined})), sheets, raw: {results: kept.results, sessions: kept.sessions},
     missing_inputs: ['survey (no person in round 0)', 'L4 keyed replay and L5 probe (not built: no paid APIs)', 'review-heuristics.md and review-report.md (two review agents run after this command)', 'triage.md'],
   };
@@ -308,6 +309,7 @@ async function round(nArg: string | undefined): Promise<number> {
   L.push('## Gates (every merge)', '', '| gate | result | failures | findings |', '|---|---|---|---|');
   for (const g of gates) L.push(`| ${g.gate} | ${g.result} | ${g.failures} | ${g.findings.join(', ') || '–'} |`);
   L.push(`| ratchet | ${ratchetProblems.length ? 'fail' : 'pass'} | ${ratchetProblems.length} | – |`, '');
+  L.push(`Reference baseline of the ratchet: ${ratchetRecord.reference}.`, '');
   if (ratchetProblems.length) { L.push('Ratchet problems:', ''); for (const p of ratchetProblems.slice(0, 20)) L.push(`- ${p}`); L.push(''); }
   L.push('## Metrics per scenario (gating viewports)', '', 'Lower is better. `(b x)`: the baseline value when it differs; `(r x)`: the last round\'s when it differs. Anchor tasks are marked ⚓.', '');
   L.push(`| scenario | ${TREND_KEYS.map(k => SHORT[k]).join(' | ')} |`, `|---|${TREND_KEYS.map(() => '---').join('|')}|`);

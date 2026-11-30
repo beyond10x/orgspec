@@ -17,9 +17,13 @@ export type RoundResult = {
 
 export type MeasuredOnlyRow = Record<string, number>;
 
-/** The round's ratchet: the gate's rules over the round's measured values, the reference baseline included. */
-export function roundRatchet(baseline: Baseline | undefined, measured: Measured, reference: Baseline | undefined): string[] {
-  return baseline ? compare(baseline, measured, reference) : ['no baseline'];
+/**
+ * The round's ratchet: the gate's rules over the round's measured values, the reference baseline included, and the
+ * commit of the reference (lib/reference.ts `from`), so the round says what it compared with.
+ */
+export function roundRatchet(baseline: Baseline | undefined, measured: Measured,
+  reference: {baseline?: Baseline; from: string}): {reference: string; problems: string[]} {
+  return {reference: reference.from, problems: baseline ? compare(baseline, measured, reference.baseline) : ['no baseline']};
 }
 
 /**

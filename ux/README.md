@@ -48,8 +48,8 @@ an entry that matches no failure fails the run (its fix landed: remove the entry
 
 The break-tests (`website/ux/specs/break.spec.ts`, `ratchet.spec.ts`) show each check failing on a page broken on
 purpose, and each rule of the ratchet and of the known-failing list. `round.spec.ts` holds what a round keeps:
-its ratchet compares with the reference baseline like the gate, the gate failures of the measured-only viewports are
-kept (`measured_only.<scenario>.failures.<gate>` and `measured_failures` in `round.json`, a table in `report.md`), and
+its ratchet compares with the reference baseline like the gate and names it (`ratchet.reference` in `round.json`, a
+line in `report.md`), the gate failures of the measured-only viewports are kept (`measured_only.<scenario>.failures.<gate>` and `measured_failures` in `round.json`, a table in `report.md`), and
 the raw results are copied into the round. `findings.spec.ts` refuses a closed S1 or S2
 finding without `regression_asset`. No guidance cue: L0 and gate 6 do not apply; gate 4's "every fix in at most 2
 actions" has no fixes on a docs site.

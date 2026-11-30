@@ -10,12 +10,21 @@ const base = (value: number, decision?: string): Baseline => ({
   scenarios: {s: {'screen_only.actions': {value, tolerance: 0, ...(decision ? {decision} : {})}}},
 });
 
+const ref = (baseline: Baseline | undefined, from = 'first commit of the branch with ux/baseline.json, 6c01253c4d6b') => ({baseline, from});
+
 test('round T6: the round ratchet refuses a baseline made worse than the reference without a decision', () => {
-  expect(roundRatchet(base(4), {s: {'screen_only.actions': 4}}, base(3))).toEqual([
+  expect(roundRatchet(base(4), {s: {'screen_only.actions': 4}}, ref(base(3))).problems).toEqual([
     'baseline made worse without a decision id: s screen_only.actions 3 -> 4',
   ]);
-  expect(roundRatchet(base(4, 'R-02'), {s: {'screen_only.actions': 4}}, base(3))).toEqual([]);
-  expect(roundRatchet(undefined, {s: {'screen_only.actions': 4}}, base(3))).toEqual(['no baseline']);
+  expect(roundRatchet(base(4, 'R-02'), {s: {'screen_only.actions': 4}}, ref(base(3))).problems).toEqual([]);
+  expect(roundRatchet(undefined, {s: {'screen_only.actions': 4}}, ref(base(3))).problems).toEqual(['no baseline']);
+});
+
+test('round R-03 T6: the round ratchet names the reference baseline it compared with', () => {
+  const from = 'first commit of the branch with ux/baseline.json, 6c01253c4d6b (the merge base ea176360e489 with origin/main has none)';
+  expect(roundRatchet(base(3), {s: {'screen_only.actions': 3}}, ref(base(3), from))).toEqual({reference: from, problems: []});
+  expect(roundRatchet(base(3), {s: {'screen_only.actions': 3}}, ref(undefined, 'none: no earlier baseline in git')))
+    .toEqual({reference: 'none: no earlier baseline in git', problems: []});
 });
 
 const task = (id: string, gating: boolean, failures: RoundResult['failures']): RoundResult => ({
