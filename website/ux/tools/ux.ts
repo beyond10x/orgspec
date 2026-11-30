@@ -13,7 +13,7 @@ import {chromium} from '@playwright/test';
 import {checkFindings} from '../lib/findings.ts';
 import {entryKey, staleEntries, type Failure, type Known} from '../lib/known.ts';
 import {compare, update, type Baseline, type Measured} from '../lib/ratchet.ts';
-import {keepRaw, measuredFailures, measuredOnly as measuredOnlyRows, roundRatchet, trendRow} from '../lib/round.ts';
+import {keepRaw, measuredFailures, measuredOnly as measuredOnlyRows, cell, fmt, measuredOnlyLines, roundRatchet, trendRow} from '../lib/round.ts';
 import {gitIn, referenceBaseline as referenceBaselineIn} from '../lib/reference.ts';
 
 const here = import.meta.dirname;
@@ -179,18 +179,6 @@ const SHORT: Record<string, string> = {
   'layout_shift.per_minute': 'shift/min', 'reading_load.max': 'read max', 'reading_load.median': 'read med', 'keyboard.actions': 'keys',
 };
 
-function fmt(x: number | undefined): string {
-  if (x === undefined || Number.isNaN(x)) return '–';
-  return Number.isInteger(x) ? String(x) : x.toFixed(x < 1 ? 4 : 1);
-}
-
-function cell(v: number | undefined, base: number | undefined, last: number | undefined): string {
-  let s = fmt(v);
-  if (base !== undefined && v !== undefined && Math.abs(v - base) > 1e-9) s += ` (b ${fmt(base)})`;
-  if (last !== undefined && v !== undefined && Math.abs(v - last) > 1e-9) s += ` (r ${fmt(last)})`;
-  return s;
-}
-
 async function sheet(html: string, file: string, width: number): Promise<void> {
   const browser = await chromium.launch();
   try {
@@ -226,7 +214,7 @@ async function round(nArg: string | undefined): Promise<number> {
   const lastId = fs.existsSync(roundsDir)
     ? fs.readdirSync(roundsDir).filter(d => /^R-\d+$/.test(d) && Number(d.slice(2)) < n && fs.existsSync(path.join(roundsDir, d, 'round.json'))).sort().pop()
     : undefined;
-  const last = lastId ? readJson<{scenarios: Record<string, Record<string, number>>}>(path.join(roundsDir, lastId, 'round.json')) : undefined;
+  const last = lastId ? readJson<{scenarios: Record<string, Record<string, number>>; measured_only?: Record<string, Record<string, number>>}>(path.join(roundsDir, lastId, 'round.json')) : undefined;
 
   // Gates.
   const gating = rs.filter(r => r.gating);
@@ -315,11 +303,8 @@ async function round(nArg: string | undefined): Promise<number> {
     const anchor = adapter.tasks.find(t => t.id === s.split('@')[0])?.anchor ? ' ⚓' : '';
     L.push(`| ${s}${anchor} | ${TREND_KEYS.map(k => cell(scen[s][k], baseline?.scenarios[s]?.[k]?.value, last?.scenarios[s]?.[k])).join(' | ')} |`);
   }
-  L.push('', '## Measured-only viewports (not gated)', '', `| scenario | done | keys done | ${TREND_KEYS.map(k => SHORT[k]).join(' | ')} |`, `|---|---|---|${TREND_KEYS.map(() => '---').join('|')}|`);
-  for (const s of Object.keys(measuredOnly).sort()) {
-    const m = measuredOnly[s];
-    L.push(`| ${s} | ${m.completed ? 'yes' : 'no'} | ${m.keyboard_completed ? 'yes' : 'no'} | ${TREND_KEYS.map(k => fmt(m[k])).join(' | ')} |`);
-  }
+  L.push('', '## Measured-only viewports (not gated)', '', '`(r x)`: the last round\'s value when it differs.', '', `| scenario | done | keys done | ${TREND_KEYS.map(k => SHORT[k]).join(' | ')} |`, `|---|---|---|${TREND_KEYS.map(() => '---').join('|')}|`);
+  L.push(...measuredOnlyLines(measuredOnly, TREND_KEYS, last?.measured_only));
   const failedMeasured = tasks.filter(t => !t.gating && !t.info?.completed);
   if (failedMeasured.length) { L.push(''); for (const t of failedMeasured) L.push(`- ${t.id}: ${t.info?.reason}`); }
   const measuredViewports = adapter.viewports.measured.map(v => v.name);

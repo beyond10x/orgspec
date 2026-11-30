@@ -54,6 +54,31 @@ export function trendRow(tasks: RoundResult[], keys: string[]): Record<string, n
   }));
 }
 
+/** A value of a report table: an integer as it is, a rate below 1 to 4 places, else to 1 place; – when missing. */
+export function fmt(x: number | undefined): string {
+  if (x === undefined || Number.isNaN(x)) return '–';
+  return Number.isInteger(x) ? String(x) : x.toFixed(x < 1 ? 4 : 1);
+}
+
+/** A value with `(b x)`, the baseline's, and `(r x)`, the last round's, each when it differs. */
+export function cell(v: number | undefined, base: number | undefined, last: number | undefined): string {
+  let s = fmt(v);
+  if (base !== undefined && v !== undefined && Math.abs(v - base) > 1e-9) s += ` (b ${fmt(base)})`;
+  if (last !== undefined && v !== undefined && Math.abs(v - last) > 1e-9) s += ` (r ${fmt(last)})`;
+  return s;
+}
+
+/**
+ * The rows of report.md's measured-only table: scenario, done, keys done, then each key, with `(r x)` where it differs
+ * from the last round's `measured_only`.
+ */
+export function measuredOnlyLines(rows: Record<string, MeasuredOnlyRow>, keys: string[], last?: Record<string, MeasuredOnlyRow>): string[] {
+  return Object.keys(rows).sort().map(s => {
+    const m = rows[s];
+    return `| ${s} | ${m.completed ? 'yes' : 'no'} | ${m.keyboard_completed ? 'yes' : 'no'} | ${keys.map(k => cell(m[k], undefined, last?.[s]?.[k])).join(' | ')} |`;
+  });
+}
+
 /**
  * One row per measured-only task scenario: its metrics, whether the screen-only and keyboard passes completed, and
  * `failures.<gate>`, the number of gate failures the scenario showed (they do not gate there, but they are kept).

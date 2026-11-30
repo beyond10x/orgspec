@@ -4,7 +4,7 @@ import path from 'node:path';
 import {expect, test} from '@playwright/test';
 import {repoRoot} from '../lib/adapter';
 import type {Baseline} from '../lib/ratchet';
-import {keepRaw, measuredFailures, measuredOnly, roundRatchet, trendRow, type RoundResult} from '../lib/round';
+import {keepRaw, measuredFailures, measuredOnly, measuredOnlyLines, roundRatchet, trendRow, type RoundResult} from '../lib/round';
 
 // Break-tests of what a round keeps (ux/rounds/R-01/review-report.md § 3, T9, T6 and T2): each rule can fail.
 const base = (value: number, decision?: string): Baseline => ({
@@ -50,6 +50,22 @@ test('round R-03 T3: the trend sums the unrounded shift rates and rounds the sum
   // The committed rounds: unrounded sums 0.000555 (R-02) and 0.000593 (R-03), review-report.md § 1.
   expect(trendRow(roundResults('R-02'), ['layout_shift.per_minute'])['layout_shift.per_minute']).toBe(0.0006);
   expect(trendRow(roundResults('R-03'), ['layout_shift.per_minute'])['layout_shift.per_minute']).toBe(0.0006);
+});
+
+test('round R-03 T4: the measured-only table marks a value that differs from the last round', () => {
+  const keys = ['screen_only.looks', 'screen_only.time_to_act_steps.max'];
+  const row = (looks: number, tta: number) => ({'screen_only.looks': looks, 'screen_only.time_to_act_steps.max': tta, completed: 1, keyboard_completed: 1});
+  expect(measuredOnlyLines({'k@390x844/light': row(5, 4), 'n@390x844/light': row(3, 1)}, keys,
+    {'k@390x844/light': row(3, 2), 'n@390x844/light': row(3, 1)})).toEqual([
+    '| k@390x844/light | yes | yes | 5 (r 3) | 4 (r 2) |',
+    '| n@390x844/light | yes | yes | 3 | 1 |',
+  ]);
+  // The committed rounds: kpi-catalogue at 390x844 went tta 2 -> 4 and looks 3 -> 5 from R-02 to R-03 (UXF-017).
+  const measured = (id: string) => (JSON.parse(fs.readFileSync(path.join(repoRoot, 'ux', 'rounds', id, 'round.json'), 'utf8')) as
+    {measured_only: Record<string, Record<string, number>>}).measured_only;
+  const r03 = measured('R-03');
+  expect(measuredOnlyLines({'kpi-catalogue@390x844/light': r03['kpi-catalogue@390x844/light']}, keys, measured('R-02')))
+    .toEqual(['| kpi-catalogue@390x844/light | yes | yes | 5 (r 3) | 4 (r 2) |']);
 });
 
 test('round T2: measured-only failures are kept, per scenario and as a list', () => {
