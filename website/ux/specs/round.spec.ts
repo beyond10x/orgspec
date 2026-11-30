@@ -4,7 +4,7 @@ import path from 'node:path';
 import {expect, test} from '@playwright/test';
 import {repoRoot} from '../lib/adapter';
 import type {Baseline} from '../lib/ratchet';
-import {keepRaw, measuredFailures, measuredOnly, roundRatchet, type RoundResult} from '../lib/round';
+import {keepRaw, measuredFailures, measuredOnly, roundRatchet, trendRow, type RoundResult} from '../lib/round';
 
 // Break-tests of what a round keeps (ux/rounds/R-01/review-report.md § 3, T9, T6 and T2): each rule can fail.
 const base = (value: number, decision?: string): Baseline => ({
@@ -32,6 +32,24 @@ test('round R-03 T6: the round ratchet names the reference baseline it compared 
 const task = (id: string, gating: boolean, failures: RoundResult['failures']): RoundResult => ({
   kind: 'task', id, gating, failures, metrics: {'screen_only.actions': 2, external_requests: 0},
   info: {completed: true, keyboard: {completed: true}},
+});
+
+/** The raw results of a committed round: its records, as tools/ux.ts reads them. */
+const roundResults = (id: string): RoundResult[] => {
+  const dir = path.join(repoRoot, 'ux', 'rounds', id, 'results');
+  return fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as RoundResult);
+};
+
+test('round R-03 T3: the trend sums the unrounded shift rates and rounds the sum', () => {
+  // Two scenarios at 1.5056e-4 each (shift 3.764e-5 over 4 actions and 7 looks), stored rounded as 0.0002.
+  const shifted = (id: string): RoundResult => ({...task(id, true, []),
+    metrics: {'screen_only.actions': 4, 'screen_only.looks': 7, 'layout_shift.per_minute': 0.0002}, info: {shift: 3.764173719618056e-5}});
+  const row = trendRow([shifted('a@1366x768/light'), shifted('a@1366x768/dark'), shifted('a@390x844/light')].map((t, i) => i === 2 ? {...t, gating: false} : t),
+    ['layout_shift.per_minute', 'screen_only.looks']);
+  expect(row).toEqual({'layout_shift.per_minute': 0.0003, 'screen_only.looks': 14});
+  // The committed rounds: unrounded sums 0.000555 (R-02) and 0.000593 (R-03), review-report.md § 1.
+  expect(trendRow(roundResults('R-02'), ['layout_shift.per_minute'])['layout_shift.per_minute']).toBe(0.0006);
+  expect(trendRow(roundResults('R-03'), ['layout_shift.per_minute'])['layout_shift.per_minute']).toBe(0.0006);
 });
 
 test('round T2: measured-only failures are kept, per scenario and as a list', () => {

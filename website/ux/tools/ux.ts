@@ -13,7 +13,7 @@ import {chromium} from '@playwright/test';
 import {checkFindings} from '../lib/findings.ts';
 import {entryKey, staleEntries, type Failure, type Known} from '../lib/known.ts';
 import {compare, update, type Baseline, type Measured} from '../lib/ratchet.ts';
-import {keepRaw, measuredFailures, measuredOnly as measuredOnlyRows, roundRatchet} from '../lib/round.ts';
+import {keepRaw, measuredFailures, measuredOnly as measuredOnlyRows, roundRatchet, trendRow} from '../lib/round.ts';
 import {gitIn, referenceBaseline as referenceBaselineIn} from '../lib/reference.ts';
 
 const here = import.meta.dirname;
@@ -184,8 +184,6 @@ function fmt(x: number | undefined): string {
   return Number.isInteger(x) ? String(x) : x.toFixed(x < 1 ? 4 : 1);
 }
 
-function sum(xs: number[]): number { return xs.reduce((a, b) => a + b, 0); }
-
 function cell(v: number | undefined, base: number | undefined, last: number | undefined): string {
   let s = fmt(v);
   if (base !== undefined && v !== undefined && Math.abs(v - base) > 1e-9) s += ` (b ${fmt(base)})`;
@@ -353,17 +351,14 @@ async function round(nArg: string | undefined): Promise<number> {
 
   // trend.md
   const trend = path.join(roundsDir, 'trend.md');
-  const agg = (k: string) => {
-    const vals = Object.values(scen).map(s => s[k]).filter(v => v !== undefined);
-    return k.includes('.max') || k.endsWith('.p95') ? Math.max(0, ...vals) : sum(vals);
-  };
+  const trendValues = trendRow(tasks, TREND_KEYS);
   const header = ['# Trend of the documentation site UX loop', '',
-    'One row per round. Ratchet keys over the gating task scenarios: `.max` and `.p95` keys as the maximum, the others summed. Lower is better.', '',
+    'One row per round. Ratchet keys over the gating task scenarios: `.max` and `.p95` keys as the maximum, the others summed; `shift/min` sums the unrounded rates and rounds the sum (from R-04; the R-01 to R-03 rows sum rounded rates, unrounded R-02 and R-03 are 0.0006). Lower is better.', '',
     `| round | date | commit | gates pass | known-failing | ratchet | ${TREND_KEYS.map(k => SHORT[k]).join(' | ')} |`,
     `|---|---|---|---|---|---|${TREND_KEYS.map(() => '---').join('|')}|`];
   let lines = fs.existsSync(trend) ? fs.readFileSync(trend, 'utf8').trimEnd().split('\n') : header;
   lines = lines.filter(l => !l.startsWith(`| ${id} |`));
-  lines.push(`| ${id} | ${date} | ${commit} | ${gates.filter(g => g.result === 'pass').length}/${gates.length} | ${gates.filter(g => g.result === 'known-failing').map(g => g.gate).join(', ') || '–'} | ${ratchetProblems.length ? 'fail' : 'pass'} | ${TREND_KEYS.map(k => fmt(agg(k))).join(' | ')} |`);
+  lines.push(`| ${id} | ${date} | ${commit} | ${gates.filter(g => g.result === 'pass').length}/${gates.length} | ${gates.filter(g => g.result === 'known-failing').map(g => g.gate).join(', ') || '–'} | ${ratchetProblems.length ? 'fail' : 'pass'} | ${TREND_KEYS.map(k => fmt(trendValues[k])).join(' | ')} |`);
   fs.writeFileSync(trend, lines.join('\n') + '\n');
 
   console.log(`ux round: wrote ${path.relative(repoRoot, dir)}/ (report.md, round.json, ${worstShots.filter(Boolean).length} worst shots, ${sheets.length} contact sheets, sessions/) and appended ux/rounds/trend.md`);

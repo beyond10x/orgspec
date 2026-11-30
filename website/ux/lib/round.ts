@@ -12,7 +12,7 @@ export type RoundResult = {
   gating: boolean;
   failures: Failure[];
   metrics: Record<string, number>;
-  info?: {completed?: boolean; keyboard?: {completed: boolean}};
+  info?: {completed?: boolean; keyboard?: {completed: boolean}; shift?: number};
 };
 
 export type MeasuredOnlyRow = Record<string, number>;
@@ -24,6 +24,34 @@ export type MeasuredOnlyRow = Record<string, number>;
 export function roundRatchet(baseline: Baseline | undefined, measured: Measured,
   reference: {baseline?: Baseline; from: string}): {reference: string; problems: string[]} {
   return {reference: reference.from, problems: baseline ? compare(baseline, measured, reference.baseline) : ['no baseline']};
+}
+
+export const round4 = (x: number) => Math.round(x * 10_000) / 10_000;
+
+/**
+ * `layout_shift.per_minute` before rounding: the summed shift per minute of a modelled reading time, 2 s per action and
+ * 1 s per look (ux/README.md § Metrics).
+ */
+export function shiftPerMinute(shift: number, actions: number, looks: number): number {
+  const minutes = (2 * actions + looks) / 60;
+  return minutes > 0 ? shift / minutes : 0;
+}
+
+/**
+ * The row of ux/rounds/trend.md: each key over the gating task scenarios, `.max` and `.p95` keys as the maximum, the
+ * others summed. The shift rate is summed from each scenario's unrounded rate (its raw shift) and the sum rounded.
+ */
+export function trendRow(tasks: RoundResult[], keys: string[]): Record<string, number> {
+  const rows = tasks.filter(t => t.kind === 'task' && t.gating);
+  const value = (r: RoundResult, k: string): number | undefined => k === 'layout_shift.per_minute' && r.info?.shift !== undefined
+    ? shiftPerMinute(r.info.shift, r.metrics['screen_only.actions'] ?? 0, r.metrics['screen_only.looks'] ?? 0)
+    : r.metrics[k];
+  return Object.fromEntries(keys.map(k => {
+    const vals = rows.map(r => value(r, k)).filter((v): v is number => v !== undefined);
+    if (k.includes('.max') || k.endsWith('.p95')) return [k, Math.max(0, ...vals)];
+    const total = vals.reduce((a, b) => a + b, 0);
+    return [k, k === 'layout_shift.per_minute' ? round4(total) : total];
+  }));
 }
 
 /**

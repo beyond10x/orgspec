@@ -4,6 +4,7 @@ import {expect, test, type Page} from '@playwright/test';
 import {adapter, describeFailures, mode, momentsDir, outDir, slug, taskTests, writeResult, type Failure, type ResultRecord, type Task, type Viewport} from '../lib/adapter';
 import {installShiftObserver, keyboardByTabOrder, keyboardPass, median, p95, ScreenOnlyUser, type KeyboardResult, type Pass} from '../lib/bot';
 import {blockExternal, settle} from '../lib/checks';
+import {round4, shiftPerMinute} from '../lib/round';
 
 // L3 screen-only user, then the keyboard-only second pass, for every task at every gating viewport in every theme
 // (lib/adapter.ts taskTests). One test runs a task at one viewport in each of its themes, one replay per theme, on one
@@ -11,7 +12,6 @@ import {blockExternal, settle} from '../lib/checks';
 // tab order was the same at every moment and the screen-only passes counted the same (keyboardByTabOrder), else it
 // runs there too. A round (UX_MODE=round) also runs the measured-only viewports, recorded without gating, runs every
 // keyboard pass, and keeps a screenshot of every moment 0.75 s after it.
-const round4 = (x: number) => Math.round(x * 10_000) / 10_000;
 
 async function replay(page: Page, task: Task, vp: Viewport, theme: 'light' | 'dark', scenario: string): Promise<Pass> {
   // A replay after another starts like a fresh page: nothing the site stored survives.
@@ -22,7 +22,6 @@ async function replay(page: Page, task: Task, vp: Viewport, theme: 'light' | 'da
 }
 
 function record(task: Task, vp: Viewport & {gating: boolean}, theme: string, scenario: string, pass: Pass, kb: KeyboardResult, blocked: number): ResultRecord {
-  const minutes = (2 * pass.actions + pass.looks) / 60;
   const metrics: Record<string, number> = {
     'screen_only.actions': pass.actions,
     'screen_only.looks': pass.looks,
@@ -30,7 +29,7 @@ function record(task: Task, vp: Viewport & {gating: boolean}, theme: string, sce
     'screen_only.time_to_act_steps.max': Math.max(0, ...pass.timeToAct),
     'glance_cost.median': median(pass.glances),
     'glance_cost.p95': p95(pass.glances),
-    'layout_shift.per_minute': round4(minutes > 0 ? pass.shift / minutes : 0),
+    'layout_shift.per_minute': round4(shiftPerMinute(pass.shift, pass.actions, pass.looks)),
     'reading_load.max': Math.max(0, ...pass.reading),
     'reading_load.median': median(pass.reading),
     'keyboard.actions': kb.keys,

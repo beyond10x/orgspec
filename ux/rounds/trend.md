@@ -1,6 +1,6 @@
 # Trend of the documentation site UX loop
 
-One row per round. Ratchet keys over the gating task scenarios: `.max` and `.p95` keys as the maximum, the others summed. Lower is better.
+One row per round. Ratchet keys over the gating task scenarios: `.max` and `.p95` keys as the maximum, the others summed; `shift/min` sums the unrounded rates and rounds the sum (from R-04; the R-01 to R-03 rows sum rounded rates, unrounded R-02 and R-03 are 0.0006). Lower is better.
 
 | round | date | commit | gates pass | known-failing | ratchet | actions | looks | steers | tta max | glance med | glance p95 | shift/min | read max | read med | keys |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
