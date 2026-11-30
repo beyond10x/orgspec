@@ -12,13 +12,13 @@ The public site (`website/`) improves in measured rounds that never make a measu
 | `rounds/R-nn/` | one round: `report.md`, `round.json`, `shots/`, `sessions/`, `results/` (the raw result of every test, paths relative to the run's output directory); the reviews and `triage.md` are added after the command |
 | `rounds/trend.md` | one row per round with the ratchet keys |
 | `../website/ux/` | Playwright config, specs (`layout`, `screen-only`, `break`, `ratchet`, `round`, `findings`), `lib/`, `tools/ux.ts` |
-| `../scripts/ux.sh` | the command: `check`, `round <n>`, `ratchet` |
+| `../scripts/ux.sh` | the command: `check`, `round <n>`, `ratchet`, `inputs` |
 
 ## Commands
 
 - `slot --here --tokens 6 task ux` runs every gate and the ratchet (every merge; also a step of
   `.github/workflows/pages.yml`). It builds the site first (`task docs`) when `website/build` is missing or older
-  than its sources. The step after the build must end within 120 s; it prints its ten slowest tests, and
+  than its sources (`sh scripts/ux.sh inputs` lists them). The step after the build must end within 120 s; it prints its ten slowest tests, and
   Playwright stops a test at 60 s.
 - `slot --here --tokens 6 --timeout 20m task ux:round -- <n>` runs the gates in round mode (also the
   measured-only viewports, and a JPEG of every moment 0.75 s after it) and writes `rounds/R-nn/`. The next run

@@ -5,6 +5,7 @@
 #   scripts/ux.sh round <n>                          gates in round mode, then ux/rounds/R-nn/
 #   scripts/ux.sh ratchet [--update] [--decision <id>]
 #                                                    the ratchet over the results of the last run
+#   scripts/ux.sh inputs                             the sources the build check watches, one per line
 #
 # check and round build the site first (task docs) when website/build is missing or older than its sources.
 # Locally run it in the build pool: `slot --here --tokens 6 task ux`.
@@ -13,6 +14,9 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 web="$root/website"
 budget=120
+# The site build's sources: website/build is stale when a file under one of them is newer (build_if_stale).
+inputs="docs design types kpis organizations crates/orgspec-sim website/src website/static website/docusaurus.config.ts
+  website/sidebars.ts website/legacy-links.cjs website/package-lock.json website/product.json"
 
 ux_ts() {
   node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$web/ux/tools/ux.ts" "$@"
@@ -27,9 +31,8 @@ build_if_stale() {
   if [ ! -f "$web/build/index.html" ]; then
     stale="website/build is missing"
   else
-    newer=$(cd "$root" && find docs design types kpis organizations crates/orgspec-sim website/src website/static \
-      website/docusaurus.config.ts website/sidebars.ts website/legacy-links.cjs website/package-lock.json \
-      -newer website/build/index.html -type f -print 2>/dev/null | head -n 1)
+    # $inputs unquoted: the list splits on white space (no entry holds a space).
+    newer=$(cd "$root" && find $inputs -newer website/build/index.html -type f -print 2>/dev/null | head -n 1)
     [ -z "$newer" ] || stale="$newer is newer than website/build"
   fi
   if [ -n "$stale" ]; then
@@ -77,8 +80,11 @@ case "$cmd" in
   ratchet)
     ux_ts ratchet "$@"
     ;;
+  inputs)
+    for i in $inputs; do echo "$i"; done
+    ;;
   *)
-    echo "usage: scripts/ux.sh check | round <n> | ratchet [--update] [--decision <id>]" >&2
+    echo "usage: scripts/ux.sh check | round <n> | ratchet [--update] [--decision <id>] | inputs" >&2
     exit 2
     ;;
 esac

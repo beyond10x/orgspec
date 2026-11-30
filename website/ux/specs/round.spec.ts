@@ -1,6 +1,8 @@
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {expect, test} from '@playwright/test';
+import {repoRoot} from '../lib/adapter';
 import type {Baseline} from '../lib/ratchet';
 import {keepRaw, measuredFailures, measuredOnly, roundRatchet, type RoundResult} from '../lib/round';
 
@@ -39,6 +41,36 @@ test('round T2: measured-only failures are kept, per scenario and as a list', ()
     'kpi@390x844/light': {'screen_only.actions': 2, completed: 1, keyboard_completed: 1, 'failures.always-visible': 1},
   });
   expect(measuredFailures(rs)).toEqual([miss]);
+});
+
+/** Every file or directory the site's build reads outside website/src: its imports by @site/ and by relative path out of
+ * src, the relative paths of the config files, and the docs plugin's include globs. Paths relative to the repository. */
+function siteInputs(): string[] {
+  const web = path.join(repoRoot, 'website');
+  const rel = (abs: string) => path.relative(repoRoot, abs).split(path.sep).join('/');
+  const out = new Set<string>();
+  const sources = (dir: string): string[] => fs.readdirSync(dir, {withFileTypes: true}).flatMap(e =>
+    e.isDirectory() ? sources(path.join(dir, e.name)) : /\.(tsx?|jsx?|cjs|mjs|css)$/.test(e.name) ? [path.join(dir, e.name)] : []);
+  const config = fs.readdirSync(web).filter(f => /\.(ts|cjs|mjs|js)$/.test(f) && f !== 'playwright.config.ts').map(f => path.join(web, f));
+  for (const file of [...sources(path.join(web, 'src')), ...config]) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const m of text.matchAll(/['"]@site\/([^'"]+)['"]/g)) out.add(rel(path.join(web, m[1])));
+    for (const m of text.matchAll(/['"](\.\.?\/[^'"]+)['"]/g)) {
+      const target = path.resolve(path.dirname(file), m[1]);
+      if (!target.startsWith(path.join(web, 'src') + path.sep)) out.add(rel(target));
+    }
+  }
+  const include = /include:\s*\[([^\]]*)\]/.exec(fs.readFileSync(path.join(web, 'docusaurus.config.ts'), 'utf8'))?.[1] ?? '';
+  for (const m of include.matchAll(/'([^'*]+)\//g)) out.add(m[1].split('/')[0]);
+  return [...out].sort();
+}
+
+test('round R-03 T7: the build check watches every source of the site outside website/src', () => {
+  const watched = execFileSync('sh', [path.join(repoRoot, 'scripts', 'ux.sh'), 'inputs'], {encoding: 'utf8'}).split('\n').filter(Boolean);
+  const inputs = siteInputs();
+  expect(inputs).toEqual(expect.arrayContaining(['website/product.json', 'website/sidebars.ts', 'docs', 'design']));
+  const unwatched = inputs.filter(i => !watched.some(w => i === w || i.startsWith(w + '/')));
+  expect(unwatched, `inputs of the site build that scripts/ux.sh build_if_stale does not watch (watched: ${watched.join(' ')})`).toEqual([]);
 });
 
 test('round T9: the raw results are kept in the round, with no machine path in them', () => {
