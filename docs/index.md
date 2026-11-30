@@ -23,4 +23,4 @@ a design and `--json` to read the results from another program.
 
 - [Building blocks](../design/building-blocks.md) explains what the design can describe.
 - [Organization types](../design/organization-types.md) covers composition and private types.
-- [KPI catalogue](kpis-catalogue.md) lists the measures and what they read.
+- [KPIs](kpis-catalogue.md) lists the measures and what they read.

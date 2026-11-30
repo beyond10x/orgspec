@@ -36,7 +36,7 @@
         {"title": "Building blocks", "description": "Look up the entities, commands, events and views in each ESS domain.", "href": "/docs/blocks"},
         {"title": "Organization types", "description": "See the vocabulary and rules a type adds to the base organization.", "href": "/docs/types"},
         {"title": "Example designs", "description": "Follow the parts and links of an invented bakery cooperative, clinic or design studio.", "href": "/docs/organizations"},
-        {"title": "KPI catalogue", "description": "Read what each measure counts, which events it reads, and whether a tool computes it today.", "href": "/docs/kpis-catalogue"}
+        {"title": "KPIs", "description": "Read what each measure counts, which events it reads, and whether a tool computes it today.", "href": "/docs/kpis-catalogue"}
       ]
     }
   ]

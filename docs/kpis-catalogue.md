@@ -1,6 +1,6 @@
 ---
-title: "KPI catalogue"
-sidebar_label: "KPI catalogue"
+title: "KPIs"
+sidebar_label: "KPIs"
 slug: "/kpis-catalogue"
 description: "126 measures across the building blocks of an organization."
 lede: "126 measures across the building blocks of an organization."

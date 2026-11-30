@@ -106,4 +106,4 @@ mdx:
 
 ## See also
 
-[Understand the design](../../design/building-blocks.md) · [KPI catalogue](../kpis-catalogue.md)
+[Understand the design](../../design/building-blocks.md) · [KPIs](../kpis-catalogue.md)

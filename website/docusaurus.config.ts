@@ -101,7 +101,7 @@ const config: Config = {
           {label: 'Building blocks', to: '/docs/blocks'},
           {label: 'Organization types', to: '/docs/types'},
           {label: 'Example designs', to: '/docs/organizations'},
-          {label: 'KPI catalogue', to: '/docs/kpis-catalogue'},
+          {label: 'KPIs', to: '/docs/kpis-catalogue'},
         ]},
         {title: 'Project', items: [
           {label: 'Source', href: repository},

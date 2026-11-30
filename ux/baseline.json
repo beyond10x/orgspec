@@ -691,11 +691,11 @@
     "tolerance": 0.01
    },
    "reading_load.max": {
-    "value": 181,
+    "value": 179,
     "tolerance": 0
    },
    "reading_load.median": {
-    "value": 129.5,
+    "value": 128.5,
     "tolerance": 0
    },
    "screen_only.actions": {
@@ -733,11 +733,11 @@
     "tolerance": 0.01
    },
    "reading_load.max": {
-    "value": 181,
+    "value": 179,
     "tolerance": 0
    },
    "reading_load.median": {
-    "value": 129.5,
+    "value": 128.5,
     "tolerance": 0
    },
    "screen_only.actions": {
@@ -775,11 +775,11 @@
     "tolerance": 0.01
    },
    "reading_load.max": {
-    "value": 226,
+    "value": 224,
     "tolerance": 0
    },
    "reading_load.median": {
-    "value": 152,
+    "value": 151,
     "tolerance": 0
    },
    "screen_only.actions": {
@@ -817,11 +817,11 @@
     "tolerance": 0.01
    },
    "reading_load.max": {
-    "value": 226,
+    "value": 224,
     "tolerance": 0
    },
    "reading_load.median": {
-    "value": 152,
+    "value": 151,
     "tolerance": 0
    },
    "screen_only.actions": {

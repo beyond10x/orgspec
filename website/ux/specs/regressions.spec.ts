@@ -225,3 +225,33 @@ for (const vp of adapter.viewports.gating) {
     }
   });
 }
+
+test('UXF-009: the KPI page has the name of its navbar item, sidebar entry and breadcrumb', async ({page}) => {
+  await open(page, '/orgspec/docs/kpis-catalogue');
+  const names = await page.evaluate(nameSrc => {
+    const name = new Function(`return (${nameSrc})`)() as (el: Element) => string;
+    const one = (sel: string) => { const el = document.querySelector(sel); return el ? name(el) : `(no ${sel})`; };
+    return {
+      navbar: one('nav[aria-label="Main"] a.navbar__link--active'),
+      sidebar: one('nav[aria-label="Docs sidebar"] .menu__link--active'),
+      breadcrumb: one('nav[aria-label="Breadcrumbs"] .breadcrumbs__item--active'),
+      h1: one('article h1'),
+      title: document.title.split(' | ')[0],
+    };
+  }, NAME.toString());
+  expect(new Set(Object.values(names)).size, JSON.stringify(names)).toBe(1);
+});
+
+for (const path of ['/orgspec/', '/orgspec/docs/', '/orgspec/docs/blocks']) test(`UXF-009: every link of ${path} to the KPI page has the navbar's name`, async ({page}) => {
+  await open(page, path);
+  const names = await page.locator('a[href]').evaluateAll((els, nameSrc) => {
+    const name = new Function(`return (${nameSrc})`)() as (el: Element) => string;
+    return els.filter(a => {
+      const u = new URL((a as HTMLAnchorElement).href);
+      return u.pathname.replace(/\/$/, '') === '/orgspec/docs/kpis-catalogue' && u.hash === '';
+    }).map(a => `${a.closest('nav, header, main, footer')?.tagName.toLowerCase() ?? 'body'}: ${name(a)}`);
+  }, NAME.toString());
+  const navbar = names.filter(n => n.startsWith('nav: '));
+  expect(navbar.length, names.join('\n')).toBeGreaterThanOrEqual(1);
+  expect([...new Set(names.map(n => n.split(': ')[1]))], names.join('\n')).toEqual([navbar[0].split(': ')[1]]);
+});

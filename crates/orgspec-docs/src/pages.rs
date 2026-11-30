@@ -185,7 +185,7 @@ fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Ve
         }));
     }
 
-    writeln!(index, "## See also\n\n[Understand the design](../../design/building-blocks.md) · [KPI catalogue](../kpis-catalogue.md)\n").unwrap();
+    writeln!(index, "## See also\n\n[Understand the design](../../design/building-blocks.md) · [KPIs](../kpis-catalogue.md)\n").unwrap();
     files.insert("docs/blocks/index.md".into(), index);
     sidebar
 }
@@ -447,8 +447,8 @@ fn code_cell(text: &str) -> String {
 
 fn kpi_page(root: &Path, layers: &[Layer], catalogue: &Catalogue) -> Result<String, String> {
     let mut body = page(
-        "KPI catalogue",
-        "KPI catalogue",
+        "KPIs",
+        "KPIs",
         "/kpis-catalogue",
         &format!(
             "{} measures across the building blocks of an organization.",
