@@ -87,6 +87,9 @@
   font-size: .82rem;
 }
 
+/* The result labels hold the answers a reader looks for: at the site's 14 px or more. */
+.metrics dt { font-size: .875rem; }
+
 .route dd, .metrics dd { margin: 0; }
 .route > div { min-width: 0; overflow-wrap: anywhere; }
 .route code { white-space: normal; }
@@ -108,7 +111,7 @@
 .results .metrics { margin-block: 1rem .6rem; }
 .metrics { font-variant-numeric: tabular-nums; }
 .metrics dd { font-size: 1.45rem; font-weight: 650; line-height: 1.2; }
-.metrics small { font-size: .8rem; font-weight: 400; }
+.metrics small { font-size: .875rem; font-weight: 400; }
 .trends {
   --trend-throughput: #3468a0;
   --trend-latency: #a85221;
@@ -137,6 +140,7 @@
   color: var(--ifm-color-emphasis-800);
   font-size: .75rem;
 }
+.trend figcaption span { font-size: .875rem; }
 .trend figcaption b { color: var(--ifm-font-color-base); font-variant-numeric: tabular-nums; }
 .chart {
   display: grid;
@@ -175,6 +179,10 @@
 .tableScroll table { width: 100%; display: table; margin: 0; font-variant-numeric: tabular-nums; }
 .tableScroll caption { text-align: left; font-size: .85rem; }
 .tableScroll :is(td, th) { text-align: right; padding: .3rem .5rem; font-size: .85rem; }
+/* The daily and the variant table at 14 px, their headers in the case they are written in: the site's table headers
+   (.markdown table th, 10.88 px upper case) would hold the variant names the experiment is read by. */
+.panel .tableScroll :is(td, th) { font-size: .875rem; }
+.panel .tableScroll th { text-transform: none; letter-spacing: normal; }
 
 .srOnly {
   position: absolute;

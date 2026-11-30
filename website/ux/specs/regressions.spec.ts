@@ -273,3 +273,43 @@ for (const vp of adapter.viewports.gating) {
     expect(button.uncovered, 'Run simulation uncovered at its centre').toBe(true);
   });
 }
+
+type TextLook = {what: string; text: string; px: number; upper: boolean};
+
+/** Computed size and case of the elements that hold the simulator's and the experiment's results. */
+async function resultText(page: Page, selector: string, what: string): Promise<TextLook[]> {
+  return page.locator(selector).evaluateAll((els, w) => els.filter(el => (el.textContent ?? '').trim() !== '').map(el => {
+    const cs = getComputedStyle(el);
+    return {what: w, text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40), px: parseFloat(cs.fontSize), upper: cs.textTransform === 'uppercase'};
+  }), what);
+}
+
+test('UXF-011: the results of the studio simulation and experiment are 14 px or more, variant names in their own case, in both themes', async ({page}) => {
+  for (const theme of adapter.themes) {
+    await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+    await open(page, '/orgspec/docs/organizations/studio');
+    const sim = page.getByRole('region', {name: 'Decision simulation'});
+    await sim.getByRole('button', {name: 'Run simulation'}).click();
+    await sim.getByRole('button', {name: 'Finish run'}).click();
+    await expect(sim.getByRole('status').filter({hasText: 'Run complete.'})).toBeVisible();
+    const exp = page.getByRole('region', {name: 'Design experiment'});
+    await exp.getByRole('button', {name: 'Run experiment'}).click();
+    await expect(exp.getByRole('status').filter({hasText: 'Experiment complete.'})).toBeVisible();
+
+    const looks = [
+      // Result labels and their values with their units: the tiles of the simulation ("Completed", "Pending", "Mean wait").
+      ...await resultText(page, 'section[aria-labelledby] dl[class*="metrics"] :is(dt, dd, dd *)', 'result tile'),
+      // The headline values of the trend tiles ("97 pending", "5 decisions/day", "Median 7.9 days").
+      ...await resultText(page, 'section[aria-labelledby] figure figcaption span', 'trend value'),
+      // The column and row headers and the cells of the daily table and of the variant table.
+      ...await resultText(page, 'section[aria-labelledby] table :is(th, td)', 'table'),
+    ];
+    expect(looks.some(l => l.what === 'result tile'), 'result tiles found').toBe(true);
+    expect(looks.some(l => l.what === 'trend value'), 'trend values found').toBe(true);
+    expect(looks.some(l => /\(baseline\)$/i.test(l.text)), 'the baseline variant found').toBe(true);
+    for (const l of looks) {
+      expect.soft(l.px, `${theme} ${l.what} "${l.text}" font size`).toBeGreaterThanOrEqual(14);
+      expect.soft(l.upper, `${theme} ${l.what} "${l.text}" in upper case`).toBe(false);
+    }
+  }
+});
