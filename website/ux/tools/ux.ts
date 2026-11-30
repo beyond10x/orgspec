@@ -7,7 +7,6 @@
 //   ux.ts gate                                 verify, then ratchet
 //   ux.ts round <n>                            write ux/rounds/R-nn/ from a run with UX_MODE=round
 
-import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from '@playwright/test';
@@ -15,6 +14,7 @@ import {checkFindings} from '../lib/findings.ts';
 import {entryKey, staleEntries, type Failure, type Known} from '../lib/known.ts';
 import {compare, update, type Baseline, type Measured} from '../lib/ratchet.ts';
 import {keepRaw, measuredFailures, measuredOnly as measuredOnlyRows, roundRatchet} from '../lib/round.ts';
+import {gitIn, referenceBaseline as referenceBaselineIn} from '../lib/reference.ts';
 
 const here = import.meta.dirname;
 const repoRoot = path.resolve(here, '..', '..', '..');
@@ -112,29 +112,8 @@ function verify(rs: Result[]): string[] {
   return problems;
 }
 
-function git(args: string[]): string | undefined {
-  try {
-    return execFileSync('git', args, {cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
-  } catch {
-    return undefined;
-  }
-}
-
-/** The baseline to compare with: the one at the merge base with origin/main, else the previous commit's. */
-function referenceBaseline(): {baseline?: Baseline; from: string} {
-  const rel = 'ux/baseline.json';
-  const base = git(['merge-base', 'HEAD', 'origin/main'])?.trim();
-  if (base) {
-    const text = git(['show', `${base}:${rel}`]);
-    if (text) return {baseline: JSON.parse(text) as Baseline, from: `merge base ${base.slice(0, 12)} with origin/main`};
-  }
-  const head = git(['show', `HEAD:${rel}`]);
-  const current = fs.existsSync(baselineFile) ? fs.readFileSync(baselineFile, 'utf8') : undefined;
-  if (head && head !== current) return {baseline: JSON.parse(head) as Baseline, from: 'HEAD (the baseline has uncommitted changes)'};
-  const prev = git(['show', `HEAD~1:${rel}`]);
-  if (prev) return {baseline: JSON.parse(prev) as Baseline, from: 'HEAD~1'};
-  return {from: 'none: no earlier baseline in git'};
-}
+const git = gitIn(repoRoot);
+const referenceBaseline = () => referenceBaselineIn(repoRoot);
 
 function ratchet(args: string[]): number {
   const m = measured(results());

@@ -92,8 +92,9 @@ violation, summed over gating viewports).
 
 Tolerances: counts 0 (every key above but these two), steps 5 % (`time_to_act_steps`), `layout_shift` 0.01. The
 ratchet fails on a value worse beyond its tolerance, an improvement not taken into the baseline, a missing value, a
-measured value without a baseline entry, and a baseline value made worse than the baseline at the merge base with
-`origin/main` (else the previous commit's) without a `decision`.
+measured value without a baseline entry, and a baseline value made worse than the reference baseline without a
+`decision`. The reference is the baseline at the merge base with `origin/main`; when the merge base has none, the one
+of the first commit of the branch that has one; else the previous commit's. The ratchet prints the commit it used.
 
 ## Recording
 
