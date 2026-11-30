@@ -1,6 +1,6 @@
 import {expect, test, type Page} from '@playwright/test';
-import {adapter, type Task} from '../lib/adapter';
-import {installShiftObserver, keyboardPass, readingLoad, ScreenOnlyUser} from '../lib/bot';
+import {adapter, taskTests, type Task} from '../lib/adapter';
+import {installShiftObserver, keyboardByTabOrder, keyboardPass, readingLoad, ScreenOnlyUser} from '../lib/bot';
 import {alwaysVisible, axe, blockExternal, overflow, reducedMotion, settle, truncation} from '../lib/checks';
 
 // Break-tests: each check of the layout contract and of the screen-only user is shown to fail on a page broken on
@@ -125,6 +125,42 @@ test('break keyboard: a control Tab cannot reach fails the keyboard pass', async
   const kb = await keyboardPass(page, kpiTask, pass.acted, adapter.site.start);
   expect(kb.completed).toBe(false);
   expect(kb.reason).toContain('Tab never reached link "KPIs"');
+});
+
+test('budget keyboard: the Tab loop finds its target again only after the page changed', async ({page}) => {
+  // Finding the target by role and name on every Tab cost about twice the Tab itself (ux/README.md § The screen-only
+  // user); the loop keeps the elements it found and finds them again only after a DOM mutation.
+  const pass = await new ScreenOnlyUser(page, 'budget').run(kpiTask, adapter.site.start);
+  const kb = await keyboardPass(page, kpiTask, pass.acted, adapter.site.start);
+  expect(kb.completed).toBe(true);
+  expect(kb.keys).toBeGreaterThan(2);
+  expect(kb.resolves, 'times the target of the one control was looked up').toBe(1);
+});
+
+test('break keyboard by tab order: a link Tab reaches in one theme only makes the second theme run its keyboard pass', async ({page}) => {
+  const light = await new ScreenOnlyUser(page, 'break').run(kpiTask, adapter.site.start);
+  const kb = await keyboardPass(page, kpiTask, light.acted, adapter.site.start);
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  const same = await new ScreenOnlyUser(page, 'break').run(kpiTask, adapter.site.start);
+  expect(keyboardByTabOrder(light, kb, same)?.keys).toBe(kb.keys);
+  // The brand link of the navbar is shown in light only: one Tab fewer in dark, so the light count does not hold there.
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.insertAdjacentHTML('beforeend',
+    '<style>[data-theme="dark"] .navbar__brand { display: none !important; }</style>')));
+  const dark = await new ScreenOnlyUser(page, 'break').run(kpiTask, adapter.site.start);
+  expect(dark.completed).toBe(true);
+  expect(keyboardByTabOrder(light, kb, dark)).toBeUndefined();
+});
+
+test('budget tasks: the gate replays a task once per viewport and theme, and its keyboard pass once per viewport', () => {
+  // Light and dark gave the same value of every key in every scenario of R-01 and R-02. The second theme's keyboard pass
+  // is replaced by its tab order compared with the first theme's at every moment (keyboardByTabOrder); a round runs both.
+  const gate = taskTests(adapter, 'gate');
+  expect(gate.length).toBe(adapter.tasks.length * adapter.viewports.gating.length);
+  for (const t of gate) {
+    expect(t.themes).toEqual(adapter.themes);
+    expect(t.keyboard).toEqual([adapter.themes[0]]);
+  }
+  for (const t of taskTests(adapter, 'round')) expect(t.keyboard).toEqual(adapter.themes);
 });
 
 test('break layout shift: content pushed down after load is counted', async ({page}) => {

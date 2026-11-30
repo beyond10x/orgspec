@@ -30,6 +30,19 @@ export type Adapter = {
 
 export const adapter: Adapter = JSON.parse(fs.readFileSync(path.join(uxDir, 'adapter.json'), 'utf8'));
 
+/**
+ * The tests of the screen-only spec: one per task and viewport, replaying the task in every theme on one page.
+ * `keyboard` names the themes whose keyboard pass always runs: in the gate the first theme only (in another theme it
+ * runs when its tab order or counts differ, bot.ts keyboardByTabOrder), in a round every theme.
+ */
+export type TaskTest = {task: Task; viewport: Viewport; gating: boolean; themes: Adapter['themes']; keyboard: Adapter['themes']};
+
+export function taskTests(a: Adapter, m: 'gate' | 'round'): TaskTest[] {
+  const viewports = [...a.viewports.gating.map(v => ({v, gating: true})), ...(m === 'round' ? a.viewports.measured.map(v => ({v, gating: false})) : [])];
+  const keyboard = m === 'round' ? a.themes : a.themes.slice(0, 1);
+  return a.tasks.flatMap(task => viewports.map(({v, gating}) => ({task, viewport: v, gating, themes: a.themes, keyboard})));
+}
+
 export function sitePages(): string[] {
   const file = path.join(repoRoot, adapter.site.sitemap);
   const xml = fs.readFileSync(file, 'utf8');

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type {Locator, Page} from '@playwright/test';
+import type {ElementHandle, Locator, Page} from '@playwright/test';
 import {adapter, nameOption, type Named, type RouteStep, type Task} from './adapter';
 import {alwaysVisible, quiet, scrollStill, settle} from './checks';
 
@@ -27,6 +27,8 @@ export type Pass = {
   moments: Moment[];
   events: Event[];
   visibility: string[];
+  /** The tab order of the page at each moment (tabOrder), for keyboardByTabOrder. */
+  tabOrders: string[];
 };
 
 const SHIFT_INIT = `(() => {
@@ -172,7 +174,7 @@ const MAX_SCROLLS = 60;
 
 export class ScreenOnlyUser {
   readonly pass: Pass = {completed: false, reason: '', actions: 0, looks: 0, steers: 0, glances: [], timeToAct: [], reading: [],
-    shift: 0, acted: [], moments: [], events: [], visibility: []};
+    shift: 0, acted: [], moments: [], events: [], visibility: [], tabOrders: []};
   private t0 = Date.now();
   private lastShift = 0;
 
@@ -200,6 +202,7 @@ export class ScreenOnlyUser {
       m.shot = path.join(this.shotsDir, `${String(n).padStart(2, '0')}.jpg`);
       await this.page.screenshot({path: m.shot, type: 'jpeg', quality: 80});
     }
+    this.pass.tabOrders.push(await tabOrder(this.page));
     this.pass.moments.push(m);
     this.log('moment', {n, label, reading});
   }
@@ -355,23 +358,90 @@ export class ScreenOnlyUser {
   }
 }
 
-/** Keyboard-only second pass: the same controls the screen-only pass acted on, reached with Tab and pressed with Enter. */
-export async function keyboardPass(page: Page, task: Task, acted: Pass['acted'], start: string): Promise<{completed: boolean; keys: number; reason: string}> {
+
+/**
+ * The page's tab order: every element Tab can focus, in the order Tab visits it (a positive tabindex first, then the
+ * document order), each by tag, id, href and tabindex. Colour-independent: no label or text, so a theme toggle that
+ * names the current theme does not count.
+ */
+export async function tabOrder(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const sel = 'a[href], area[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable]:not([contenteditable="false"])';
+    const out: Array<{ti: number; i: number; d: string}> = [];
+    for (const [i, el] of Array.from(document.querySelectorAll<HTMLElement>(sel)).entries()) {
+      if (el.tabIndex < 0 || (el as HTMLButtonElement).disabled || el.closest('[inert]')) continue;
+      if (!el.checkVisibility({visibilityProperty: true})) continue;
+      const closed = el.closest('details:not([open])');
+      if (closed && !(el.tagName === 'SUMMARY' && el.parentElement === closed)) continue;
+      out.push({ti: el.tabIndex, i, d: `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.getAttribute('href') ? ' ' + el.getAttribute('href') : ''}${el.tabIndex ? ' ' + el.tabIndex : ''}`});
+    }
+    out.sort((a, b) => (a.ti > 0 ? a.ti : Infinity) - (b.ti > 0 ? b.ti : Infinity) || a.i - b.i);
+    return out.map(o => o.d).join('\n');
+  });
+}
+
+export type KeyboardResult = {completed: boolean; keys: number; reason: string; measured: string; resolves?: number};
+
+/**
+ * The keyboard pass of a second theme without running it: the first theme's, when the two screen-only passes counted
+ * the same (actions, looks, steers, steps, glances, moments) and the page had the same tab order at every moment. Tab
+ * order, focus and the scroll of PageDown do not depend on colour; anything else that differs runs the pass (undefined).
+ */
+export function keyboardByTabOrder(first: Pass, firstKb: KeyboardResult, other: Pass): KeyboardResult | undefined {
+  const counts = (p: Pass) => JSON.stringify([p.completed, p.actions, p.looks, p.steers, p.timeToAct, p.glances, p.moments.length,
+    p.acted.map(a => `${a.role} ${a.name ?? a.pattern}`)]);
+  if (counts(first) !== counts(other)) return undefined;
+  if (first.tabOrders.length !== other.tabOrders.length || first.tabOrders.some((o, i) => o !== other.tabOrders[i])) return undefined;
+  return {...firstKb, measured: 'tab order and counts equal to the first theme'};
+}
+
+// Set when the DOM of the document changed; the keyboard pass looks its target up again only then.
+const MUTATION_INIT = `(() => {
+  window.__uxMutated = true;
+  new MutationObserver(() => { window.__uxMutated = true; }).observe(document, {subtree: true, childList: true, attributes: true, characterData: true});
+})();`;
+
+/**
+ * Keyboard-only second pass: the same controls the screen-only pass acted on, reached with Tab and pressed with Enter.
+ * After each Tab it asks whether the focused element is one of the control's elements. It keeps those elements and
+ * looks them up by role and name again only after the DOM changed (`resolves` counts the look-ups): the look-up on
+ * every Tab cost about twice the Tab itself.
+ */
+export async function keyboardPass(page: Page, task: Task, acted: Pass['acted'], start: string): Promise<KeyboardResult> {
+  await page.addInitScript(MUTATION_INIT);
   await page.goto(start);
   await settle(page);
   await quiet(page);
   let keys = 0;
+  let resolves = 0;
   const MAX_TABS = 400;
+  const result = (completed: boolean, reason: string): KeyboardResult => ({completed, keys, reason, measured: 'pass', resolves});
   for (const control of acted) {
     const loc = locate(page, control);
+    let handles: ElementHandle[] = [];
+    const lookUp = async () => {
+      await Promise.all(handles.map(h => h.dispose()));
+      // Cleared before the look-up: a change during it marks the page again.
+      await page.evaluate(() => { (window as unknown as {__uxMutated: boolean}).__uxMutated = false; });
+      handles = await loc.elementHandles();
+      resolves += 1;
+    };
+    await lookUp();
     let reached = false;
     for (let tabs = 0; tabs < MAX_TABS; tabs++) {
       await page.keyboard.press('Tab');
       keys += 1;
-      reached = await loc.evaluateAll(els => (els as Element[]).includes(document.activeElement as Element));
+      const now = await page.evaluate(els => ({hit: els.includes(document.activeElement as Element),
+        mutated: (window as unknown as {__uxMutated?: boolean}).__uxMutated !== false}), handles);
+      reached = now.hit;
+      if (now.mutated) {
+        await lookUp();
+        reached = await page.evaluate(els => els.includes(document.activeElement as Element), handles);
+      }
       if (reached) break;
     }
-    if (!reached) return {completed: false, keys, reason: `Tab never reached ${control.role} "${control.name ?? control.pattern}"`};
+    await Promise.all(handles.map(h => h.dispose()));
+    if (!reached) return result(false, `Tab never reached ${control.role} "${control.name ?? control.pattern}"`);
     const before = page.url();
     await page.keyboard.press('Enter');
     keys += 1;
@@ -382,21 +452,21 @@ export async function keyboardPass(page: Page, task: Task, acted: Pass['acted'],
       const w = locate(page, step.await);
       const target = step.await.text !== undefined ? w.filter({hasText: step.await.text}) : w;
       const ok = await target.first().waitFor({state: 'visible', timeout: 30_000}).then(() => true, () => false);
-      if (!ok) return {completed: false, keys, reason: `Enter on "${control.name}" did not show its result`};
+      if (!ok) return result(false, `Enter on "${control.name}" did not show its result`);
     }
     await settle(page);
     await quiet(page);
   }
   const at = new URL(page.url()).pathname.replace(/\/$/, '');
-  if (at !== task.truth.path.replace(/\/$/, '')) return {completed: false, keys, reason: `ended on ${at}`};
+  if (at !== task.truth.path.replace(/\/$/, '')) return result(false, `ended on ${at}`);
   const truth = locate(page, task.truth);
   for (let presses = 0; presses <= 40; presses++) {
     const geos = await geometry(truth, adapter.regions.primary);
-    if (geos.some(g => g.inView && g.uncovered)) return {completed: true, keys, reason: ''};
+    if (geos.some(g => g.inView && g.uncovered)) return result(true, '');
     const above = await truth.first().evaluate(el => el.getBoundingClientRect().top < 0);
     await page.keyboard.press(above ? 'PageUp' : 'PageDown');
     keys += 1;
     await scrollStill(page);
   }
-  return {completed: false, keys, reason: 'truth never came into view'};
+  return result(false, 'truth never came into view');
 }

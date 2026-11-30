@@ -69,7 +69,15 @@ controls of that role and accessible name:
 
 It clicks the control's centre with the mouse, waits for the route change, the step's `await` result, and a quiet
 DOM (100 ms without mutation). At the end it looks for the truth the same way. The keyboard pass replays the
-controls the screen-only pass used, in a fresh page, with Tab (at most 400 per control) and Enter.
+controls the screen-only pass used, in a fresh page, with Tab (at most 400 per control) and Enter. After each Tab it
+asks whether the focused element is one of the control's elements, which it looks up by role and name again only
+after the DOM changed.
+
+One test runs a task at one viewport in both themes, one screen-only replay per theme on one page. In the gate the
+keyboard pass runs in the light theme; in dark it runs only when the two screen-only passes counted differently or
+the page's tab order (every element Tab can focus, by tag, id, href and tabindex, at every moment) differed, else the
+dark scenario takes the light pass's result (`measured` in the session's `keyboard` line). A round runs the keyboard
+pass in both themes. Light and dark gave the same value of every key in every scenario of R-01 and R-02.
 
 ## Metrics
 
