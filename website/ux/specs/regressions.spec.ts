@@ -203,3 +203,25 @@ test('UXF-006: the simulation controls are 14 px or more, take the theme colours
   const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect.soft(scroll, 'horizontal document scroll at 390x844 after the run').toBeLessThanOrEqual(1);
 });
+
+for (const vp of adapter.viewports.gating) {
+  test(`UXF-007: the inputs of one row of each studio form start at one height at ${vp.name}`, async ({page}) => {
+    await page.setViewportSize({width: vp.width, height: vp.height});
+    await open(page, '/orgspec/docs/organizations/studio');
+    for (const form of ['Decision simulation', 'Design experiment']) {
+      const inputs = await page.getByRole('region', {name: form, exact: true}).locator('input[type="number"]').evaluateAll(els => els.map(el => {
+        const field = el.closest('label')!;
+        return {label: (field.textContent ?? '').trim(), row: Math.round(field.getBoundingClientRect().bottom), top: el.getBoundingClientRect().top};
+      }));
+      expect(inputs.length, `number inputs of ${form}`).toBeGreaterThanOrEqual(4);
+      // A row of the grid: the fields that end at one height.
+      const rows = new Map<number, typeof inputs>();
+      for (const i of inputs) rows.set(i.row, [...(rows.get(i.row) ?? []), i]);
+      expect([...rows.values()].some(r => r.length >= 2), `${form}: a row of at least two inputs`).toBe(true);
+      for (const row of rows.values()) {
+        const tops = row.map(i => i.top);
+        expect.soft(Math.max(...tops) - Math.min(...tops), `${form}: top edges of ${row.map(i => `"${i.label}" ${Math.round(i.top)}`).join(', ')}`).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+}

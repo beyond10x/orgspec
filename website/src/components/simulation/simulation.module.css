@@ -45,6 +45,11 @@
   font-weight: 600;
 }
 
+/* A row of inputs keeps one line: a label that wraps grows upward, its input stays level with the others. */
+.inputs > .field {
+  justify-content: flex-end;
+}
+
 .field input, .select {
   box-sizing: border-box;
   width: 100%;
