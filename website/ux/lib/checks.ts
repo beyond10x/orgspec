@@ -250,10 +250,14 @@ export async function mediaSignature(page: Page): Promise<string> {
 
 export type AxeOutcome ={serious: number; critical: number; rules: string[]; ms: number};
 
-/** Gate 5: axe-core violations of impact serious or critical, counted by node, with the rule ids. */
+/**
+ * Gate 5: axe-core violations of impact serious or critical, counted by node, with the rule ids. One axe.run in the
+ * page (legacy mode): the default runs axe.runPartial per frame and axe.finishRun in a blank page opened per pass, which
+ * cost about three quarters of each pass; the site has no frames, and axe.run still checks same-origin ones.
+ */
 export async function axe(page: Page): Promise<AxeOutcome> {
   const t = Date.now();
-  const result = await new AxeBuilder({page}).withTags(adapter.axe_tags).options({resultTypes: ['violations']}).analyze();
+  const result = await new AxeBuilder({page}).withTags(adapter.axe_tags).options({resultTypes: ['violations']}).setLegacyMode().analyze();
   const bad = result.violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
   return {
     serious: bad.filter(v => v.impact === 'serious').reduce((n, v) => n + v.nodes.length, 0),

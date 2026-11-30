@@ -42,7 +42,7 @@ an entry that matches no failure fails the run (its fix landed: remove the entry
 | `always-visible` | navbar, theme toggle, and the docs sidebar (from 997 px, on `/orgspec/docs` pages) fully inside the viewport, not clipped by an ancestor, not covered at the centre; at the top of the page and scrolled to the middle, and at every moment of every task | pages and tasks |
 | `truncation` | no text cut by an ellipsis, a line clamp or a nowrap clip without its full value in a `title` or `aria-label` | pages |
 | `reduced-motion` | with `prefers-reduced-motion: reduce`: no smooth scrolling, no running animation or transition | pages |
-| `axe` | axe-core 4.14.1 (through `@axe-core/playwright` 4.14.1), tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`: 0 serious or critical; once per theme and responsive layout (viewports whose style sheets match the same `@media` rules share the result) | pages |
+| `axe` | axe-core 4.14.1 (through `@axe-core/playwright` 4.14.1), tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`: 0 serious or critical; once per theme and responsive layout (viewports whose style sheets match the same `@media` rules share the result); one `axe.run` in the page (legacy mode: no blank page per pass for `axe.finishRun`) | pages |
 | `screen-only` | the screen-only user completes the task: the target page shown with the truth element in view and uncovered | tasks × gating viewport × theme |
 | `keyboard` | the same controls reached with Tab and pressed with Enter complete the task; PageDown/PageUp bring the truth into view | tasks |
 

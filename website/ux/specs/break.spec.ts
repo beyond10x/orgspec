@@ -65,6 +65,16 @@ test('break axe: text without contrast is a serious violation', async ({page}) =
   expect(after.serious).toBeGreaterThan(before.serious);
 });
 
+test('budget axe: a pass runs in the page itself and opens no other page', async ({page, context}) => {
+  // @axe-core/playwright by default runs axe.runPartial in each frame and axe.finishRun in a blank page it opens per
+  // pass; on this site (no frames) that page took about three quarters of each pass's time (ux/README.md § Gates).
+  await open(page);
+  let opened = 0;
+  context.on('page', () => { opened += 1; });
+  await axe(page);
+  expect(opened, 'pages opened by one axe pass').toBe(0);
+});
+
 test('break truncation: an ellipsis without the full value', async ({page}) => {
   await open(page);
   expect(await truncation(page)).toEqual([]);
