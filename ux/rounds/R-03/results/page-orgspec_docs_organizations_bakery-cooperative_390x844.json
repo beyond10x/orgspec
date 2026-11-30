@@ -1,0 +1,55 @@
+{
+ "kind": "page",
+ "id": "/orgspec/docs/organizations/bakery-cooperative@390x844",
+ "gating": false,
+ "failures": [
+  {
+   "page": "/orgspec/docs/organizations/bakery-cooperative",
+   "viewport": "390x844",
+   "theme": "light",
+   "gate": "always-visible",
+   "detail": "theme-toggle@top: missing"
+  },
+  {
+   "page": "/orgspec/docs/organizations/bakery-cooperative",
+   "viewport": "390x844",
+   "theme": "light",
+   "gate": "always-visible",
+   "detail": "theme-toggle@mid: missing"
+  },
+  {
+   "page": "/orgspec/docs/organizations/bakery-cooperative",
+   "viewport": "390x844",
+   "theme": "dark",
+   "gate": "always-visible",
+   "detail": "theme-toggle@top: missing"
+  },
+  {
+   "page": "/orgspec/docs/organizations/bakery-cooperative",
+   "viewport": "390x844",
+   "theme": "dark",
+   "gate": "always-visible",
+   "detail": "theme-toggle@mid: missing"
+  }
+ ],
+ "metrics": {
+  "overflow.count": 0,
+  "always_visible.count": 4,
+  "truncation.count": 0,
+  "reduced_motion.count": 0,
+  "axe.serious_critical.light": 0,
+  "axe.serious_critical.dark": 0,
+  "external_requests": 0
+ },
+ "info": {
+  "page": "/orgspec/docs/organizations/bakery-cooperative",
+  "axe_ms": [
+   644,
+   503
+  ],
+  "axe_reused": 0,
+  "blocked": []
+ },
+ "known": [],
+ "unknown": []
+}

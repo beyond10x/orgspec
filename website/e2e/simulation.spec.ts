@@ -92,7 +92,7 @@ test('KPIs accumulate by simulated day and preserve gaps before the first forum 
   const table = panel.getByRole('table', {name: 'Requests per day'});
   const rows = table.locator('tbody tr');
   await expect(rows).toHaveCount(30);
-  const latencyColumn = await table.getByRole('columnheader', {name: 'Decision latency (s)'})
+  const latencyColumn = await table.getByRole('columnheader', {name: /^Decision latency \(/})
     .evaluate(cell => (cell as HTMLTableCellElement).cellIndex);
   await expect(rows.nth(6).locator('td').nth(latencyColumn - 1)).toHaveText('—');
   await expect(rows.nth(7).locator('td').nth(latencyColumn - 1)).toContainText(/\d/);

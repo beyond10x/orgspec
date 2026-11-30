@@ -103,7 +103,7 @@ figure.comparison {
   margin: 0;
   font-size: .82rem;
 }
-.legend strong { grid-column: 2; }
+.legend strong { grid-column: 2; min-height: 1lh; }
 p.outcome { margin-block: .8rem .4rem; }
 .resultsTable caption { font-weight: 700; }
 .resultsTable :is(th, td):first-child { text-align: start; }

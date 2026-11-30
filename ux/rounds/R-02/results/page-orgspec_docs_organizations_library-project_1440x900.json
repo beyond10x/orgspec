@@ -1,0 +1,26 @@
+{
+ "kind": "page",
+ "id": "/orgspec/docs/organizations/library-project@1440x900",
+ "gating": false,
+ "failures": [],
+ "metrics": {
+  "overflow.count": 0,
+  "always_visible.count": 0,
+  "truncation.count": 0,
+  "reduced_motion.count": 0,
+  "axe.serious_critical.light": 0,
+  "axe.serious_critical.dark": 0,
+  "external_requests": 0
+ },
+ "info": {
+  "page": "/orgspec/docs/organizations/library-project",
+  "axe_ms": [
+   1589,
+   1567
+  ],
+  "axe_reused": 0,
+  "blocked": []
+ },
+ "known": [],
+ "unknown": []
+}

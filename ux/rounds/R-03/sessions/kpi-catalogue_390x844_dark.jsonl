@@ -1,0 +1,13 @@
+{"type":"header","scenario":"kpi-catalogue@390x844/dark","task":"kpi-catalogue","goal":"Find the KPI catalogue.","anchor":false,"viewport":"390x844","theme":"dark","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":477,"type":"start","path":"/orgspec/"}
+{"t":1310,"type":"moment","n":0,"label":"start","reading":68}
+{"t":1348,"type":"scroll","target":"KPIs"}
+{"t":1401,"type":"scroll","target":"KPIs"}
+{"t":1447,"type":"scroll","target":"KPIs"}
+{"t":1495,"type":"look","target":"KPIs","glance":3,"scrolls":3}
+{"t":1530,"type":"act","control":"KPIs","role":"link"}
+{"t":2713,"type":"moment","n":1,"label":"after KPIs","reading":85}
+{"t":2720,"type":"look","target":"KPIs","glance":1}
+{"t":2721,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":12,"reason":"","measured":"pass"}
+{"type":"metrics","screen_only.actions":1,"screen_only.looks":5,"screen_only.steers":0,"screen_only.time_to_act_steps.max":4,"glance_cost.median":2,"glance_cost.p95":3,"layout_shift.per_minute":0,"reading_load.max":85,"reading_load.median":76.5,"keyboard.actions":12}

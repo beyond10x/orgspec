@@ -24,13 +24,12 @@ pub fn generate(root: &Path) -> Result<Files, String> {
     let blocks = block_pages(&mut files, &layers, &catalogue);
     let type_ids = type_pages(&mut files, &types)?;
     let decision_routes = crate::decision_routes::by_document(&organizations)?;
-    let examples = organization_pages(
-        &mut files,
-        &organizations,
-        &types,
-        &refused,
-        decision_routes.values().any(|routes| !routes.is_empty()),
-    )?;
+    let simulated = decision_routes
+        .iter()
+        .filter(|(_, routes)| !routes.is_empty())
+        .map(|(id, _)| id.clone())
+        .collect::<BTreeSet<_>>();
+    let examples = organization_pages(&mut files, &organizations, &types, &refused, &simulated)?;
     files.insert(
         "docs/kpis-catalogue.md".into(),
         kpi_page(root, &layers, &catalogue)?,
@@ -50,6 +49,17 @@ pub fn generate(root: &Path) -> Result<Files, String> {
 }
 
 fn page(title: &str, label: &str, slug: &str, lede: &str, source: &str) -> String {
+    page_with_toc(title, label, slug, lede, source, true)
+}
+
+fn page_with_toc(
+    title: &str,
+    label: &str,
+    slug: &str,
+    lede: &str,
+    source: &str,
+    toc: bool,
+) -> String {
     let source_url = if source.ends_with('/') {
         format!("{SOURCE}/tree/main/{}", source.trim_end_matches('/'))
     } else {
@@ -66,6 +76,9 @@ fn page(title: &str, label: &str, slug: &str, lede: &str, source: &str) -> Strin
         ("source_url", &source_url),
     ] {
         writeln!(body, "{key}: {}", json!(value)).unwrap();
+    }
+    if !toc {
+        writeln!(body, "hide_table_of_contents: true").unwrap();
     }
     writeln!(body, "mdx:\n  format: md\n---\n\n{STAMP}{source}. -->\n").unwrap();
     body
@@ -107,7 +120,8 @@ fn markdown_list<'a>(
 
 fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Vec<Value> {
     let count: usize = layers.iter().map(|layer| layer.domains.len()).sum();
-    let mut index = page(
+    // The domain index at the top names every layer and domain, so the page has no table of contents beside it.
+    let mut index = page_with_toc(
         "Building blocks",
         "Building blocks",
         "/blocks",
@@ -116,8 +130,9 @@ fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Ve
             layers.len()
         ),
         "blocks/",
+        false,
     );
-    writeln!(index, "[Understand the design](../../design/building-blocks.md) · [KPI catalogue](../kpis-catalogue.md)\n").unwrap();
+    domains_by_layer(&mut index, layers);
     let mut sidebar = Vec::new();
     let measured = catalogue
         .kpis
@@ -169,8 +184,27 @@ fn block_pages(files: &mut Files, layers: &[Layer], catalogue: &Catalogue) -> Ve
         }));
     }
 
+    writeln!(index, "## See also\n\n[Understand the design](../../design/building-blocks.md) · [KPIs](../kpis-catalogue.md)\n").unwrap();
     files.insert("docs/blocks/index.md".into(), index);
     sidebar
+}
+
+/// One line per layer that names every domain of it, at the top of the index above the sections with the summaries,
+/// so a reader finds a domain without knowing its layer and without scrolling. The class sets the list compact
+/// (website/src/css/site.css); the Markdown inside the block is still Markdown.
+fn domains_by_layer(index: &mut String, layers: &[Layer]) {
+    writeln!(index, "<div class=\"orgspec-domain-index\">\n").unwrap();
+    for layer in layers {
+        let dir = &layer.directory;
+        let domains = layer
+            .domains
+            .iter()
+            .map(|domain| format!("[{}]({dir}/{}.md)", domain.data.domain, domain.slug))
+            .collect::<Vec<_>>()
+            .join(", ");
+        writeln!(index, "- **{}**: {domains}", layer.name).unwrap();
+    }
+    writeln!(index, "\n</div>\n").unwrap();
 }
 
 fn block_page(layer: &str, domain: &Source<Domain>, measured: bool) -> String {
@@ -307,13 +341,13 @@ fn organization_pages(
     examples: &[Source<Organization>],
     types: &BTreeMap<String, Source<Type>>,
     refused: &[Source<serde_yaml_ng::Value>],
-    has_decision_routes: bool,
+    simulated: &BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
     let mut index = page(
-        "Invented designs",
-        "Invented designs",
+        "Example designs",
+        "Example designs",
         "/organizations",
-        "Example organization designs and fixtures used to exercise the checker.",
+        "Invented organization designs and fixtures used to exercise the checker.",
         "organizations/",
     );
     writeln!(
@@ -321,7 +355,7 @@ fn organization_pages(
         "[Check a design with the release binary](../getting-started.md#check-a-design).\n"
     )
     .unwrap();
-    if has_decision_routes {
+    if !simulated.is_empty() {
         writeln!(
             index,
             "Open an example to simulate its decision queue, or [run the studio experiment](studio.md#design-experiment) to compare meeting intervals under the same load.\n"
@@ -381,13 +415,20 @@ fn organization_pages(
             )
             .unwrap();
         }
+        let id = format!("docs/organizations/{slug}");
+        // An example with a decision route opens at its simulator, the section this index offers it for; the name and
+        // the summary the page card repeats are on this line already.
+        let section = if simulated.contains(&id) {
+            "#decision-simulation"
+        } else {
+            ""
+        };
         writeln!(
             index,
-            "- [{name}]({slug}.md) — {}",
+            "- [{name}]({slug}.md{section}) — {}",
             first_sentence(&value.summary)
         )
         .unwrap();
-        let id = format!("docs/organizations/{slug}");
         files.insert(format!("{id}.md"), body);
         sidebar.push(id);
     }
@@ -412,8 +453,8 @@ fn code_cell(text: &str) -> String {
 
 fn kpi_page(root: &Path, layers: &[Layer], catalogue: &Catalogue) -> Result<String, String> {
     let mut body = page(
-        "KPI catalogue",
-        "KPI catalogue",
+        "KPIs",
+        "KPIs",
         "/kpis-catalogue",
         &format!(
             "{} measures across the building blocks of an organization.",

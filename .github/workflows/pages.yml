@@ -75,6 +75,11 @@ jobs:
       - name: Run the examples in a browser
         if: steps.changes.outputs.class != 'planning'
         run: timeout 120s npm --prefix website run test:simulations
+      - name: Run the UX gates and the ratchet
+        if: steps.changes.outputs.class != 'planning'
+        env:
+          UX_WORKERS: "4"
+        run: timeout 150s sh scripts/ux.sh check
       - name: Refuse a site that holds a machine path
         if: steps.changes.outputs.class != 'planning'
         run: |

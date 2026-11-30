@@ -1,0 +1,13 @@
+{"type":"header","scenario":"install-linux-musl@1024x768/light","task":"install-linux-musl","goal":"Find the install command for Linux x86_64 musl.","anchor":true,"viewport":"1024x768","theme":"light","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":321,"type":"start","path":"/orgspec/"}
+{"t":1125,"type":"moment","n":0,"label":"start","reading":92}
+{"t":1132,"type":"look","target":"Getting started","glance":2}
+{"t":1165,"type":"act","control":"Getting started","role":"link"}
+{"t":2254,"type":"moment","n":1,"label":"after Getting started","reading":171}
+{"t":2265,"type":"look","target":"Linux","glance":2}
+{"t":2288,"type":"act","control":"Linux","role":"link"}
+{"t":3204,"type":"moment","n":2,"label":"after Linux","reading":226}
+{"t":3215,"type":"look","target":"target=x86_64-unknown-linux-musl","glance":1}
+{"t":3216,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":84,"reason":""}
+{"type":"metrics","screen_only.actions":2,"screen_only.looks":3,"screen_only.steers":0,"screen_only.time_to_act_steps.max":1,"glance_cost.median":2,"glance_cost.p95":2,"layout_shift.per_minute":0,"reading_load.max":226,"reading_load.median":171,"keyboard.actions":84}

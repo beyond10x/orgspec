@@ -1,0 +1,4 @@
+{
+  "about": "Gate failures the site shows today, each with its finding. A failure that matches an entry passes its gate; an entry that matches no failure fails the run (the fix landed: remove the entry and close the finding). Fields left out match anything.",
+  "entries": []
+}

@@ -1,0 +1,26 @@
+{
+ "kind": "page",
+ "id": "/orgspec/docs/blocks/3-people/competence@1024x768",
+ "gating": false,
+ "failures": [],
+ "metrics": {
+  "overflow.count": 0,
+  "always_visible.count": 0,
+  "truncation.count": 0,
+  "reduced_motion.count": 0,
+  "axe.serious_critical.light": 0,
+  "axe.serious_critical.dark": 0,
+  "external_requests": 0
+ },
+ "info": {
+  "page": "/orgspec/docs/blocks/3-people/competence",
+  "axe_ms": [
+   452,
+   302
+  ],
+  "axe_reused": 0,
+  "blocked": []
+ },
+ "known": [],
+ "unknown": []
+}

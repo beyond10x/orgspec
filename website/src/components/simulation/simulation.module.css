@@ -45,6 +45,11 @@
   font-weight: 600;
 }
 
+/* A row of inputs keeps one line: a label that wraps grows upward, its input stays level with the others. */
+.inputs > .field {
+  justify-content: flex-end;
+}
+
 .field input, .select {
   box-sizing: border-box;
   width: 100%;
@@ -82,6 +87,9 @@
   font-size: .82rem;
 }
 
+/* The result labels hold the answers a reader looks for: at the site's 14 px or more. */
+.metrics dt { font-size: .875rem; }
+
 .route dd, .metrics dd { margin: 0; }
 .route > div { min-width: 0; overflow-wrap: anywhere; }
 .route code { white-space: normal; }
@@ -103,7 +111,7 @@
 .results .metrics { margin-block: 1rem .6rem; }
 .metrics { font-variant-numeric: tabular-nums; }
 .metrics dd { font-size: 1.45rem; font-weight: 650; line-height: 1.2; }
-.metrics small { font-size: .8rem; font-weight: 400; }
+.metrics small { font-size: .875rem; font-weight: 400; }
 .trends {
   --trend-throughput: #3468a0;
   --trend-latency: #a85221;
@@ -132,6 +140,7 @@
   color: var(--ifm-color-emphasis-800);
   font-size: .75rem;
 }
+.trend figcaption span { font-size: .875rem; }
 .trend figcaption b { color: var(--ifm-font-color-base); font-variant-numeric: tabular-nums; }
 .chart {
   display: grid;
@@ -170,6 +179,10 @@
 .tableScroll table { width: 100%; display: table; margin: 0; font-variant-numeric: tabular-nums; }
 .tableScroll caption { text-align: left; font-size: .85rem; }
 .tableScroll :is(td, th) { text-align: right; padding: .3rem .5rem; font-size: .85rem; }
+/* The daily and the variant table at 14 px, their headers in the case they are written in: the site's table headers
+   (.markdown table th, 10.88 px upper case) would hold the variant names the experiment is read by. */
+.panel .tableScroll :is(td, th) { font-size: .875rem; }
+.panel .tableScroll th { text-transform: none; letter-spacing: normal; }
 
 .srOnly {
   position: absolute;
@@ -178,4 +191,41 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The playback controls, in a row that wraps on a narrow screen: the theme's text and border colours in both themes, the site's 14 px button text, and a
+   disabled state told by a dashed border and a crossed circle as well as by shade. The cue keeps its space while
+   hidden, so a control does not change width when it is enabled or disabled. */
+.playbackGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.playback {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding-inline: .9rem;
+  font-size: .875rem;
+  color: var(--ifm-font-color-base);
+  background-color: transparent;
+  border: 1px solid var(--ifm-color-emphasis-500);
+}
+
+.playback:hover:not(:disabled) {
+  background-color: var(--ifm-color-emphasis-200);
+}
+
+.playback:disabled {
+  border-style: dashed;
+}
+
+.disabledCue {
+  flex: none;
+  visibility: hidden;
+}
+
+.playback:disabled .disabledCue {
+  visibility: visible;
 }

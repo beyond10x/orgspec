@@ -1,0 +1,2334 @@
+{
+ "about": "Ratchet of the documentation site UX loop (ux/README.md). Lower is better for every key. Written by `ux ratchet --update`.",
+ "scenarios": {
+  "agent-rule-irreversible@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 53,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 188,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 162.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "agent-rule-irreversible@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 53,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 188,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 162.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "agent-rule-irreversible@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 53,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 196,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 166.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "agent-rule-irreversible@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 53,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 196,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 166.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "broken-design@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 145,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 213,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 145,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "broken-design@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 145,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 213,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 145,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "broken-design@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 145,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 247,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 168,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "broken-design@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 145,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 247,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 168,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "delegation-block@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 137,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 215,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 182.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "delegation-block@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 137,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 215,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 182.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "delegation-block@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 137,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 233,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 189.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "delegation-block@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 137,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 233,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 189.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "install-linux-musl@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 84,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 222,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 170,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "install-linux-musl@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 84,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 222,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 170,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "install-linux-musl@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 84,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 227,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 175,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "install-linux-musl@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 84,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 227,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 175,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "kpi-catalogue@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1.5,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 8,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 179,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 128.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "kpi-catalogue@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1.5,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 8,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 179,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 128.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "kpi-catalogue@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1.5,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 8,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 224,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 151,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "kpi-catalogue@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1.5,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 8,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 224,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 151,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "page:/orgspec/": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/0-foundation": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/0-foundation/shared": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/1-party": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/1-party/organization": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/1-party/party": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/10-control": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/10-control/obligation": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/10-control/responsibility": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/10-control/risk": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/11-composition": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/11-composition/change": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/11-composition/design": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/11-composition/type": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/12-evaluation": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/12-evaluation/experiment": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/12-evaluation/kpi": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/2-structure": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/2-structure/position": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/2-structure/role": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/2-structure/unit": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/3-people": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/3-people/assignment": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/3-people/competence": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/3-people/membership": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/4-authority": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/4-authority/decision": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/4-authority/delegation": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/4-authority/grant": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/4-authority/policy": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/5-value": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/5-value/offering": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/5-value/relationship": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/6-direction": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/6-direction/goal": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/6-direction/initiative": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/7-resources": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/7-resources/asset": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/7-resources/budget": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/7-resources/capacity": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/8-work": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/8-work/agreement": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/8-work/process": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/8-work/work": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/9-coordination": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/9-coordination/channel": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/9-coordination/escalation": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/blocks/9-coordination/forum": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/design/building-blocks": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/design/organization-types": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/getting-started": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/kpis-catalogue": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/agent-shop": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/bakery-cooperative": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/clinic": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/design-agency": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/library-project": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/notes-company": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/studio": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/organizations/town-office": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types/agent-operated": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types/cooperative": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types/open-source-project": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types/product-company": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types/professional-services": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "page:/orgspec/docs/types/regulated": {
+   "axe.serious_critical.dark": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "axe.serious_critical.light": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "overflow.count": {
+    "value": 0,
+    "tolerance": 0
+   }
+  },
+  "render-design@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 89,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 302,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 170,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "render-design@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 89,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 302,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 170,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "render-design@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 89,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 321,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 175,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "render-design@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 89,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 321,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 175,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 2,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 1,
+    "tolerance": "5%"
+   }
+  },
+  "studio-experiment-wait@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 76,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 213,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 139,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 5,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-experiment-wait@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 76,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 213,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 139,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 5,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-experiment-wait@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 76,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 247,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 161,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 5,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-experiment-wait@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 76,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 247,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 161,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 5,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-simulation@1280x720/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 131,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 243,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 189.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 7,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-simulation@1280x720/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 131,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 243,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 189.5,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 7,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-simulation@1366x768/dark": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 131,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 247,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 165,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 6,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  },
+  "studio-simulation@1366x768/light": {
+   "glance_cost.median": {
+    "value": 1,
+    "tolerance": 0
+   },
+   "glance_cost.p95": {
+    "value": 3,
+    "tolerance": 0
+   },
+   "keyboard.actions": {
+    "value": 131,
+    "tolerance": 0
+   },
+   "layout_shift.per_minute": {
+    "value": 0,
+    "tolerance": 0.01
+   },
+   "reading_load.max": {
+    "value": 247,
+    "tolerance": 0
+   },
+   "reading_load.median": {
+    "value": 165,
+    "tolerance": 0
+   },
+   "screen_only.actions": {
+    "value": 4,
+    "tolerance": 0
+   },
+   "screen_only.looks": {
+    "value": 6,
+    "tolerance": 0
+   },
+   "screen_only.steers": {
+    "value": 0,
+    "tolerance": 0
+   },
+   "screen_only.time_to_act_steps.max": {
+    "value": 2,
+    "tolerance": "5%"
+   }
+  }
+ },
+ "tolerances": {
+  "counts": 0,
+  "steps": "5%",
+  "layout_shift": 0.01
+ }
+}

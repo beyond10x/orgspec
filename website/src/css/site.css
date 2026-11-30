@@ -1,0 +1,28 @@
+/* The site's own rules on top of the docs-system theme. */
+
+/* The domain index at the top of the Building blocks page: one compact line per layer, so every domain is in view. */
+.orgspec-domain-index ul {
+  margin: 0 0 1.25rem;
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.orgspec-domain-index li + li {
+  margin-top: 0;
+}
+
+/*
+ * The docs sidebar is sticky inside the docs row, so where the row ends the footer pushes it up under the navbar.
+ * From the width the sidebar shows at, the row is at least one viewport plus the footer minus the navbar tall: a
+ * short page scrolled to its middle then still has the sidebar where a long page has it. --orgspec-footer-height is
+ * at least the footer's height there (268 px); the always-visible gate fails when the footer outgrows it.
+ */
+:root {
+  --orgspec-footer-height: 17rem;
+}
+
+@media (min-width: 997px) {
+  .docs-wrapper .main-wrapper {
+    min-height: calc(100vh - var(--ifm-navbar-height) + var(--orgspec-footer-height));
+  }
+}

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Site: a measured UX loop for the documentation site (`ux/README.md`). `task ux` checks every
+  page of the sitemap at 1366x768 and 1280x720 in both themes (no horizontal overflow, navbar,
+  theme toggle and sidebar in view, no truncated text, reduced motion, axe-core 0 serious or
+  critical), runs a deterministic screen-only user and a keyboard-only pass through 8 reader
+  tasks, and holds their counts in a ratchet, `ux/baseline.json`. The step runs in the Pages
+  workflow after the site build. Gate failures the site shows today are findings
+  (`ux/findings/`) listed in `ux/known-failing.json`.
 - Site build: `scripts/build-docs-simulation.sh` installs the `wasm-bindgen` CLI it calls
   (`scripts/wasm-bindgen-cli.sh install`) into `${CARGO_TARGET_DIR:-target}/tools/`, checking
   the SHA-256 of the release archive and the version the CLI reports, and calls it by path; a

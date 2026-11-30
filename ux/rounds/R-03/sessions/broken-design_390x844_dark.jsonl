@@ -1,0 +1,14 @@
+{"type":"header","scenario":"broken-design@390x844/dark","task":"broken-design","goal":"Find the refused design for the rule agent_without_accountable_human.","anchor":false,"viewport":"390x844","theme":"dark","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":314,"type":"start","path":"/orgspec/"}
+{"t":1102,"type":"moment","n":0,"label":"start","reading":68}
+{"t":1106,"type":"look","target":"Example designs","glance":1}
+{"t":1124,"type":"act","control":"Example designs","role":"link"}
+{"t":2097,"type":"moment","n":1,"label":"after Example designs","reading":107}
+{"t":2279,"type":"steer","control":"On this page"}
+{"t":2285,"type":"look","target":"Refused designs","glance":1}
+{"t":2305,"type":"act","control":"Refused designs","role":"link"}
+{"t":3226,"type":"moment","n":2,"label":"after Refused designs","reading":59}
+{"t":3233,"type":"look","target":"agent_without_accountable_human","glance":1}
+{"t":3234,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":14,"reason":"","measured":"pass"}
+{"type":"metrics","screen_only.actions":3,"screen_only.looks":4,"screen_only.steers":1,"screen_only.time_to_act_steps.max":2,"glance_cost.median":1,"glance_cost.p95":1,"layout_shift.per_minute":0,"reading_load.max":107,"reading_load.median":68,"keyboard.actions":14}

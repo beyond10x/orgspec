@@ -1,0 +1,4617 @@
+{
+ "round": "R-02",
+ "date": "2026-11-29",
+ "commit": "7935c6ece26b",
+ "dirty": false,
+ "recording": "JSONL per task session (sessions/), from website/ux/lib/bot.ts; no rrweb, no Playwright trace",
+ "gates": [
+  {
+   "gate": "overflow",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  },
+  {
+   "gate": "always-visible",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  },
+  {
+   "gate": "truncation",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  },
+  {
+   "gate": "reduced-motion",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  },
+  {
+   "gate": "axe",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  },
+  {
+   "gate": "screen-only",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  },
+  {
+   "gate": "keyboard",
+   "failures": 0,
+   "unknown": 0,
+   "findings": [],
+   "result": "pass"
+  }
+ ],
+ "ratchet": {
+  "problems": []
+ },
+ "scenarios": {
+  "agent-rule-irreversible@1280x720/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 188,
+   "reading_load.median": 162.5,
+   "keyboard.actions": 53
+  },
+  "agent-rule-irreversible@1280x720/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 188,
+   "reading_load.median": 162.5,
+   "keyboard.actions": 53
+  },
+  "agent-rule-irreversible@1366x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 196,
+   "reading_load.median": 166.5,
+   "keyboard.actions": 53
+  },
+  "agent-rule-irreversible@1366x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 196,
+   "reading_load.median": 166.5,
+   "keyboard.actions": 53
+  },
+  "broken-design@1280x720/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 213,
+   "reading_load.median": 145,
+   "keyboard.actions": 145
+  },
+  "broken-design@1280x720/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 213,
+   "reading_load.median": 145,
+   "keyboard.actions": 145
+  },
+  "broken-design@1366x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 247,
+   "reading_load.median": 168,
+   "keyboard.actions": 145
+  },
+  "broken-design@1366x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 247,
+   "reading_load.median": 168,
+   "keyboard.actions": 145
+  },
+  "delegation-block@1280x720/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 215,
+   "reading_load.median": 182.5,
+   "keyboard.actions": 137
+  },
+  "delegation-block@1280x720/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 215,
+   "reading_load.median": 182.5,
+   "keyboard.actions": 137
+  },
+  "delegation-block@1366x768/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 233,
+   "reading_load.median": 189.5,
+   "keyboard.actions": 137
+  },
+  "delegation-block@1366x768/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 233,
+   "reading_load.median": 189.5,
+   "keyboard.actions": 137
+  },
+  "install-linux-musl@1280x720/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 222,
+   "reading_load.median": 170,
+   "keyboard.actions": 84
+  },
+  "install-linux-musl@1280x720/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 222,
+   "reading_load.median": 170,
+   "keyboard.actions": 84
+  },
+  "install-linux-musl@1366x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 227,
+   "reading_load.median": 175,
+   "keyboard.actions": 84
+  },
+  "install-linux-musl@1366x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 227,
+   "reading_load.median": 175,
+   "keyboard.actions": 84
+  },
+  "kpi-catalogue@1280x720/dark": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 181,
+   "reading_load.median": 129.5,
+   "keyboard.actions": 8
+  },
+  "kpi-catalogue@1280x720/light": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 181,
+   "reading_load.median": 129.5,
+   "keyboard.actions": 8
+  },
+  "kpi-catalogue@1366x768/dark": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 226,
+   "reading_load.median": 152,
+   "keyboard.actions": 8
+  },
+  "kpi-catalogue@1366x768/light": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 226,
+   "reading_load.median": 152,
+   "keyboard.actions": 8
+  },
+  "render-design@1280x720/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 302,
+   "reading_load.median": 170,
+   "keyboard.actions": 89
+  },
+  "render-design@1280x720/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 302,
+   "reading_load.median": 170,
+   "keyboard.actions": 89
+  },
+  "render-design@1366x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 321,
+   "reading_load.median": 175,
+   "keyboard.actions": 89
+  },
+  "render-design@1366x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 321,
+   "reading_load.median": 175,
+   "keyboard.actions": 89
+  },
+  "studio-experiment-wait@1280x720/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 213,
+   "reading_load.median": 155,
+   "keyboard.actions": 76
+  },
+  "studio-experiment-wait@1280x720/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 213,
+   "reading_load.median": 155,
+   "keyboard.actions": 76
+  },
+  "studio-experiment-wait@1366x768/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 247,
+   "reading_load.median": 161,
+   "keyboard.actions": 76
+  },
+  "studio-experiment-wait@1366x768/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 247,
+   "reading_load.median": 161,
+   "keyboard.actions": 76
+  },
+  "studio-simulation@1280x720/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 8,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 3,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 243,
+   "reading_load.median": 189.5,
+   "keyboard.actions": 131
+  },
+  "studio-simulation@1280x720/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 8,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 3,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 243,
+   "reading_load.median": 189.5,
+   "keyboard.actions": 131
+  },
+  "studio-simulation@1366x768/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 7,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 265,
+   "reading_load.median": 247,
+   "keyboard.actions": 131
+  },
+  "studio-simulation@1366x768/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 7,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 265,
+   "reading_load.median": 247,
+   "keyboard.actions": 131
+  }
+ },
+ "measured_only": {
+  "agent-rule-irreversible@1024x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 192,
+   "reading_load.median": 166,
+   "keyboard.actions": 53,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "agent-rule-irreversible@1024x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 192,
+   "reading_load.median": 166,
+   "keyboard.actions": 53,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "agent-rule-irreversible@1440x900/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 200,
+   "reading_load.median": 190,
+   "keyboard.actions": 53,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "agent-rule-irreversible@1440x900/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 200,
+   "reading_load.median": 190,
+   "keyboard.actions": 53,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "agent-rule-irreversible@390x844/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 105,
+   "reading_load.median": 89.5,
+   "keyboard.actions": 18,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "agent-rule-irreversible@390x844/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 105,
+   "reading_load.median": 89.5,
+   "keyboard.actions": 18,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "agent-rule-irreversible@768x1024/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 155,
+   "reading_load.median": 135,
+   "keyboard.actions": 17,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "agent-rule-irreversible@768x1024/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 155,
+   "reading_load.median": 135,
+   "keyboard.actions": 17,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "broken-design@1024x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 197,
+   "reading_load.median": 151,
+   "keyboard.actions": 145,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "broken-design@1024x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 197,
+   "reading_load.median": 151,
+   "keyboard.actions": 145,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "broken-design@1440x900/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 254,
+   "reading_load.median": 177,
+   "keyboard.actions": 145,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "broken-design@1440x900/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 254,
+   "reading_load.median": 177,
+   "keyboard.actions": 145,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "broken-design@390x844/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 107,
+   "reading_load.median": 68,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "broken-design@390x844/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 107,
+   "reading_load.median": 68,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "broken-design@768x1024/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 185,
+   "reading_load.median": 155,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "broken-design@768x1024/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 185,
+   "reading_load.median": 155,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "delegation-block@1024x768/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 195,
+   "reading_load.median": 185,
+   "keyboard.actions": 137,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "delegation-block@1024x768/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 195,
+   "reading_load.median": 185,
+   "keyboard.actions": 137,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "delegation-block@1440x900/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 250,
+   "reading_load.median": 227.5,
+   "keyboard.actions": 137,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "delegation-block@1440x900/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 250,
+   "reading_load.median": 227.5,
+   "keyboard.actions": 137,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "delegation-block@390x844/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 5,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 111,
+   "reading_load.median": 95,
+   "keyboard.actions": 38,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "delegation-block@390x844/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 5,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 111,
+   "reading_load.median": 95,
+   "keyboard.actions": 38,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "delegation-block@768x1024/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 5,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 177,
+   "reading_load.median": 163.5,
+   "keyboard.actions": 38,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "delegation-block@768x1024/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 5,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 177,
+   "reading_load.median": 163.5,
+   "keyboard.actions": 38,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "install-linux-musl@1024x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 226,
+   "reading_load.median": 171,
+   "keyboard.actions": 84,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "install-linux-musl@1024x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 226,
+   "reading_load.median": 171,
+   "keyboard.actions": 84,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "install-linux-musl@1440x900/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 244,
+   "reading_load.median": 193,
+   "keyboard.actions": 84,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "install-linux-musl@1440x900/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 244,
+   "reading_load.median": 193,
+   "keyboard.actions": 84,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "install-linux-musl@390x844/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 125,
+   "reading_load.median": 73,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "install-linux-musl@390x844/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 125,
+   "reading_load.median": 73,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "install-linux-musl@768x1024/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 183,
+   "reading_load.median": 155,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "install-linux-musl@768x1024/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 183,
+   "reading_load.median": 155,
+   "keyboard.actions": 14,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "kpi-catalogue@1024x768/dark": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 183,
+   "reading_load.median": 137.5,
+   "keyboard.actions": 8,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "kpi-catalogue@1024x768/light": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 183,
+   "reading_load.median": 137.5,
+   "keyboard.actions": 8,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "kpi-catalogue@1440x900/dark": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 306,
+   "reading_load.median": 201,
+   "keyboard.actions": 8,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "kpi-catalogue@1440x900/light": {
+   "screen_only.actions": 1,
+   "screen_only.looks": 2,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 306,
+   "reading_load.median": 201,
+   "keyboard.actions": 8,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "kpi-catalogue@390x844/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 87,
+   "reading_load.median": 77.5,
+   "keyboard.actions": 13,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "kpi-catalogue@390x844/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 87,
+   "reading_load.median": 77.5,
+   "keyboard.actions": 13,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "kpi-catalogue@768x1024/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 205,
+   "reading_load.median": 180,
+   "keyboard.actions": 13,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "kpi-catalogue@768x1024/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1.5,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 205,
+   "reading_load.median": 180,
+   "keyboard.actions": 13,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "render-design@1024x768/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 293,
+   "reading_load.median": 171,
+   "keyboard.actions": 89,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "render-design@1024x768/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 293,
+   "reading_load.median": 171,
+   "keyboard.actions": 89,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "render-design@1440x900/dark": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 361,
+   "reading_load.median": 193,
+   "keyboard.actions": 89,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "render-design@1440x900/light": {
+   "screen_only.actions": 2,
+   "screen_only.looks": 3,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 1,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 2,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 361,
+   "reading_load.median": 193,
+   "keyboard.actions": 89,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "render-design@390x844/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 134,
+   "reading_load.median": 73,
+   "keyboard.actions": 19,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "render-design@390x844/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 134,
+   "reading_load.median": 73,
+   "keyboard.actions": 19,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "render-design@768x1024/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 262,
+   "reading_load.median": 155,
+   "keyboard.actions": 19,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "render-design@768x1024/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 4,
+   "screen_only.steers": 1,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 1,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 262,
+   "reading_load.median": 155,
+   "keyboard.actions": 19,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-experiment-wait@1024x768/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 2,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 197,
+   "reading_load.median": 150,
+   "keyboard.actions": 76,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-experiment-wait@1024x768/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 2,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 197,
+   "reading_load.median": 150,
+   "keyboard.actions": 76,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-experiment-wait@1440x900/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 254,
+   "reading_load.median": 180,
+   "keyboard.actions": 75,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-experiment-wait@1440x900/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 254,
+   "reading_load.median": 180,
+   "keyboard.actions": 75,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-experiment-wait@390x844/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 2,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 107,
+   "reading_load.median": 76,
+   "keyboard.actions": 24,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-experiment-wait@390x844/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 2,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 107,
+   "reading_load.median": 76,
+   "keyboard.actions": 24,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-experiment-wait@768x1024/dark": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 185,
+   "reading_load.median": 128,
+   "keyboard.actions": 23,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-experiment-wait@768x1024/light": {
+   "screen_only.actions": 3,
+   "screen_only.looks": 5,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0,
+   "reading_load.max": 185,
+   "reading_load.median": 128,
+   "keyboard.actions": 23,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-simulation@1024x768/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 8,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 3,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 207,
+   "reading_load.median": 167.5,
+   "keyboard.actions": 132,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-simulation@1024x768/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 8,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 3,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 207,
+   "reading_load.median": 167.5,
+   "keyboard.actions": 132,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-simulation@1440x900/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 284,
+   "reading_load.median": 260,
+   "keyboard.actions": 131,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-simulation@1440x900/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0001,
+   "reading_load.max": 284,
+   "reading_load.median": 260,
+   "keyboard.actions": 131,
+   "completed": 1,
+   "keyboard_completed": 1
+  },
+  "studio-simulation@390x844/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 8,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 3,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0003,
+   "reading_load.max": 127,
+   "reading_load.median": 77.5,
+   "keyboard.actions": 42,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-simulation@390x844/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 8,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 3,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0003,
+   "reading_load.max": 127,
+   "reading_load.median": 77.5,
+   "keyboard.actions": 42,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-simulation@768x1024/dark": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0002,
+   "reading_load.max": 198,
+   "reading_load.median": 129.5,
+   "keyboard.actions": 41,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  },
+  "studio-simulation@768x1024/light": {
+   "screen_only.actions": 4,
+   "screen_only.looks": 6,
+   "screen_only.steers": 0,
+   "screen_only.time_to_act_steps.max": 2,
+   "glance_cost.median": 1,
+   "glance_cost.p95": 3,
+   "layout_shift.per_minute": 0.0002,
+   "reading_load.max": 198,
+   "reading_load.median": 129.5,
+   "keyboard.actions": 41,
+   "completed": 1,
+   "keyboard_completed": 1,
+   "failures.always-visible": 1
+  }
+ },
+ "measured_failures": {
+  "always-visible": {
+   "390x844": 296,
+   "768x1024": 296
+  }
+ },
+ "pages": {
+  "/orgspec/": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation/shared": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation/shared@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation/shared@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation/shared@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/0-foundation/shared@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/organization": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/organization@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/organization@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/organization@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/organization@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/party": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/party@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/party@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/party@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/1-party/party@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/obligation": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/obligation@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/obligation@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/obligation@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/obligation@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/responsibility": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/responsibility@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/responsibility@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/responsibility@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/responsibility@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/risk": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/risk@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/risk@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/risk@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/10-control/risk@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/change": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/change@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/change@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/change@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/change@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/design": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/design@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/design@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/design@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/design@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/type": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/type@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/type@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/type@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/11-composition/type@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/experiment": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/experiment@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/experiment@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/experiment@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/experiment@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/kpi": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/kpi@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/kpi@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/kpi@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/12-evaluation/kpi@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/position": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/position@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/position@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/position@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/position@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/role": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/role@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/role@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/role@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/role@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/unit": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/unit@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/unit@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/unit@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/2-structure/unit@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/assignment": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/assignment@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/assignment@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/assignment@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/assignment@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/competence": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/competence@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/competence@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/competence@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/competence@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/membership": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/membership@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/membership@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/membership@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/3-people/membership@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/decision": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/decision@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/decision@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/decision@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/decision@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/delegation": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/delegation@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/delegation@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/delegation@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/delegation@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/grant": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/grant@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/grant@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/grant@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/grant@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/policy": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/policy@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/policy@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/policy@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/4-authority/policy@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/offering": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/offering@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/offering@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/offering@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/offering@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/relationship": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/relationship@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/relationship@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/relationship@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/5-value/relationship@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/goal": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/goal@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/goal@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/goal@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/goal@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/initiative": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/initiative@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/initiative@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/initiative@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/6-direction/initiative@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/asset": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/asset@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/asset@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/asset@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/asset@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/budget": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/budget@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/budget@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/budget@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/budget@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/capacity": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/capacity@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/capacity@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/capacity@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/7-resources/capacity@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/agreement": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/agreement@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/agreement@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/agreement@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/agreement@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/process": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/process@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/process@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/process@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/process@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/work": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/work@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/work@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/work@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/8-work/work@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/channel": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/channel@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/channel@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/channel@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/channel@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/escalation": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/escalation@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/escalation@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/escalation@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/escalation@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/forum": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/forum@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/forum@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/forum@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/blocks/9-coordination/forum@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/building-blocks": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/building-blocks@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/building-blocks@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/building-blocks@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/building-blocks@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/organization-types": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/organization-types@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/organization-types@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/organization-types@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/design/organization-types@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/getting-started": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/getting-started@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/getting-started@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/getting-started@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/getting-started@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/kpis-catalogue": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/kpis-catalogue@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/kpis-catalogue@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/kpis-catalogue@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/kpis-catalogue@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/agent-shop": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/agent-shop@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/agent-shop@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/agent-shop@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/agent-shop@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/bakery-cooperative": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/bakery-cooperative@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/bakery-cooperative@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/bakery-cooperative@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/bakery-cooperative@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/clinic": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/clinic@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/clinic@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/clinic@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/clinic@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/design-agency": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/design-agency@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/design-agency@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/design-agency@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/design-agency@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/library-project": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/library-project@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/library-project@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/library-project@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/library-project@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/notes-company": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/notes-company@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/notes-company@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/notes-company@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/notes-company@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/studio": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/studio@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/studio@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/studio@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/studio@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/town-office": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/town-office@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/town-office@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/town-office@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/organizations/town-office@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/agent-operated": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/agent-operated@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/agent-operated@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/agent-operated@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/agent-operated@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/cooperative": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/cooperative@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/cooperative@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/cooperative@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/cooperative@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/open-source-project": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/open-source-project@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/open-source-project@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/open-source-project@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/open-source-project@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/product-company": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/product-company@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/product-company@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/product-company@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/product-company@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/professional-services": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/professional-services@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/professional-services@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/professional-services@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/professional-services@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/regulated": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/regulated@1024x768": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/regulated@1440x900": {
+   "overflow.count": 0,
+   "always_visible.count": 0,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/regulated@390x844": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  },
+  "/orgspec/docs/types/regulated@768x1024": {
+   "overflow.count": 0,
+   "always_visible.count": 4,
+   "truncation.count": 0,
+   "reduced_motion.count": 0,
+   "axe.serious_critical.light": 0,
+   "axe.serious_critical.dark": 0,
+   "external_requests": 0
+  }
+ },
+ "worst": [
+  {
+   "scenario": "studio-simulation@1366x768/light",
+   "n": 4,
+   "label": "after Finish run",
+   "path": "/orgspec/docs/organizations/studio",
+   "glance": 3,
+   "scrolls": 1,
+   "reveals": 0,
+   "reading": 265,
+   "shot": "worst-1-studio-simulation_1366x768_light-4.jpg",
+   "tta": 2
+  },
+  {
+   "scenario": "studio-simulation@1280x720/light",
+   "n": 1,
+   "label": "after Example designs",
+   "path": "/orgspec/docs/organizations",
+   "glance": 3,
+   "scrolls": 1,
+   "reveals": 0,
+   "reading": 213,
+   "shot": "worst-2-studio-simulation_1280x720_light-1.jpg",
+   "tta": 2
+  },
+  {
+   "scenario": "studio-experiment-wait@1366x768/light",
+   "n": 3,
+   "label": "after Run experiment",
+   "path": "/orgspec/docs/organizations/studio",
+   "glance": 3,
+   "scrolls": 1,
+   "reveals": 0,
+   "reading": 161,
+   "shot": "worst-3-studio-experiment-wait_1366x768_light-3.jpg",
+   "tta": 2
+  },
+  {
+   "scenario": "studio-simulation@1366x768/light",
+   "n": 2,
+   "label": "after studio",
+   "path": "/orgspec/docs/organizations/studio",
+   "glance": 3,
+   "scrolls": 1,
+   "reveals": 0,
+   "reading": 159,
+   "shot": "worst-4-studio-simulation_1366x768_light-2.jpg",
+   "tta": 2
+  },
+  {
+   "scenario": "agent-rule-irreversible@1366x768/light",
+   "n": 2,
+   "label": "after agent-operated",
+   "path": "/orgspec/docs/types/agent-operated",
+   "glance": 3,
+   "scrolls": 1,
+   "reveals": 0,
+   "reading": 150,
+   "shot": "worst-5-agent-rule-irreversible_1366x768_light-2.jpg",
+   "tta": 2
+  }
+ ],
+ "sheets": [
+  "sheet-install-linux-musl.jpg",
+  "sheet-agent-rule-irreversible.jpg",
+  "sheet-studio-experiment-wait.jpg",
+  "sheet-kpi-catalogue.jpg",
+  "sheet-render-design.jpg",
+  "sheet-delegation-block.jpg",
+  "sheet-broken-design.jpg",
+  "sheet-studio-simulation.jpg"
+ ],
+ "raw": {
+  "results": 446,
+  "sessions": 96
+ },
+ "missing_inputs": [
+  "survey (no person in round 0)",
+  "L4 keyed replay and L5 probe (not built: no paid APIs)",
+  "review-heuristics.md and review-report.md (two review agents run after this command)",
+  "triage.md"
+ ]
+}

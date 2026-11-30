@@ -1,0 +1,105 @@
+{
+ "kind": "task",
+ "id": "studio-simulation@768x1024/dark",
+ "gating": false,
+ "failures": [
+  {
+   "task": "studio-simulation",
+   "viewport": "768x1024",
+   "theme": "dark",
+   "gate": "always-visible",
+   "detail": "theme-toggle@task: missing"
+  }
+ ],
+ "metrics": {
+  "screen_only.actions": 4,
+  "screen_only.looks": 6,
+  "screen_only.steers": 0,
+  "screen_only.time_to_act_steps.max": 2,
+  "glance_cost.median": 1,
+  "glance_cost.p95": 3,
+  "layout_shift.per_minute": 0.0002,
+  "reading_load.max": 198,
+  "reading_load.median": 129.5,
+  "keyboard.actions": 41,
+  "external_requests": 0
+ },
+ "info": {
+  "task": "studio-simulation",
+  "anchor": false,
+  "viewport": "768x1024",
+  "theme": "dark",
+  "completed": true,
+  "reason": "",
+  "keyboard": {
+   "completed": true,
+   "keys": 41,
+   "reason": ""
+  },
+  "moments": [
+   {
+    "n": 0,
+    "label": "start",
+    "path": "/orgspec/",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 155,
+    "shot": "moments/studio-simulation_768x1024_dark/00.jpg"
+   },
+   {
+    "n": 1,
+    "label": "after Example designs",
+    "path": "/orgspec/docs/organizations",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 185,
+    "shot": "moments/studio-simulation_768x1024_dark/01.jpg"
+   },
+   {
+    "n": 2,
+    "label": "after studio",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 96,
+    "shot": "moments/studio-simulation_768x1024_dark/02.jpg"
+   },
+   {
+    "n": 3,
+    "label": "after Run simulation",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 100,
+    "shot": "moments/studio-simulation_768x1024_dark/03.jpg"
+   },
+   {
+    "n": 4,
+    "label": "after Finish run",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 104,
+    "shot": "moments/studio-simulation_768x1024_dark/04.jpg"
+   },
+   {
+    "n": 5,
+    "label": "truth in view",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 0,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 198,
+    "shot": "moments/studio-simulation_768x1024_dark/05.jpg"
+   }
+  ],
+  "shift": 0.00005809466044108073
+ },
+ "known": [],
+ "unknown": []
+}

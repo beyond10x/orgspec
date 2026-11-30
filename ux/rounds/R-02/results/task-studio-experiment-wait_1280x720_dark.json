@@ -1,0 +1,87 @@
+{
+ "kind": "task",
+ "id": "studio-experiment-wait@1280x720/dark",
+ "gating": true,
+ "failures": [],
+ "metrics": {
+  "screen_only.actions": 3,
+  "screen_only.looks": 5,
+  "screen_only.steers": 0,
+  "screen_only.time_to_act_steps.max": 2,
+  "glance_cost.median": 1,
+  "glance_cost.p95": 3,
+  "layout_shift.per_minute": 0,
+  "reading_load.max": 213,
+  "reading_load.median": 155,
+  "keyboard.actions": 76,
+  "external_requests": 0
+ },
+ "info": {
+  "task": "studio-experiment-wait",
+  "anchor": false,
+  "viewport": "1280x720",
+  "theme": "dark",
+  "completed": true,
+  "reason": "",
+  "keyboard": {
+   "completed": true,
+   "keys": 76,
+   "reason": ""
+  },
+  "moments": [
+   {
+    "n": 0,
+    "label": "start",
+    "path": "/orgspec/",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 78,
+    "shot": "moments/studio-experiment-wait_1280x720_dark/00.jpg"
+   },
+   {
+    "n": 1,
+    "label": "after Example designs",
+    "path": "/orgspec/docs/organizations",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 213,
+    "shot": "moments/studio-experiment-wait_1280x720_dark/01.jpg"
+   },
+   {
+    "n": 2,
+    "label": "after run the studio experiment",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 139,
+    "shot": "moments/studio-experiment-wait_1280x720_dark/02.jpg"
+   },
+   {
+    "n": 3,
+    "label": "after Run experiment",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 155,
+    "shot": "moments/studio-experiment-wait_1280x720_dark/03.jpg"
+   },
+   {
+    "n": 4,
+    "label": "truth in view",
+    "path": "/orgspec/docs/organizations/studio",
+    "glance": 0,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 164,
+    "shot": "moments/studio-experiment-wait_1280x720_dark/04.jpg"
+   }
+  ],
+  "shift": 0
+ },
+ "known": [],
+ "unknown": []
+}

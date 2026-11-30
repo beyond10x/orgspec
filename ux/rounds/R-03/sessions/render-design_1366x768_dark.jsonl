@@ -1,0 +1,13 @@
+{"type":"header","scenario":"render-design@1366x768/dark","task":"render-design","goal":"Find how to render a design into a site.","anchor":false,"viewport":"1366x768","theme":"dark","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":282,"type":"start","path":"/orgspec/"}
+{"t":1082,"type":"moment","n":0,"label":"start","reading":78}
+{"t":1089,"type":"look","target":"Getting started","glance":1}
+{"t":1117,"type":"act","control":"Getting started","role":"link"}
+{"t":2199,"type":"moment","n":1,"label":"after Getting started","reading":175}
+{"t":2209,"type":"look","target":"Render a design into a site","glance":2}
+{"t":2241,"type":"act","control":"Render a design into a site","role":"link"}
+{"t":3185,"type":"moment","n":2,"label":"after Render a design into a site","reading":321}
+{"t":3193,"type":"look","target":"orgspec render --type-path","glance":1}
+{"t":3194,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":89,"reason":"","measured":"pass"}
+{"type":"metrics","screen_only.actions":2,"screen_only.looks":3,"screen_only.steers":0,"screen_only.time_to_act_steps.max":1,"glance_cost.median":1,"glance_cost.p95":2,"layout_shift.per_minute":0,"reading_load.max":321,"reading_load.median":175,"keyboard.actions":89}

@@ -9,6 +9,16 @@ tasks:
       - task: check:docs
       - task: site
 
+  ux:
+    desc: "The UX gates of the documentation site and their ratchet (ux/README.md): layout contract and axe-core on every page of the sitemap, the screen-only user and the keyboard pass on every task, the break-tests, the findings check, then ux/baseline.json. Builds the site first when website/build is missing or older than its sources. The step fails over 120 s and prints its ten slowest tests. Run it as `slot --here --tokens 6 task ux`."
+    cmds:
+      - sh scripts/ux.sh check
+
+  ux:round:
+    desc: "Run the UX gates in round mode (measured-only viewports, moment screenshots) and write ux/rounds/R-nn/ with report.md, round.json, shots/ and sessions/, and a row of ux/rounds/trend.md. Run it as `slot --here --tokens 6 --timeout 20m task ux:round -- <n>`."
+    cmds:
+      - sh scripts/ux.sh round {{.CLI_ARGS}}
+
   docs:generate:
     desc: Regenerate the public reference pages and the documentation sidebar.
     cmds:
