@@ -20,6 +20,9 @@ The public site (`website/`) improves in measured rounds that never make a measu
   `.github/workflows/pages.yml`). It builds the site first (`task docs`) when `website/build` is missing or older
   than its sources (`sh scripts/ux.sh inputs` lists them). The step after the build must end within 120 s; it prints its ten slowest tests, and
   Playwright stops a test at 60 s.
+- `task ux` checks the site, not the repository. A change that touches a crate (`orgspec-docs` writes the
+  generated pages) also runs `slot task check` before its push: pull request 32 went red on `cargo fmt --check`
+  after green `task ux` runs.
 - `slot --here --tokens 6 --timeout 20m task ux:round -- <n>` runs the gates in round mode (also the
   measured-only viewports, and a JPEG of every moment 0.75 s after it) and writes `rounds/R-nn/`. The next run
   deletes `website/ux/.out/`; the round keeps its raw results in `rounds/R-nn/results/`, its moment JPEGs only as the
