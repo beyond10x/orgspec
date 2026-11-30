@@ -313,3 +313,71 @@ test('UXF-011: the results of the studio simulation and experiment are 14 px or 
     }
   }
 });
+
+type Latency = {where: string; variant: string; label: string; value: string};
+
+/**
+ * Every latency the experiment's results show, with the label a reader reads it by: the table's column header, the
+ * outcome line's lead, and a legend entry's own text besides the variant name and the value (with the chart's metric).
+ */
+async function shownLatencies(page: Page): Promise<Latency[]> {
+  return page.getByRole('region', {name: 'Design experiment', exact: true}).evaluate(root => {
+    const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const seen = (el: Element) => el.checkVisibility({opacityProperty: true, visibilityProperty: true});
+    const value = /\d[\d.,]*\s+(?:seconds?|minutes?|hours?|days?|weeks?)\b/;
+    const out: Array<{where: string; variant: string; label: string; value: string}> = [];
+    const table = root.querySelector('table')!;
+    const heads = Array.from(table.tHead!.rows[0].cells).map(text);
+    const col = heads.findIndex(h => /latency/i.test(h));
+    for (const row of Array.from(table.tBodies[0].rows)) {
+      out.push({where: 'table', variant: text(row.cells[0]), label: heads[col], value: text(row.cells[col])});
+    }
+    const metric = text(root.querySelector('figure select option:checked'));
+    for (const li of Array.from(root.querySelectorAll('ul[aria-label^="Variant measurements"] > li'))) {
+      if (!seen(li) || !/latency/i.test(metric)) continue;
+      const variant = text(li.querySelector('span'));
+      const rest = text(li).slice(variant.length).trim();
+      const v = value.exec(rest)?.[0];
+      if (v) out.push({where: 'legend', variant, label: `${rest.replace(v, '').trim()} [${metric}]`, value: v});
+    }
+    for (const p of Array.from(root.querySelectorAll('p'))) {
+      const lead = p.querySelector('strong');
+      if (!seen(p) || !lead || !/latency/i.test(text(lead))) continue;
+      const v = value.exec(text(p))?.[0];
+      if (v) out.push({where: 'outcome', variant: text(p).split(' · ')[1] ?? '', label: text(lead), value: v});
+    }
+    return out;
+  });
+}
+
+/** The scope a latency label names: a day of the chart, or the whole run; `unscoped` when it names neither. */
+const scopeOf = (label: string): string => /\bday (\d+)\b/i.exec(label)?.[0].toLowerCase() ?? (/\brun\b/i.test(label) ? 'run' : 'unscoped');
+
+test('UXF-015: every latency of the studio experiment names its scope, and no two latencies of one variant share one', async ({page}) => {
+  await open(page, '/orgspec/docs/organizations/studio');
+  const exp = page.getByRole('region', {name: 'Design experiment', exact: true});
+  await exp.getByRole('button', {name: 'Run experiment'}).click();
+  await expect(exp.getByRole('status').filter({hasText: 'Experiment complete.'})).toBeVisible();
+  const check = async (state: string) => {
+    const shown = await shownLatencies(page);
+    expect(shown.filter(l => l.where === 'table').length, `${state}: the table's latencies`).toBe(3);
+    for (const l of shown) expect.soft(scopeOf(l.label), `${state}: ${l.where} "${l.label}" ${l.variant} ${l.value} names its scope`).not.toBe('unscoped');
+    const byLabel = new Map<string, Set<string>>();
+    for (const l of shown) {
+      const key = `${l.variant.replace(/ \(baseline\)$/, '')} · ${scopeOf(l.label)}`;
+      // The table states its unit in the header, the legend and the outcome line beside the number: compare the numbers.
+      byLabel.set(key, (byLabel.get(key) ?? new Set()).add(/\d[\d.,]*/.exec(l.value)?.[0] ?? l.value));
+    }
+    for (const [key, values] of byLabel) expect.soft([...values], `${state}: latencies of ${key}`).toHaveLength(1);
+    return shown;
+  };
+  await check('after Run experiment');
+  // A reader who inspects a day reads that day's values beside the run's.
+  await exp.getByRole('slider', {name: 'Inspect day'}).fill('14');
+  const inspected = await check('day 14 inspected');
+  const legend = inspected.filter(l => l.where === 'legend');
+  expect(legend.length, 'latencies in the legend on day 14').toBeGreaterThanOrEqual(1);
+  expect(legend.map(l => scopeOf(l.label)), 'the legend names day 14').toEqual(legend.map(() => 'day 14'));
+  // A variant without a completion that day says so, under the same day.
+  await expect(exp.getByRole('list', {name: 'Variant measurements on day 14'}).getByRole('listitem')).toHaveText([/Day 14: /, /Day 14: /, /Day 14: /]);
+});
