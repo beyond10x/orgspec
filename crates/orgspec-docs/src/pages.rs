@@ -418,7 +418,11 @@ fn organization_pages(
         let id = format!("docs/organizations/{slug}");
         // An example with a decision route opens at its simulator, the section this index offers it for; the name and
         // the summary the page card repeats are on this line already.
-        let section = if simulated.contains(&id) { "#decision-simulation" } else { "" };
+        let section = if simulated.contains(&id) {
+            "#decision-simulation"
+        } else {
+            ""
+        };
         writeln!(
             index,
             "- [{name}]({slug}.md{section}) — {}",
