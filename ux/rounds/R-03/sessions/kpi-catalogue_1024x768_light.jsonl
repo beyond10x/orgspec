@@ -1,0 +1,10 @@
+{"type":"header","scenario":"kpi-catalogue@1024x768/light","task":"kpi-catalogue","goal":"Find the KPI catalogue.","anchor":false,"viewport":"1024x768","theme":"light","mode":"round","recorder":"ux/lib/bot.ts JSONL"}
+{"t":403,"type":"start","path":"/orgspec/"}
+{"t":1207,"type":"moment","n":0,"label":"start","reading":92}
+{"t":1228,"type":"look","target":"KPIs","glance":2}
+{"t":1292,"type":"act","control":"KPIs","role":"link"}
+{"t":2533,"type":"moment","n":1,"label":"after KPIs","reading":181}
+{"t":2541,"type":"look","target":"KPIs","glance":1}
+{"t":2542,"type":"end","completed":true,"reason":""}
+{"type":"keyboard","completed":true,"keys":8,"reason":"","measured":"pass"}
+{"type":"metrics","screen_only.actions":1,"screen_only.looks":2,"screen_only.steers":0,"screen_only.time_to_act_steps.max":1,"glance_cost.median":1.5,"glance_cost.p95":2,"layout_shift.per_minute":0,"reading_load.max":181,"reading_load.median":136.5,"keyboard.actions":8}

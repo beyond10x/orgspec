@@ -1,0 +1,67 @@
+{
+ "kind": "task",
+ "id": "kpi-catalogue@768x1024/dark",
+ "gating": false,
+ "failures": [
+  {
+   "task": "kpi-catalogue",
+   "viewport": "768x1024",
+   "theme": "dark",
+   "gate": "always-visible",
+   "detail": "theme-toggle@task: missing"
+  }
+ ],
+ "metrics": {
+  "screen_only.actions": 1,
+  "screen_only.looks": 3,
+  "screen_only.steers": 0,
+  "screen_only.time_to_act_steps.max": 2,
+  "glance_cost.median": 2,
+  "glance_cost.p95": 3,
+  "layout_shift.per_minute": 0,
+  "reading_load.max": 203,
+  "reading_load.median": 179,
+  "keyboard.actions": 12,
+  "external_requests": 0
+ },
+ "info": {
+  "task": "kpi-catalogue",
+  "anchor": false,
+  "viewport": "768x1024",
+  "theme": "dark",
+  "completed": true,
+  "reason": "",
+  "keyboard": {
+   "completed": true,
+   "keys": 12,
+   "reason": "",
+   "measured": "pass",
+   "resolves": 2
+  },
+  "moments": [
+   {
+    "n": 0,
+    "label": "start",
+    "path": "/orgspec/",
+    "glance": 3,
+    "scrolls": 1,
+    "reveals": 0,
+    "reading": 155,
+    "shot": "moments/kpi-catalogue_768x1024_dark/00.jpg"
+   },
+   {
+    "n": 1,
+    "label": "after KPIs",
+    "path": "/orgspec/docs/kpis-catalogue",
+    "glance": 1,
+    "scrolls": 0,
+    "reveals": 0,
+    "reading": 203,
+    "shot": "moments/kpi-catalogue_768x1024_dark/01.jpg"
+   }
+  ],
+  "shift": 0
+ },
+ "known": [],
+ "unknown": []
+}
